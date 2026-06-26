@@ -1,0 +1,462 @@
+/* ════════════════════════════════════════════════════
+   KBI — Processes Page  (proc- prefix)
+   RIL Innovation editorial alternating layout
+   ════════════════════════════════════════════════════ */
+
+@import url('style_kbi.css');
+
+:root {
+  --p-navy:    #132240;
+  --p-navy2:   #1a3062;
+  --p-amber:   #b8860b;
+  --p-amber2:  #d4a017;
+  --p-light:   #f0f5fb;
+  --p-white:   #ffffff;
+  --p-text:    #1a2236;
+  --p-muted:   #5a6f9a;
+  --p-ease:    cubic-bezier(.25,.46,.45,.94);
+}
+
+/* ── HERO ─────────────────────────────────────────── */
+.proc-hero {
+  position: relative;
+  width: 100%;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.proc-hero__video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 0;
+  /* Scale up slightly to crop the dark vignette edges from the AI-generated video */
+  transform: scale(1.12);
+}
+
+.proc-hero__overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  /* Layered: blue ambient glow at center + top/bottom dark fade + bottom darkens Veo watermark */
+  background:
+    radial-gradient(ellipse 75% 55% at 50% 52%,
+      rgba(30, 80, 170, .32) 0%,
+      transparent 68%),
+    linear-gradient(180deg,
+      rgba(10, 20, 50, .78) 0%,
+      rgba(13, 26, 58, .38) 28%,
+      rgba(13, 26, 58, .30) 55%,
+      rgba(13, 26, 58, .60) 80%,
+      rgba(5,  12, 28, .97) 100%);
+}
+
+.proc-hero__content {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  max-width: 720px;
+  padding: 0 2rem;
+}
+
+.proc-hero__eyebrow {
+  font-family: 'Inter', sans-serif;
+  font-size: .72rem;
+  font-weight: 700;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: var(--p-amber2);
+  margin-bottom: 1rem;
+}
+
+.proc-hero__title {
+  font-family: 'EB Garamond', Georgia, serif;
+  font-size: clamp(2.4rem, 5vw, 4.4rem);
+  font-weight: 500;
+  color: #fff;
+  line-height: 1.1;
+  letter-spacing: -.01em;
+  margin-bottom: 1.2rem;
+}
+
+.proc-hero__sub {
+  font-family: 'Inter', sans-serif;
+  font-size: 1rem;
+  color: rgba(255,255,255,.72);
+  line-height: 1.65;
+  max-width: 540px;
+  margin: 0 auto 2rem;
+}
+
+.proc-hero__cta {
+  font-family: 'Inter', sans-serif;
+  font-size: .88rem;
+  font-weight: 600;
+  color: #fff;
+  border: 1.5px solid rgba(255,255,255,.45);
+  border-radius: 30px;
+  padding: .75rem 2rem;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: .6rem;
+  transition: background .25s, border-color .25s;
+}
+.proc-hero__cta:hover {
+  background: rgba(255,255,255,.12);
+  border-color: rgba(255,255,255,.8);
+}
+
+/* ── STATS BAR ────────────────────────────────────── */
+.proc-stats {
+  background: var(--p-navy);
+  border-bottom: 1px solid rgba(255,255,255,.06);
+}
+
+.proc-stats__inner {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 2rem 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  flex-wrap: wrap;
+}
+
+.proc-stat {
+  text-align: center;
+  padding: .75rem 3rem;
+  flex: 1;
+  min-width: 140px;
+}
+
+.proc-stat__num {
+  font-family: 'EB Garamond', Georgia, serif;
+  font-size: 2rem;
+  font-weight: 600;
+  color: var(--p-amber2);
+  display: block;
+  line-height: 1;
+}
+
+.proc-stat__lbl {
+  font-family: 'Inter', sans-serif;
+  font-size: .7rem;
+  font-weight: 600;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,.5);
+  margin-top: .3rem;
+  display: block;
+}
+
+.proc-stat-div {
+  width: 1px;
+  height: 36px;
+  background: rgba(255,255,255,.12);
+  flex-shrink: 0;
+}
+
+/* ── EDITORIAL LIST ────────────────────────────────── */
+.proc-editorial-list {
+  background: var(--p-navy);
+  overflow: hidden;
+}
+
+/* Each process article */
+.proc-ed {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  height: 480px;
+  position: relative;
+  z-index: 1;
+  transition: box-shadow .32s var(--p-ease), z-index 0s;
+}
+.proc-ed:hover {
+  box-shadow:
+    0 20px 60px rgba(0, 0, 0, .55),
+    0 4px 20px rgba(13, 26, 58, .6),
+    inset 0 0 0 1px rgba(255,255,255,.06);
+  z-index: 2;
+}
+
+/* Flip: image goes to the right (via order) */
+.proc-ed--flip .proc-ed__img-col { order: 2; }
+.proc-ed--flip .proc-ed__text-col { order: 1; }
+
+/* Image column */
+.proc-ed__img-col {
+  overflow: hidden;
+  position: relative;
+}
+
+/* Colour grade + depth shadow on image col */
+.proc-ed__img-col::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(135deg,
+      rgba(13, 26, 58, .30) 0%,
+      rgba(184,134, 11, .06) 100%);
+  pointer-events: none;
+  z-index: 1;
+  transition: background .32s var(--p-ease);
+}
+.proc-ed:hover .proc-ed__img-col::after {
+  background:
+    linear-gradient(135deg,
+      rgba(13, 26, 58, .12) 0%,
+      rgba(184,134, 11, .10) 100%);
+}
+
+/* Blue glow accent bar at top of each article */
+.proc-ed::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: linear-gradient(90deg,
+    transparent 0%,
+    rgba(60, 120, 220, .60) 25%,
+    rgba(100, 180, 255, .80) 50%,
+    rgba(60, 120, 220, .60) 75%,
+    transparent 100%);
+  z-index: 5;
+  opacity: 0;
+  transition: opacity .35s var(--p-ease);
+}
+.proc-ed:hover::before { opacity: 1; }
+
+.proc-ed__img-col picture,
+.proc-ed__img-col img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform .32s var(--p-ease), filter .32s;
+  filter: brightness(1.06) contrast(1.08) saturate(1.18);
+}
+
+.proc-ed:hover .proc-ed__img-col img {
+  transform: scale(1.05);
+  filter: brightness(1.1) contrast(1.1) saturate(1.28);
+}
+
+/* Text column */
+.proc-ed__text-col {
+  padding: clamp(2.5rem, 5vw, 4rem) clamp(2.5rem, 5vw, 4.5rem);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  background: var(--p-navy);
+  border-top: 1px solid rgba(255,255,255,.05);
+  overflow: hidden;
+}
+
+/* Alternating bg: every odd text col slightly lighter */
+.proc-ed:nth-child(even) .proc-ed__text-col {
+  background: #1a2d50;
+}
+.proc-ed:nth-child(even) .proc-ed__img-col {
+  background: #1a2d50;
+}
+
+/* Process number */
+.proc-ed__num {
+  font-family: 'EB Garamond', Georgia, serif;
+  font-size: 4.5rem;
+  font-weight: 700;
+  line-height: 1;
+  color: rgba(255,255,255,.06);
+  display: none;
+  margin-bottom: -.5rem;
+  letter-spacing: -.04em;
+}
+
+/* Title */
+.proc-ed__title {
+  font-family: 'EB Garamond', Georgia, serif;
+  font-size: clamp(2rem, 3.5vw, 3rem);
+  font-weight: 600;
+  color: #fff;
+  line-height: 1.1;
+  margin-bottom: .8rem;
+  letter-spacing: -.01em;
+}
+
+/* Amber rule under title */
+.proc-ed__rule {
+  width: 40px;
+  height: 3px;
+  background: linear-gradient(to right, var(--p-amber), var(--p-amber2));
+  border-radius: 2px;
+  margin-bottom: 1.4rem;
+}
+
+/* Description */
+.proc-ed__desc {
+  font-family: 'Inter', sans-serif;
+  font-size: .93rem;
+  font-weight: 400;
+  color: rgba(255,255,255,.62);
+  line-height: 1.72;
+  margin-bottom: 1.6rem;
+}
+
+/* Feature badges */
+.proc-ed__features {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  margin-bottom: 1.8rem;
+}
+
+.proc-ed__features span {
+  font-family: 'Inter', sans-serif;
+  font-size: .72rem;
+  font-weight: 600;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--p-amber2);
+  background: rgba(184,134,11,.12);
+  border: 1px solid rgba(184,134,11,.25);
+  padding: .28rem .75rem;
+  border-radius: 6px;
+}
+
+/* Equipment list */
+.proc-ed__machines {
+  border-top: 1px solid rgba(255,255,255,.08);
+  padding-top: 1.4rem;
+}
+
+.proc-ed__machines-head {
+  font-family: 'Inter', sans-serif;
+  font-size: .72rem;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,.38);
+  margin-bottom: .8rem;
+}
+
+.proc-ed__machines ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: .35rem .9rem;
+}
+
+.proc-ed__machines li {
+  font-family: 'Inter', sans-serif;
+  font-size: .82rem;
+  color: rgba(255,255,255,.55);
+  position: relative;
+  padding-left: .9rem;
+}
+
+.proc-ed__machines li::before {
+  content: '—';
+  position: absolute;
+  left: 0;
+  color: var(--p-amber);
+  font-size: .7rem;
+}
+
+/* ── QUALITY STRIP ────────────────────────────────── */
+.proc-quality {
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(184,134,11,.12) 0%, transparent 55%),
+    linear-gradient(180deg, #1a2d50 0%, var(--p-navy) 100%);
+  padding: 6rem 2rem;
+  border-top: 1px solid rgba(255,255,255,.06);
+}
+
+.proc-quality__inner {
+  max-width: 1100px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 2rem;
+}
+
+.proc-quality-item {
+  text-align: center;
+  padding: 2.8rem 2rem;
+  border: 1px solid rgba(255,255,255,.09);
+  border-radius: 6px;
+  background: rgba(255,255,255,.04);
+  transition: background .3s, transform .3s, box-shadow .3s;
+}
+
+.proc-quality-item:hover {
+  background: rgba(255,255,255,.08);
+  transform: translateY(-5px);
+  box-shadow: 0 16px 40px rgba(0,0,0,.25);
+}
+
+.proc-quality-item__icon {
+  width: 64px;
+  height: 64px;
+  border-radius: 5px;
+  background: rgba(184,134,11,.18);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 1.5rem;
+  color: var(--p-amber2);
+  border: 1px solid rgba(184,134,11,.25);
+}
+.proc-quality-item__icon svg { width: 28px; height: 28px; }
+
+.proc-quality-item h3 {
+  font-family: 'EB Garamond', Georgia, serif;
+  font-size: 1.55rem;
+  font-weight: 600;
+  color: #fff;
+  margin-bottom: .75rem;
+  letter-spacing: .01em;
+}
+
+.proc-quality-item p {
+  font-family: 'Inter', sans-serif;
+  font-size: .88rem;
+  color: rgba(255,255,255,.6);
+  line-height: 1.7;
+}
+
+/* ── RESPONSIVE ───────────────────────────────────── */
+@media (max-width: 900px) {
+  .proc-ed {
+    grid-template-columns: 1fr;
+    height: auto;
+  }
+  .proc-ed__img-col { height: 300px; }
+  .proc-ed--flip .proc-ed__img-col { order: 0; }
+  .proc-ed--flip .proc-ed__text-col { order: 0; }
+  .proc-stats__inner { gap: 0; }
+  .proc-stat { padding: .5rem 1.5rem; }
+  .proc-stat-div { display: none; }
+  .proc-quality__inner { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 600px) {
+  .proc-hero__title { font-size: 2.6rem; }
+  .proc-ed { height: auto; }
+  .proc-ed__img-col { height: 240px; }
+  .proc-ed__text-col { padding: 2rem 1.5rem; }
+  .proc-ed__num { font-size: 3rem; }
+  .proc-ed__title { font-size: 1.8rem; }
+  .proc-quality__inner { grid-template-columns: 1fr; }
+  .proc-stats__inner { flex-wrap: wrap; }
+  .proc-stat { min-width: 40%; }
+}

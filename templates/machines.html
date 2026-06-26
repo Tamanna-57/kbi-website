@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  {% import 'editable.html' as e with context %}
+  {% include 'logo.html' %}
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Machines - KBI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='machines.css') }}">
+</head>
+<body>
+  <header>{% include 'navigation.html' %}</header>
+
+  <!-- ═══════════════════════════════════════
+       HERO — split: text left, image right
+  ═══════════════════════════════════════ -->
+  <section class="mach-hero">
+    <div class="mach-hero__inner">
+
+      <div class="mach-hero__text">
+        {{ e.text('machines.hero.eyebrow', 'Equipment & Machinery', tag='p', cls='mach-hero__eyebrow') }}
+        {{ e.text('machines.hero.title', 'Our Machines', tag='h1', cls='mach-hero__title') }}
+        {{ e.text('machines.hero.sub', 'High-tonnage presses, CNC systems, welding rigs, and finishing equipment — powering precision at every stage of production.', tag='p', cls='mach-hero__sub') }}
+        <ul class="mach-hero__bullets">
+          {{ e.rich('machines.hero.bullet1', 'Over <strong>70+ machines</strong> across 2 manufacturing plants', tag='li') }}
+          {{ e.rich('machines.hero.bullet2', 'Capacities from <strong>25 tons to 600 tons</strong> pressing force', tag='li') }}
+          {{ e.rich('machines.hero.bullet3', 'CNC-controlled turning, boring, wirecut &amp; machining centres', tag='li') }}
+          {{ e.rich('machines.hero.bullet4', 'Dedicated welding bays with MIG, spot &amp; robotic-assist rigs', tag='li') }}
+          {{ e.rich('machines.hero.bullet5', 'Full finishing line — shot blasting, painting &amp; quality inspection', tag='li') }}
+        </ul>
+      </div>
+
+      <div class="mach-hero__img-wrap">
+        {{ e.image('machines.hero.image', url_for('static', filename='pics/process_Pressing.webp'), alt='KBI Pressing Machine') }}
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════
+       FILTER + SEARCH
+  ═══════════════════════════════════════ -->
+  <section class="mach-filter">
+    <div class="container">
+      <div class="mach-filter__row">
+        <div class="filter-buttons">
+          <button class="filter-btn active" data-category="all">All</button>
+          {% for cat in categories %}
+          <button class="filter-btn" data-category="{{ cat.value }}">{{ cat.label }}</button>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════
+       MACHINES GRID
+  ═══════════════════════════════════════ -->
+  <section class="machines-section">
+    <div class="container">
+      {% if is_admin %}
+      <div class="admin-grid-actions" data-edit-only hidden>
+        <button type="button" class="admin-btn admin-btn--add" data-add-item
+          data-new-item='{"category":"presses","category_label":"Presses","name":"New machine","description":"Description goes here.","quantity":1,"image":"/static/pics/process_Pressing.webp","features":[],"details":[]}'>+ Add machine</button>
+      </div>
+      {% endif %}
+      <div class="machines-grid" id="machinesGrid">
+        {% for m in machines %}
+        <div class="machine-card" data-edit-card data-category="{{ m.category }}" data-name="{{ m.name }}" data-id="{{ m.id }}">
+          <div class="machine-image img-slot" data-image-slot>
+            <img src="{{ m.image }}" alt="{{ m.name }}" data-edit-image{% if not m.image %} hidden{% endif %}>
+            {% if is_admin %}
+            <button type="button" class="img-del" data-edit-only hidden title="Delete image">&times;</button>
+            <button type="button" class="img-uploader"{% if m.image %} hidden{% endif %}>
+              <span class="img-uploader__icon">&#43;</span>
+              <span class="img-uploader__text">Upload image</span>
+            </button>
+            {% endif %}
+          </div>
+          <div class="machine-info">
+            <p class="machine-category" data-edit-field="category_label">{{ m.category_label }}</p>
+            <h3 data-edit-field="name">{{ m.name }}</h3>
+            <p class="machine-description" data-edit-field="description">{{ m.description }}</p>
+            <div class="machine-features" data-edit-list="features" data-edit-item=".feature-tag" data-add-label="tag">
+              {% for f in m.features %}
+              <span class="feature-tag">{{ f }}</span>
+              {% endfor %}
+            </div>
+            <div class="machine-quantity">
+              <span class="quantity-label">Available Units</span>
+              <span class="quantity-number" data-edit-field="quantity" data-edit-type="number">{{ m.quantity }}</span>
+            </div>
+          </div>
+          <div class="machine-details">
+            <ul data-edit-list="details" data-edit-item="li" data-add-label="detail">
+              {% for d in m.details %}
+              <li>{{ d }}</li>
+              {% endfor %}
+            </ul>
+          </div>
+          {% if is_admin %}
+          <div class="machine-edit-toolbar" data-edit-only hidden>
+            <select class="machine-cat-select" data-edit-category>
+              {% for cat in categories %}
+              <option value="{{ cat.value }}"{% if m.category == cat.value %} selected{% endif %}>{{ cat.label }}</option>
+              {% endfor %}
+              <option value="__new__">+ Add new category…</option>
+            </select>
+            <button type="button" class="admin-btn admin-btn--del" data-action="delete">Delete</button>
+          </div>
+          {% endif %}
+        </div>
+        {% endfor %}
+      </div><!-- /machines-grid -->
+    </div><!-- /container -->
+  </section>
+
+  {% include 'footer.html' %}
+  {% set admin_collection = 'machines' %}
+  {% include 'admin_bar.html' %}
+  <script src="{{ url_for('static', filename='machines.js') }}"></script>
+</body>
+</html>

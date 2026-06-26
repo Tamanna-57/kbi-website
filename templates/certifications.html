@@ -1,0 +1,142 @@
+{% import 'editable.html' as e with context %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    {% include 'logo.html' %}
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Certifications - KBI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='certifications.css') }}">
+</head>
+<body>
+    <header>{% include 'navigation.html' %}</header>
+
+    <!-- ═══════════════════════════
+         HERO — navy, no bg image
+    ═══════════════════════════ -->
+    <section class="ch-hero">
+        <div class="ch-hero__inner">
+            {{ e.text('certifications.hero.eyebrow', 'Quality & Compliance', tag='p', cls='ch-hero__eyebrow') }}
+            {{ e.rich('certifications.hero.title', 'Work License &amp;<br>Certificates', tag='h1', cls='ch-hero__title') }}
+            {{ e.text('certifications.hero.sub', "Backed by three internationally recognised ISO standards, KBI's manufacturing processes meet the highest benchmarks for quality, environmental responsibility, and workplace safety.", tag='p', cls='ch-hero__sub') }}
+        </div>
+    </section>
+
+    <!-- ═══════════════════════════
+         ISO CERTS — editable collection, alternating image / text
+    ═══════════════════════════ -->
+    {% if is_admin %}
+    <div class="admin-grid-actions" data-edit-only hidden style="max-width:1200px;margin:0 auto;padding:20px 5vw 0;">
+        <button type="button" class="admin-btn admin-btn--add" data-add-item data-collection="certifications"
+          data-new-item='{"badge":"ISO 0000 : 2025","heading":"New Certification","body":"Description goes here.","image":"/static/pics/iso_9001.jpg","tags":[]}'>+ Add certificate</button>
+    </div>
+    {% endif %}
+
+    {% for c in certifications %}
+    {% set flip = (loop.index % 2 == 0) %}
+    <article class="ch-cert {% if flip %}ch-cert--cream ch-cert--flip{% else %}ch-cert--light{% endif %}"
+             data-edit-card data-collection="certifications" data-id="{{ c.id }}" data-name="{{ c.badge }}">
+        <div class="ch-cert__inner">
+            {% if flip %}
+            <div class="ch-cert__text-col">
+                <span class="ch-cert__badge" data-edit-field="badge">{{ c.badge }}</span>
+                <h2 class="ch-cert__heading" data-edit-field="heading">{{ c.heading }}</h2>
+                <div class="ch-cert__rule"></div>
+                <p class="ch-cert__body" data-edit-field="body">{{ c.body }}</p>
+                <ul class="ch-cert__tags" data-edit-list="tags" data-edit-item="li" data-add-label="tag">
+                    {% for t in c.tags %}<li>{{ t }}</li>{% endfor %}
+                </ul>
+                {% if is_admin %}
+                <div class="card-edit-toolbar" data-edit-only hidden>
+                    <button type="button" class="admin-btn admin-btn--del" data-action="delete">Delete</button>
+                </div>
+                {% endif %}
+            </div>
+            <div class="ch-cert__img-col">
+                <div class="ch-cert__img-frame img-slot" data-image-slot>
+                    <img src="{{ c.image }}" alt="{{ c.badge }} Certificate" data-edit-image{% if not c.image %} hidden{% endif %}>
+                    {% if is_admin %}
+                    <button type="button" class="img-del" data-edit-only hidden title="Delete image">&times;</button>
+                    <button type="button" class="img-uploader"{% if c.image %} hidden{% endif %}><span class="img-uploader__icon">&#43;</span><span class="img-uploader__text">Upload image</span></button>
+                    {% endif %}
+                </div>
+            </div>
+            {% else %}
+            <div class="ch-cert__img-col">
+                <div class="ch-cert__img-frame img-slot" data-image-slot>
+                    <img src="{{ c.image }}" alt="{{ c.badge }} Certificate" data-edit-image{% if not c.image %} hidden{% endif %}>
+                    {% if is_admin %}
+                    <button type="button" class="img-del" data-edit-only hidden title="Delete image">&times;</button>
+                    <button type="button" class="img-uploader"{% if c.image %} hidden{% endif %}><span class="img-uploader__icon">&#43;</span><span class="img-uploader__text">Upload image</span></button>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="ch-cert__text-col">
+                <span class="ch-cert__badge" data-edit-field="badge">{{ c.badge }}</span>
+                <h2 class="ch-cert__heading" data-edit-field="heading">{{ c.heading }}</h2>
+                <div class="ch-cert__rule"></div>
+                <p class="ch-cert__body" data-edit-field="body">{{ c.body }}</p>
+                <ul class="ch-cert__tags" data-edit-list="tags" data-edit-item="li" data-add-label="tag">
+                    {% for t in c.tags %}<li>{{ t }}</li>{% endfor %}
+                </ul>
+                {% if is_admin %}
+                <div class="card-edit-toolbar" data-edit-only hidden>
+                    <button type="button" class="admin-btn admin-btn--del" data-action="delete">Delete</button>
+                </div>
+                {% endif %}
+            </div>
+            {% endif %}
+        </div>
+    </article>
+    {% endfor %}
+
+    <!-- ═══════════════════════════
+         AWARDS & RECOGNITION — editable collection
+    ═══════════════════════════ -->
+    <section class="ch-awards">
+        <div class="ch-awards__inner">
+            <div class="ch-awards__header">
+                {{ e.text('certifications.awards.eyebrow', 'Recognition', tag='p', cls='ch-awards__eyebrow') }}
+                {{ e.text('certifications.awards.title', 'Awards We Are Proud Of', tag='h2', cls='ch-awards__title') }}
+                {{ e.text('certifications.awards.sub', 'Acknowledged by our long-standing partners for consistent quality and trust.', tag='p', cls='ch-awards__sub') }}
+            </div>
+
+            {% if is_admin %}
+            <div class="admin-grid-actions" data-edit-only hidden style="margin-bottom:20px;">
+                <button type="button" class="admin-btn admin-btn--add" data-add-item data-collection="awards"
+                  data-new-item='{"year":"2025","title":"New Award","org":"Organisation","description":"Description goes here."}'>+ Add award</button>
+            </div>
+            {% endif %}
+
+            <div class="ch-awards__grid">
+                {% for a in awards %}
+                <div class="ch-award-card" data-edit-card data-collection="awards" data-id="{{ a.id }}" data-name="{{ a.title }}">
+                    <div class="ch-award-card__top">
+                        <span class="ch-award-card__year" data-edit-field="year">{{ a.year }}</span>
+                        <div class="ch-award-card__icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 010-5H6"/><path d="M18 9h1.5a2.5 2.5 0 000-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0012 0V2z"/></svg>
+                        </div>
+                    </div>
+                    <h3 class="ch-award-card__title" data-edit-field="title">{{ a.title }}</h3>
+                    <p class="ch-award-card__org" data-edit-field="org">{{ a.org }}</p>
+                    <p class="ch-award-card__desc" data-edit-field="description">{{ a.description }}</p>
+                    {% if is_admin %}
+                    <div class="card-edit-toolbar" data-edit-only hidden>
+                        <button type="button" class="admin-btn admin-btn--del" data-action="delete">Delete</button>
+                    </div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+
+    {% include 'footer.html' %}
+    {% set admin_collection = 'certifications' %}
+    {% include 'admin_bar.html' %}
+    <script src="{{ url_for('static', filename='certifications.js') }}"></script>
+</body>
+</html>

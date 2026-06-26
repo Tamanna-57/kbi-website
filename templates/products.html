@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    {% import 'editable.html' as e with context %}
+    {% include 'logo.html' %}
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Products - KBI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='products.css') }}">
+</head>
+<body>
+    <header>
+        {% include 'navigation.html' %}
+    </header>
+
+    <!-- Hero Section — split layout, no full-bleed image -->
+    <section class="prod-hero">
+        <div class="prod-hero__inner">
+            <div class="prod-hero__text">
+                {{ e.text('products.hero.eyebrow', 'What We Make', tag='p', cls='prod-hero__eyebrow') }}
+                {{ e.text('products.hero.title', 'Our Products', tag='h1', cls='prod-hero__title') }}
+                {{ e.rich('products.hero.desc', 'From precision-stamped axles to intricate cabin assemblies, KBI delivers made-to-order sheet metal and tubular components that power the automotive, agricultural, and construction industries across the globe.', tag='p', cls='prod-hero__desc') }}
+            </div>
+            <div class="prod-hero__image-wrap">
+                {{ e.image('products.hero.image', url_for('static', filename='pics/range_of_products.png'), alt='KBI Products', cls='prod-hero__img') }}
+            </div>
+        </div>
+    </section>
+
+    <!-- Filter Bar -->
+    <section class="prod-filter">
+        <div class="prod-filter__inner">
+            <div class="prod-filter__pills">
+                <button class="prod-pill active" data-category="all">All</button>
+                <button class="prod-pill" data-category="axles">Axles</button>
+                <button class="prod-pill" data-category="cabin_assembly">Cabin Assembly</button>
+                <button class="prod-pill" data-category="pedals">Pedals</button>
+                <button class="prod-pill" data-category="tubular">Tubular</button>
+                <button class="prod-pill" data-category="towing_hooks">Towing Hooks</button>
+                <button class="prod-pill" data-category="car">Car Parts</button>
+                <button class="prod-pill" data-category="excavator">Excavator</button>
+                <button class="prod-pill" data-category="tractor">Tractor</button>
+                <button class="prod-pill" data-category="wires">Cable Accessories</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Products Carousel -->
+    <section class="prod-section">
+        {% if is_admin %}
+        <div class="admin-grid-actions" data-edit-only hidden style="padding:0 5vw 20px;">
+            <button type="button" class="admin-btn admin-btn--add" data-add-item
+              data-new-item='{"category":"car","category_label":"New Category","name":"New product","description":"Description goes here.","image":"/static/pics/range_of_products.png"}'>+ Add product</button>
+        </div>
+        {% endif %}
+        <div class="prod-track-wrap">
+            <div class="prod-track" id="productsGrid">
+                {% for p in products %}
+                <div class="prod-card" data-edit-card data-category="{{ p.category }}" data-name="{{ p.id }}" data-id="{{ p.id }}">
+                    <div class="prod-card__img-wrap img-slot" data-image-slot>
+                        <img src="{{ p.image }}" alt="{{ p.name }}" data-edit-image{% if not p.image %} hidden{% endif %}>
+                        {% if is_admin %}
+                        <button type="button" class="img-del" data-edit-only hidden title="Delete image">&times;</button>
+                        <button type="button" class="img-uploader"{% if p.image %} hidden{% endif %}>
+                          <span class="img-uploader__icon">&#43;</span>
+                          <span class="img-uploader__text">Upload image</span>
+                        </button>
+                        {% endif %}
+                    </div>
+                    <div class="prod-card__body">
+                        <p class="prod-card__cat" data-edit-field="category_label">{{ p.category_label }}</p>
+                        <h3 class="prod-card__name" data-edit-field="name">{{ p.name }}</h3>
+                        <div class="prod-card__desc-wrap">
+                            <p class="prod-card__desc" data-edit-field="description">{{ p.description }}</p>
+                        </div>
+                        {% if is_admin %}
+                        <div class="card-edit-toolbar" data-edit-only hidden>
+                            <label class="edit-cat-field">Filter tags
+                              <input type="text" data-edit-category value="{{ p.category }}" placeholder="e.g. car,tractor">
+                            </label>
+                            <div class="card-edit-toolbar__btns">
+                              <button type="button" class="admin-btn admin-btn--del" data-action="delete">Delete</button>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div><!-- /prod-track -->
+
+            <button class="prod-arrow prod-arrow--left"  id="prodArrowLeft"  aria-label="Previous">&#8592;</button>
+            <button class="prod-arrow prod-arrow--right" id="prodArrowRight" aria-label="Next">&#8594;</button>
+        </div><!-- /prod-track-wrap -->
+
+        <div class="prod-carousel-dots" id="prodDots"></div>
+    </section>
+
+    {% include 'footer.html' %}
+    {% set admin_collection = 'products' %}
+    {% include 'admin_bar.html' %}
+    <script src="{{ url_for('static', filename='products.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,105 @@
+{% import 'editable.html' as e with context %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    {% include 'logo.html' %}
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Our Customers - KBI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='customers.css') }}">
+</head>
+<body>
+    <header>{% include 'navigation.html' %}</header>
+
+    <main class="cust-page">
+
+        <!-- ── White Floating Card + Grid ─────────────────── -->
+        <div class="cust-card">
+            <div class="cust-card__inner">
+
+                <div class="cust-heading">
+                    {{ e.text('customers.heading.title', 'Clients We Are Proud Of', tag='h1') }}
+                    <div class="cust-heading__underline"></div>
+                    {{ e.text('customers.heading.sub', "Trusted by India's leading OEMs across automotive, agriculture, defence, and infrastructure sectors.", tag='p') }}
+                </div>
+
+                {% if is_admin %}
+                <div class="admin-grid-actions" data-edit-only hidden style="margin-bottom:18px;">
+                    <button type="button" class="admin-btn admin-btn--add" data-add-item data-collection="customers"
+                      data-new-item='{"name":"New Client","tag":"Short description","sector":"passenger","image":""}'>+ Add client</button>
+                </div>
+                {% endif %}
+
+                <!-- Filter pills -->
+                <div class="cust-filter" id="custFilter">
+                    <button class="cust-pill active" data-sector="all">All</button>
+                    {% for s in sectors %}
+                    <button class="cust-pill" data-sector="{{ s.value }}">{{ s.label }}</button>
+                    {% endfor %}
+                </div>
+
+                <div class="cust-grid" id="custGrid">
+                    {% for c in customers %}
+                    <div class="cust-cell" data-edit-card data-collection="customers" data-id="{{ c.id }}" data-name="{{ c.name }}" data-sector="{{ c.sector }}">
+                        <span class="img-slot cust-cell__img-slot" data-image-slot>
+                            <img src="{{ c.image }}" alt="{{ c.name }}" data-edit-image{% if not c.image %} hidden{% endif %}>
+                            {% if is_admin %}
+                            <button type="button" class="img-del" data-edit-only hidden title="Delete image">&times;</button>
+                            <button type="button" class="img-uploader"{% if c.image %} hidden{% endif %}><span class="img-uploader__icon">&#43;</span><span class="img-uploader__text">Logo</span></button>
+                            {% endif %}
+                        </span>
+                        <span class="cust-cell__name" data-edit-field="name">{{ c.name }}</span>
+                        <div class="cust-cell__fill">
+                            <span class="cust-cell__fill-name">{{ c.name }}</span>
+                            <span class="cust-cell__fill-tag" data-edit-field="tag">{{ c.tag }}</span>
+                        </div>
+                        {% if is_admin %}
+                        <div class="card-edit-toolbar cust-edit-toolbar" data-edit-only hidden>
+                            <label class="edit-cat-field">Category
+                              <select class="cust-cat-select" data-edit-category data-category-field="sector">
+                                {% for s in sectors %}
+                                <option value="{{ s.value }}"{% if c.sector == s.value %} selected{% endif %}>{{ s.label }}</option>
+                                {% endfor %}
+                                <option value="__new__">+ Add new category…</option>
+                              </select>
+                            </label>
+                            <button type="button" class="admin-btn admin-btn--del" data-action="delete">Del</button>
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div><!-- /cust-grid -->
+            </div><!-- /cust-card__inner -->
+        </div><!-- /cust-card -->
+
+        <!-- Stats row -->
+        <div class="cust-stats">
+            <div class="cust-stat">
+                {{ e.text('customers.stat1.num', '20+', tag='span', cls='cust-stat__num') }}
+                {{ e.text('customers.stat1.lbl', 'Active Clients', tag='span', cls='cust-stat__lbl') }}
+            </div>
+            <div class="cust-stat">
+                {{ e.text('customers.stat2.num', '40+', tag='span', cls='cust-stat__num') }}
+                {{ e.text('customers.stat2.lbl', 'Years of Trust', tag='span', cls='cust-stat__lbl') }}
+            </div>
+            <div class="cust-stat">
+                {{ e.text('customers.stat3.num', '5+', tag='span', cls='cust-stat__num') }}
+                {{ e.text('customers.stat3.lbl', 'Certifications', tag='span', cls='cust-stat__lbl') }}
+            </div>
+            <div class="cust-stat">
+                {{ e.text('customers.stat4.num', '2', tag='span', cls='cust-stat__num') }}
+                {{ e.text('customers.stat4.lbl', 'Plants', tag='span', cls='cust-stat__lbl') }}
+            </div>
+        </div>
+
+    </main>
+
+    {% include 'footer.html' %}
+    {% set admin_collection = 'customers' %}
+    {% include 'admin_bar.html' %}
+    <script src="{{ url_for('static', filename='customers.js') }}"></script>
+</body>
+</html>

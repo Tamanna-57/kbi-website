@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    {% import 'editable.html' as e with context %}
+    {% include 'logo.html' %}
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Processes - KBI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='processes.css') }}">
+</head>
+<body>
+    <header>{% include 'navigation.html' %}</header>
+
+    <!-- ── HERO (video) ─────────────────────────────── -->
+    <section class="proc-hero">
+        <video autoplay loop muted playsinline class="proc-hero__video">
+            <source src="{{ url_for('static', filename='pics/Autocomponent_Plant_Video_Generation.mp4') }}" type="video/mp4">
+        </video>
+        <div class="proc-hero__overlay"></div>
+        <div class="proc-hero__content">
+            <p class="proc-hero__eyebrow">⚙ Manufacturing Excellence</p>
+            <h1 class="proc-hero__title">Our Manufacturing<br>Processes</h1>
+            <p class="proc-hero__sub">State-of-the-art technology and precision engineering — five core processes that power India's industry.</p>
+            <a href="#proc-list" class="proc-hero__cta">Explore Capabilities <span>↓</span></a>
+        </div>
+    </section>
+
+    <!-- ── STATS BAR ─────────────────────────────────── -->
+    <section class="proc-stats">
+        <div class="proc-stats__inner">
+            <div class="proc-stat">
+                <span class="proc-stat__num">5</span>
+                <span class="proc-stat__lbl">Core Processes</span>
+            </div>
+            <div class="proc-stat-div"></div>
+            <div class="proc-stat">
+                <span class="proc-stat__num">50+</span>
+                <span class="proc-stat__lbl">Machines</span>
+            </div>
+            <div class="proc-stat-div"></div>
+            <div class="proc-stat">
+                <span class="proc-stat__num">150+</span>
+                <span class="proc-stat__lbl">Skilled Workers</span>
+            </div>
+            <div class="proc-stat-div"></div>
+            <div class="proc-stat">
+                <span class="proc-stat__num">40+</span>
+                <span class="proc-stat__lbl">Years Experience</span>
+            </div>
+            <div class="proc-stat-div"></div>
+            <div class="proc-stat">
+                <span class="proc-stat__num">99%</span>
+                <span class="proc-stat__lbl">Quality Rate</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- ── EDITORIAL SECTIONS ────────────────────────── -->
+    {% if is_admin %}
+    <div class="admin-grid-actions" data-edit-only hidden style="max-width:1200px;margin:0 auto;padding:20px 5vw 0;">
+        <button type="button" class="admin-btn admin-btn--add" data-add-item
+          data-new-item='{"num":"00","name":"New Process","description":"Description goes here.","image":"/static/pics/process_Tooling.webp","features":[],"equipment":[]}'>+ Add process</button>
+    </div>
+    {% endif %}
+    <div class="proc-editorial-list" id="proc-list">
+
+        {% for p in processes %}
+        <article class="proc-ed{% if loop.index % 2 == 0 %} proc-ed--flip{% endif %}" data-edit-card data-id="{{ p.id }}" data-name="{{ p.name }}">
+            <div class="proc-ed__img-col img-slot" data-image-slot>
+                <img src="{{ p.image }}" alt="{{ p.name }} Process" data-edit-image{% if not p.image %} hidden{% endif %}>
+                {% if is_admin %}
+                <button type="button" class="img-del" data-edit-only hidden title="Delete image">&times;</button>
+                <button type="button" class="img-uploader"{% if p.image %} hidden{% endif %}>
+                  <span class="img-uploader__icon">&#43;</span>
+                  <span class="img-uploader__text">Upload image</span>
+                </button>
+                {% endif %}
+            </div>
+            <div class="proc-ed__text-col">
+                <span class="proc-ed__num" data-edit-field="num">{{ p.num }}</span>
+                <h2 class="proc-ed__title" data-edit-field="name">{{ p.name }}</h2>
+                <div class="proc-ed__rule"></div>
+                <p class="proc-ed__desc" data-edit-field="description">{{ p.description }}</p>
+                <div class="proc-ed__features" data-edit-list="features" data-edit-item="span" data-add-label="tag">
+                    {% for f in p.features %}<span>{{ f }}</span>{% endfor %}
+                </div>
+                <div class="proc-ed__machines">
+                    <p class="proc-ed__machines-head">Equipment</p>
+                    <ul data-edit-list="equipment" data-edit-item="li" data-add-label="equipment">
+                        {% for e in p.equipment %}<li>{{ e }}</li>{% endfor %}
+                    </ul>
+                </div>
+                {% if is_admin %}
+                <div class="card-edit-toolbar" data-edit-only hidden>
+                    <button type="button" class="admin-btn admin-btn--del" data-action="delete">Delete</button>
+                </div>
+                {% endif %}
+            </div>
+        </article>
+        {% endfor %}
+
+    </div><!-- /proc-editorial-list -->
+
+    <!-- ── QUALITY STRIP ─────────────────────────────── -->
+    <section class="proc-quality">
+        <div class="proc-quality__inner">
+            <div class="proc-quality-item">
+                <div class="proc-quality-item__icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                </div>
+                {{ e.text('processes.quality1.title', 'ISO Certified', tag='h3') }}
+                {{ e.text('processes.quality1.body', 'ISO 9001:2015, 14001:2015 & 45001:2018 certified for quality, environment and safety.', tag='p') }}
+            </div>
+            <div class="proc-quality-item">
+                <div class="proc-quality-item__icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                </div>
+                {{ e.text('processes.quality2.title', 'Advanced Testing', tag='h3') }}
+                {{ e.text('processes.quality2.body', 'State-of-the-art testing for dimensional accuracy and material properties validation.', tag='p') }}
+            </div>
+            <div class="proc-quality-item">
+                <div class="proc-quality-item__icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                </div>
+                {{ e.text('processes.quality3.title', 'Statistical Process Control', tag='h3') }}
+                {{ e.text('processes.quality3.body', 'Real-time monitoring and data analysis for continuous process optimisation.', tag='p') }}
+            </div>
+            <div class="proc-quality-item">
+                <div class="proc-quality-item__icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                </div>
+                {{ e.text('processes.quality4.title', 'Quick Turnaround', tag='h3') }}
+                {{ e.text('processes.quality4.body', 'Efficient processes and skilled workforce ensure fast, on-time delivery every time.', tag='p') }}
+            </div>
+        </div>
+    </section>
+
+    {% include 'footer.html' %}
+    {% set admin_collection = 'processes' %}
+    {% include 'admin_bar.html' %}
+    <script src="{{ url_for('static', filename='processes.js') }}"></script>
+</body>
+</html>
