@@ -13,7 +13,7 @@ document.addEventListener("DOMContentLoaded", () => {
   (function () {
     const slides = Array.from(document.querySelectorAll(".hero-slide"));
     const dots   = Array.from(document.querySelectorAll(".slide-dot"));
-    if (!slides.length) return;
+    if (slides.length < 2) return;
 
     let cur = 0, timer;
     const INTERVAL = 7000;
