@@ -39,29 +39,39 @@
     </section>
 
     <!-- ══════════════════════════════════════
-         WE CARE BANNER
+         WE CARE — "Our Approach" style
+         • left: tall image card, crossfades per item
+         • right: large list w/ arrows + dividers
+         • active item: dark text + progress line that
+           fills, then auto-advances; hover selects
     ══════════════════════════════════════ -->
-    <section class="we-care-banner">
+    <section class="we-care-banner" id="weCare">
         <div class="we-care-inner">
-            <div class="we-care-copy">
+            <div class="we-care-head">
                 {{ e.text('home.wecare.kicker', 'We Care for Quality, People & Planet', tag='span', cls='we-care-kicker') }}
-                {{ e.rich('home.wecare.title', 'KBI is committed to responsible,<br>future-ready manufacturing.', tag='h2') }}
-                {{ e.text('home.wecare.body', 'From Faridabad to Alwar, we invest in safer workplaces, reliable supply chains and continuous improvement so that every component we ship strengthens the trust of OEMs and end-customers across India.', tag='p') }}
             </div>
-            <div class="we-care-pills">
-                <a href="/certifications" class="we-care-pill active">
-                    {{ e.text('home.wecare.pill1.label', 'Sustainability', tag='span', cls='pill-label') }}
-                    {{ e.text('home.wecare.pill1.desc', 'Reducing waste & rework on every line.', tag='span', cls='pill-desc') }}
-                </a>
-                <a href="/processes" class="we-care-pill">
-                    {{ e.text('home.wecare.pill2.label', 'Innovation', tag='span', cls='pill-label') }}
-                    {{ e.text('home.wecare.pill2.desc', 'Investing in modern presses & CNCs.', tag='span', cls='pill-desc') }}
-                </a>
-                <a href="/about_us" class="we-care-pill">
-                    {{ e.text('home.wecare.pill3.label', 'Our Impact', tag='span', cls='pill-label') }}
-                    {{ e.text('home.wecare.pill3.desc', "Enabling India's mobility & connectivity.", tag='span', cls='pill-desc') }}
-                </a>
+            <div class="we-care-media" id="weCareMedia">
+                <div class="we-care-slide is-active">{{ e.image('home.wecare.pill1.img', url_for('static', filename='pics/wecare_sustainability.webp'), alt='Sustainability at KBI') }}</div>
+                <div class="we-care-slide">{{ e.image('home.wecare.pill2.img', url_for('static', filename='pics/wecare_innovation.webp'), alt='Innovation at KBI') }}</div>
+                <div class="we-care-slide">{{ e.image('home.wecare.pill3.img', url_for('static', filename='pics/wecare_impact.webp'), alt='Our impact') }}</div>
             </div>
+            <ul class="we-care-list" id="weCareList">
+                <li><a href="/certifications" class="we-care-item is-active">
+                    {{ e.text('home.wecare.pill1.label', 'Sustainability', tag='span', cls='we-care-label') }}
+                    <span class="we-care-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span>
+                    <span class="we-care-progress" aria-hidden="true"></span>
+                </a></li>
+                <li><a href="/processes" class="we-care-item">
+                    {{ e.text('home.wecare.pill2.label', 'Innovation', tag='span', cls='we-care-label') }}
+                    <span class="we-care-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span>
+                    <span class="we-care-progress" aria-hidden="true"></span>
+                </a></li>
+                <li><a href="/about_us" class="we-care-item">
+                    {{ e.text('home.wecare.pill3.label', 'Our Impact', tag='span', cls='we-care-label') }}
+                    <span class="we-care-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span>
+                    <span class="we-care-progress" aria-hidden="true"></span>
+                </a></li>
+            </ul>
         </div>
     </section>
 

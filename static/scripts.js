@@ -228,6 +228,70 @@ document.addEventListener("DOMContentLoaded", () => {
     io.observe(trackWrap);
   })();
 
+  /* ── 7b. WE CARE — "Our Approach" list ─────────────────
+     Active item turns dark and its progress line fills; when full
+     the next item takes over. Hover / focus selects an item.
+     Image card crossfades to match.                              */
+  (() => {
+    const section = document.getElementById("weCare");
+    if (!section) return;
+    const items  = [...section.querySelectorAll(".we-care-item")];
+    const slides = [...section.querySelectorAll(".we-care-slide")];
+    if (!items.length) return;
+
+    const DURATION = 5000;   // ms per item (matches CSS --wc-dur)
+    section.style.setProperty("--wc-dur", DURATION + "ms");
+    let current = 0, timer = null, hovering = false, visible = false;
+
+    const editing = () => document.body.classList.contains("edit-mode");
+
+    function activate(i) {
+      current = (i + items.length) % items.length;
+      items.forEach((el, k) => {
+        if (k === current) {
+          // snap the line back to 0, then let it fill again
+          const bar = el.querySelector(".we-care-progress");
+          el.classList.remove("is-active");
+          if (bar) { bar.style.transition = "none"; bar.style.transform = "scaleX(0)"; void bar.offsetWidth; bar.style.transition = ""; bar.style.transform = ""; }
+          el.classList.add("is-active");
+        } else {
+          el.classList.remove("is-active");
+        }
+      });
+      slides.forEach((el, k) => el.classList.toggle("is-active", k === current));
+      schedule();
+    }
+
+    function schedule() {
+      clearTimeout(timer);
+      if (!visible) return;
+      timer = setTimeout(() => {
+        if (hovering || editing()) { schedule(); return; }
+        activate(current + 1);
+      }, DURATION);
+    }
+
+    items.forEach((el, i) => {
+      el.addEventListener("mouseenter", () => { if (i !== current) activate(i); });
+      el.addEventListener("focus",      () => { if (i !== current) activate(i); });
+    });
+    const list = section.querySelector(".we-care-list");
+    list.addEventListener("mouseenter", () => { hovering = true; });
+    list.addEventListener("mouseleave", () => { hovering = false; });
+
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          section.classList.add("is-in");
+          if (!visible) { visible = true; activate(current); }
+        } else if (visible) {
+          visible = false; clearTimeout(timer);
+        }
+      });
+    }, { threshold: 0.3 });
+    io.observe(section);
+  })();
+
   /* ── 8. BUTTON RIPPLE ───────────────────────────────── */
   document.addEventListener("click", e => {
     const btn = e.target.closest(".cta-btn, .hero-btn, .kbi-intro-link, .tech-read-more");

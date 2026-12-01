@@ -1,58 +1,185 @@
-# Cloud Run Hello World with Cloud Code
+# KBI — Khandelwal Busar Industries website
 
-"Hello World" is a [Cloud Run](https://cloud.google.com/run/docs) application that renders a simple webpage.
-
-For details on how to use this sample as a template in Cloud Code, read the documentation for Cloud Code for [VS Code](https://cloud.google.com/code/docs/vscode/quickstart-cloud-run?utm_source=ext&utm_medium=partner&utm_campaign=CDR_kri_gcp_cloudcodereadmes_012521&utm_content=-) or [IntelliJ](https://cloud.google.com/code/docs/intellij/quickstart-cloud-run?utm_source=ext&utm_medium=partner&utm_campaign=CDR_kri_gcp_cloudcodereadmes_012521&utm_content=-).
-
-### Table of Contents
-* [Getting Started with VS Code](#getting-started-with-vs-code)
-* [Getting Started with IntelliJ](#getting-started-with-intellij)
-* [Sign up for User Research](#sign-up-for-user-research)
+Company website for **Khandelwal Busar Industries** (precision sheet-metal, fabrication and cable-input components, est. 1981).
+It is a Flask app served with gunicorn on Google Cloud Run. Text, images and listings can be edited in place by a logged-in admin. No database is needed: content lives in JSON files, locally or in a Cloud Storage bucket.
 
 ---
-## Getting Started with VS Code
 
-### Run the app locally with the Cloud Run Emulator
-1. In the Cloud Code status bar, click on the active project name and select 'Run on Cloud Run Emulator'.  
-![image](./img/status-bar.png)
+## Contents
 
-2. Use the Cloud Run Emulator dialog to specify your [builder option](https://cloud.google.com/code/docs/vscode/deploying-a-cloud-run-app#deploying_a_cloud_run_service). Cloud Code supports Docker, Jib, and Buildpacks. See the skaffold documentation on [builders](https://skaffold.dev/docs/builders/) for more information about build artifact types.  
-![image](./img/build-config.png)
-
-3. Click ‘Run’. Cloud Code begins building your image.
-
-4. View the build progress in the OUTPUT window. Once the build has finished, click on the URL in the OUTPUT window to view your live application.  
-![image](./img/cloud-run-url.png)
-
-5. To stop the application, click the stop icon on the Debug Toolbar.
+- [Pages](#pages)
+- [Tech stack](#tech-stack)
+- [Project layout](#project-layout)
+- [Run locally](#run-locally)
+- [Environment variables](#environment-variables)
+- [Admin editing](#admin-editing)
+- [Content storage](#content-storage)
+- [Home page sections](#home-page-sections)
+- [Deploying](#deploying)
+- [Maintenance scripts](#maintenance-scripts)
 
 ---
-## Getting Started with IntelliJ
 
-### Run the app locally with the Cloud Run Emulator
+## Pages
 
-#### Define run configuration
+| Route | Template | Page |
+|---|---|---|
+| `/` | `index_kbi.html` | Home |
+| `/about_us` | `about_us.html` | About us |
+| `/products` | `products.html` | Products |
+| `/processes` | `processes.html` | Processes |
+| `/customers` | `customers.html` | Customers |
+| `/machines` | `machines.html` | Machines |
+| `/certifications` | `certifications.html` | Certifications |
+| `/contact_us` | `contact_us.html` | Contact (form posts to `/submit-contact`) |
+| `/admin/login`, `/admin/logout` | `admin_login.html` | Shared admin login |
 
-1. Click the Run/Debug configurations dropdown on the top taskbar and select 'Edit Configurations'.  
-![image](./img/edit-config.png)
+Shared partials: `navigation.html`, `footer.html`, `logo.html`, `admin_bar.html`, `editable.html` (edit-in-place macros).
 
-2. Select 'Cloud Run: Run Locally' and specify your [builder option](https://cloud.google.com/code/docs/intellij/developing-a-cloud-run-app#defining_your_run_configuration). Cloud Code supports Docker, Jib, and Buildpacks. See the skaffold documentation on [builders](https://skaffold.dev/docs/builders/) for more information about build artifact types.  
-![image](./img/local-build-config.png)
+## Tech stack
 
-#### Run the application
-1. Click the Run/Debug configurations dropdown and select 'Cloud Run: Run Locally'. Click the run icon.  
-![image](./img/config-run-locally.png)
+- **Backend:** Python 3.12, Flask 3, Flask-Mail (contact form), Flask-CORS
+- **Frontend:** Jinja templates with plain CSS and vanilla JavaScript (no build step). Fonts are Inter and EB Garamond from Google Fonts.
+- **Storage:** local JSON files in development, Google Cloud Storage in production (Firestore is optional)
+- **Hosting:** Docker image on Cloud Run, served by gunicorn
 
-2. View the build process in the output window. Once the build has finished, you will receive a notification from the Event Log. Click 'View' to access the local URLs for your deployed services.  
-![image](./img/local-success.png)
+## Project layout
 
----
-## Sign up for User Research
+```
+app.py              Flask app: page routes, contact form, admin + content API
+auth.py             Shared-password admin session (login_required decorator)
+content_store.py    Content backends: local JSON / GCS JSON / Firestore
+image_store.py      Image upload backends: static/uploads/ locally, GCS in prod
+seed_gcs.py         One-time upload of content/*.json into a bucket
+migrate_*.py        One-off data migrations against a running service
+content/            Seed content per collection (machines, products, …)
+templates/          Jinja page templates and partials
+static/             Per-page CSS/JS, style_kbi.css + scripts.js (home), pics/
+Dockerfile          Production image (gunicorn on $PORT)
+DEPLOY_TEST.md      Step-by-step Cloud Run deployment of a test service
+```
 
-We want to hear your feedback!
+## Run locally
 
-The Cloud Code team is inviting our user community to sign-up to participate in Google User Experience Research. 
+```bash
+python3 -m venv .venv && source .venv/bin/activate
+```
 
-If you’re invited to join a study, you may try out a new product or tell us what you think about the products you use every day. At this time, Google is only sending invitations for upcoming remote studies. Once a study is complete, you’ll receive a token of thanks for your participation such as a gift card or some Google swag. 
+```bash
+pip install -r requirements.txt
+```
 
-[Sign up using this link](https://google.qualtrics.com/jfe/form/SV_4Me7SiMewdvVYhL?reserved=1&utm_source=In-product&Q_Language=en&utm_medium=own_prd&utm_campaign=Q1&productTag=clou&campaignDate=January2021&referral_code=UXbT481079) and answer a few questions about yourself, as this will help our research team match you to studies that are a great fit.
+```bash
+PORT=8080 python3 app.py
+```
+
+Open <http://localhost:8080>. Without `GCS_BUCKET` set, the app reads and writes `content/*.json` and saves uploads under `static/uploads/`, so no cloud credentials are needed.
+
+To run it the same way as production:
+
+```bash
+docker build -t kbi-web . && docker run -p 8080:8080 kbi-web
+```
+
+## Environment variables
+
+Put these in a local `.env` file, which `.gitignore` already excludes, or in the Cloud Run service settings.
+
+| Variable | Purpose |
+|---|---|
+| `PORT` | Port to listen on (default `8080`; Cloud Run sets it) |
+| `SECRET_KEY` | Signs the admin session. Keep it stable in production, or admins are logged out on every deploy. A random key is generated if unset. |
+| `ADMIN_PASSWORD` | Shared admin password. If unset, a development default is used, so **always set it in production**. |
+| `GCS_BUCKET` | When set, content and uploaded images are stored in this bucket instead of local files |
+| `USE_FIRESTORE` | Set to `1` to use Firestore for content instead (optional) |
+| `EMAIL_USERNAME` / `EMAIL_PASSWORD` | Gmail SMTP account (use an app password) for contact-form emails |
+
+## Admin editing
+
+1. Open the footer and click **Admin**, then log in with `ADMIN_PASSWORD`.
+2. Turn on **Edit mode** in the bottom admin bar.
+3. Click any editable text to change it. Hover an image to delete it or upload a replacement. On Machines, Products and Processes, use **+ Add**, **Save** and **Delete** on the cards.
+
+Changes are saved immediately through the JSON API (`/api/<collection>`, `/api/block`, `/api/upload`). All write endpoints require the admin session.
+
+### Making new text or images editable
+
+Import the macros in a template, then wrap content with a unique, stable key in the form `page.section.field`:
+
+```jinja
+{% import 'editable.html' as e with context %}
+
+{{ e.text('home.hero.title', 'Default title', tag='h1', cls='hero-title') }}
+{{ e.rich('home.wecare.title', 'Line one<br>line two', tag='h2') }}
+{{ e.image('home.wecare.pill1.img', url_for('static', filename='pics/x.webp'), alt='…') }}
+```
+
+The default is shown until an admin edits it. Saved overrides go into `content/blocks.json`, which is git-ignored, or into the bucket in production.
+
+## Content storage
+
+Collections: `machines`, `products`, `processes`, `certifications`, `awards`, `customers`, `team`, `news`.
+
+- **Local:** `content/<collection>.json`
+- **Production:** `gs://$GCS_BUCKET/content/<collection>.json`, with uploads under `gs://$GCS_BUCKET/uploads/`
+
+The JSON files in `content/` are the seed data. After a bucket is seeded, the live site is edited through the admin UI and the bucket becomes the source of truth.
+
+## Home page sections
+
+The home page uses `templates/index_kbi.html`, `static/style_kbi.css` and `static/scripts.js`.
+
+| Section | id | Notes |
+|---|---|---|
+| Hero | `#hero` | Full-screen image, title and buttons |
+| We Care | `#weCare` | Approach-style list (see below) |
+| Our Technologies | `#technologies` | Dark full-height section; background crossfades on hover |
+| About intro | `#kbi-about` | Light card with an auto-playing image carousel |
+| Products showcase | `#our-products` | Horizontal product cards |
+| Customers ticker | `#customers-ticker` | Logo marquee |
+| News / updates | `#news` | |
+| Call to action | `#contact` | |
+
+### "We Care" section
+
+The left side is a 4:3 image card. The right side is a large list of three items: **Sustainability**, **Innovation** and **Our Impact**. Each item has an arrow and a divider line, and the rows stretch to match the image height.
+
+- The active item turns dark and a progress line fills under it. When the line is full, the next item becomes active.
+- Hovering or keyboard focus selects an item immediately, and the image card crossfades to match.
+- Auto-advance pauses while the pointer is over the list, while the section is off screen, and in admin Edit mode.
+- **Timing:** change `DURATION` in `static/scripts.js` (milliseconds per item, default `5000`).
+- **Look:** colour tokens `--wc-bg`, `--wc-ink`, `--wc-muted` and `--wc-rule` live on `.we-care-banner` in `style_kbi.css`.
+- **Content:** labels and images use the editable keys `home.wecare.pill{1,2,3}.label` and `home.wecare.pill{1,2,3}.img`. The default images are `static/pics/wecare_*.webp`, cropped to 4:3. The links go to `/certifications`, `/processes` and `/about_us`.
+- Below 900px wide, the image stacks above the list.
+
+## Deploying
+
+The production service is **`kbi-web-global`** on Cloud Run, built from the `Dockerfile`. Follow [`DEPLOY_TEST.md`](DEPLOY_TEST.md) for the complete steps: create a bucket, seed it with `seed_gcs.py`, grant access and run `gcloud run deploy --source .`. That guide deploys a separate *test* service, so you can try changes without touching the live site.
+
+Summary:
+
+```bash
+GCS_BUCKET=<bucket> python3 seed_gcs.py <bucket>
+```
+
+```bash
+gcloud run deploy <service> --source . --region <region> --allow-unauthenticated \
+  --set-env-vars "GCS_BUCKET=<bucket>,ADMIN_PASSWORD=<password>,SECRET_KEY=<key>"
+```
+
+`seed_gcs.py` skips collections that already exist in the bucket. Pass `--force` only if you mean to overwrite live edits.
+
+## Maintenance scripts
+
+Run these against a deployed service. Each logs in as admin and calls the content API.
+
+```bash
+python3 migrate_machines.py https://<service-url> <admin-password>
+```
+
+```bash
+python3 migrate_sectors.py https://<service-url> <admin-password>
+```
+
+- `migrate_machines.py` pushes `content/machines.json` to the live store.
+- `migrate_sectors.py` sets the `sector` field on customer records.
