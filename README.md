@@ -152,6 +152,16 @@ The left side is a 4:3 image card. The right side is a large list of three items
 - **Content:** labels and images use the editable keys `home.wecare.pill{1,2,3}.label` and `home.wecare.pill{1,2,3}.img`. The default images are `static/pics/wecare_*.webp`, cropped to 4:3. The links go to `/certifications`, `/processes` and `/about_us`.
 - Below 900px wide, the image stacks above the list.
 
+### Processes page — quality folders
+
+The quality section at the bottom of `/processes` (`#quality`) is built from four folder cards: ISO Certified, Advanced Testing, Statistical Process Control and Quick Turnaround. Its markup is in `templates/processes.html` and its styles are in `static/processes.css`, under `QUALITY — folder cards`.
+
+- **Opening a folder:** hovering, keyboard focus or a tap opens it. The front flap tips forward on a bottom hinge (`rotateX`) and a white sheet with the detail slides up.
+- **Moving shapes:** each folder has a looping black shape at the bottom: ovals, a spinning star, a splitting circle and shuffling blocks. All the motion is pure CSS, and it stops when the visitor has reduced motion turned on.
+- **Editable keys:** `processes.quality.heading`, `processes.quality.sub` and `processes.quality{1-4}.title`, `.sub` and `.body`. The small heading on each sheet repeats the card title.
+- **Look:** colour tokens `--qf-bg`, `--qf-folder` and `--qf-folder2` are on `.proc-quality`. The handwritten subtitles use the Caveat font and the small capitals use IBM Plex Mono.
+- **Layout:** four columns, two below 1100px and one below 600px.
+
 ## Deploying
 
 The production service is **`kbi-web-global`** on Cloud Run, built from the `Dockerfile`. Follow [`DEPLOY_TEST.md`](DEPLOY_TEST.md) for the complete steps: create a bucket, seed it with `seed_gcs.py`, grant access and run `gcloud run deploy --source .`. That guide deploys a separate *test* service, so you can try changes without touching the live site.
