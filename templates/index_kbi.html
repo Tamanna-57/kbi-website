@@ -8,7 +8,7 @@
     <title>KBI — Khandelwal Busar Industries</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', filename='style_kbi.css') }}">
 </head>
 <body>
@@ -42,8 +42,9 @@
          WE CARE — "Our Approach" style
          • left: tall image card, crossfades per item
          • right: large list w/ arrows + dividers
-         • active item: dark text + progress line that
-           fills, then auto-advances; hover selects
+         • active item opens: 2-line detail + stat on the right,
+           filled arrow circle, progress line fills then
+           auto-advances; hover / click / tap selects (no links)
     ══════════════════════════════════════ -->
     <section class="we-care-banner" id="weCare">
         <div class="we-care-inner">
@@ -56,21 +57,54 @@
                 <div class="we-care-slide">{{ e.image('home.wecare.pill3.img', url_for('static', filename='pics/wecare_impact.webp'), alt='Our impact') }}</div>
             </div>
             <ul class="we-care-list" id="weCareList">
-                <li><a href="/certifications" class="we-care-item is-active">
-                    {{ e.text('home.wecare.pill1.label', 'Sustainability', tag='span', cls='we-care-label') }}
-                    <span class="we-care-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span>
+                <li><div class="we-care-item is-active" role="button" tabindex="0" aria-expanded="true">
+                    <div class="we-care-row">
+                        {{ e.text('home.wecare.pill1.label', 'Sustainability', tag='span', cls='we-care-label') }}
+                        <span class="we-care-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h13M13 7l5 5-5 5"/></svg></span>
+                    </div>
+                    <div class="we-care-detail">
+                        <div class="we-care-detail-inner">
+                            {{ e.text('home.wecare.pill1.detail', "Less waste, less rework and safer shop floors across our Faridabad and Alwar plants.", tag='p', cls='we-care-desc') }}
+                            <div class="we-care-stat">
+                                {{ e.text('home.wecare.pill1.stat', 'ISO 14001', tag='span', cls='we-care-stat-num') }}
+                                {{ e.text('home.wecare.pill1.statlabel', 'Environment certified', tag='span', cls='we-care-stat-label') }}
+                            </div>
+                        </div>
+                    </div>
                     <span class="we-care-progress" aria-hidden="true"></span>
-                </a></li>
-                <li><a href="/processes" class="we-care-item">
-                    {{ e.text('home.wecare.pill2.label', 'Innovation', tag='span', cls='we-care-label') }}
-                    <span class="we-care-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span>
+                </div></li>
+                <li><div class="we-care-item" role="button" tabindex="0" aria-expanded="false">
+                    <div class="we-care-row">
+                        {{ e.text('home.wecare.pill2.label', 'Innovation', tag='span', cls='we-care-label') }}
+                        <span class="we-care-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h13M13 7l5 5-5 5"/></svg></span>
+                    </div>
+                    <div class="we-care-detail">
+                        <div class="we-care-detail-inner">
+                            {{ e.text('home.wecare.pill2.detail', "Continuous investment in modern presses, CNC machining and in-house tooling.", tag='p', cls='we-care-desc') }}
+                            <div class="we-care-stat">
+                                {{ e.text('home.wecare.pill2.stat', '45+', tag='span', cls='we-care-stat-num') }}
+                                {{ e.text('home.wecare.pill2.statlabel', 'Years of engineering', tag='span', cls='we-care-stat-label') }}
+                            </div>
+                        </div>
+                    </div>
                     <span class="we-care-progress" aria-hidden="true"></span>
-                </a></li>
-                <li><a href="/about_us" class="we-care-item">
-                    {{ e.text('home.wecare.pill3.label', 'Our Impact', tag='span', cls='we-care-label') }}
-                    <span class="we-care-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span>
+                </div></li>
+                <li><div class="we-care-item" role="button" tabindex="0" aria-expanded="false">
+                    <div class="we-care-row">
+                        {{ e.text('home.wecare.pill3.label', 'Our Impact', tag='span', cls='we-care-label') }}
+                        <span class="we-care-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h13M13 7l5 5-5 5"/></svg></span>
+                    </div>
+                    <div class="we-care-detail">
+                        <div class="we-care-detail-inner">
+                            {{ e.text('home.wecare.pill3.detail', "Precision components that keep India's vehicles, power and telecom networks running.", tag='p', cls='we-care-desc') }}
+                            <div class="we-care-stat">
+                                {{ e.text('home.wecare.pill3.stat', '3', tag='span', cls='we-care-stat-num') }}
+                                {{ e.text('home.wecare.pill3.statlabel', 'Core sectors served', tag='span', cls='we-care-stat-label') }}
+                            </div>
+                        </div>
+                    </div>
                     <span class="we-care-progress" aria-hidden="true"></span>
-                </a></li>
+                </div></li>
             </ul>
         </div>
     </section>

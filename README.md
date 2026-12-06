@@ -142,15 +142,15 @@ The home page uses `templates/index_kbi.html`, `static/style_kbi.css` and `stati
 
 ### "We Care" section
 
-The left side is a 4:3 image card. The right side is a large list of three items: **Sustainability**, **Innovation** and **Our Impact**. Each item has an arrow and a divider line, and the rows stretch to match the image height.
+The left side is a 4:3 image card. The right side is a list of three items: **Sustainability**, **Innovation** and **Our Impact**. Each title has an arrow in a circle on the right and a divider line below it.
 
-- The active item turns dark and a progress line fills under it. When the line is full, the next item becomes active.
-- Hovering or keyboard focus selects an item immediately, and the image card crossfades to match.
-- Auto-advance pauses while the pointer is over the list, while the section is off screen, and in admin Edit mode.
+- **Opening:** the active item opens to show about two lines of description, with a figure and a small caption on the right. Its arrow circle turns blue, and a blue progress line fills under it. When the line is full, the next item opens.
+- **Selecting:** mouse movement over an item, a click or tap, or keyboard focus with Enter/Space selects it. Items are **not links**, so selecting one never leaves the page. Hover switching is briefly locked while an item opens or closes, so rows don't flicker as the heights change.
+- **Pausing:** auto-advance pauses while the pointer is over the list, while the section is off screen, and in admin Edit mode.
 - **Timing:** change `DURATION` in `static/scripts.js` (milliseconds per item, default `5000`).
-- **Look:** colour tokens `--wc-bg`, `--wc-ink`, `--wc-muted` and `--wc-rule` live on `.we-care-banner` in `style_kbi.css`.
-- **Content:** labels and images use the editable keys `home.wecare.pill{1,2,3}.label` and `home.wecare.pill{1,2,3}.img`. The default images are `static/pics/wecare_*.webp`, cropped to 4:3. The links go to `/certifications`, `/processes` and `/about_us`.
-- Below 900px wide, the image stacks above the list.
+- **Look:** colour tokens `--wc-bg`, `--wc-ink`, `--wc-muted`, `--wc-rule`, `--wc-accent` (blue), `--wc-circle-bg` and `--wc-circle-rule` live on `.we-care-banner` in `style_kbi.css`.
+- **Editable keys:** `home.wecare.pill{1,2,3}.label`, `.detail` (description), `.stat` (figure), `.statlabel` (caption) and `.img`. The default images are `static/pics/wecare_*.webp`, cropped to 4:3.
+- **Layout:** below 1200px the figure sits under the description, and below 900px the image stacks above the list.
 
 ### Processes page — quality folders
 

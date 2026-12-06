@@ -258,6 +258,7 @@ document.addEventListener("DOMContentLoaded", () => {
           el.classList.remove("is-active");
         }
       });
+      items.forEach((el, k) => el.setAttribute("aria-expanded", k === current ? "true" : "false"));
       slides.forEach((el, k) => el.classList.toggle("is-active", k === current));
       schedule();
     }
@@ -271,9 +272,27 @@ document.addEventListener("DOMContentLoaded", () => {
       }, DURATION);
     }
 
+    // Opening an item changes row heights, so the list moves under a still
+    // pointer. Only switch on real pointer movement, and hold briefly while
+    // the open/close animation runs, so items don't flicker back and forth.
+    let lockUntil = 0;
+    const select = (i) => {
+      if (i === current) return;
+      lockUntil = performance.now() + 650;
+      activate(i);
+    };
     items.forEach((el, i) => {
-      el.addEventListener("mouseenter", () => { if (i !== current) activate(i); });
-      el.addEventListener("focus",      () => { if (i !== current) activate(i); });
+      el.addEventListener("pointermove", (ev) => {
+        if (ev.pointerType !== "mouse") return;
+        if (!ev.movementX && !ev.movementY) return;
+        if (performance.now() < lockUntil) return;
+        select(i);
+      });
+      el.addEventListener("click",   () => select(i));          // tap / click: select only, no navigation
+      el.addEventListener("focus",   () => select(i));
+      el.addEventListener("keydown", (ev) => {
+        if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); select(i); }
+      });
     });
     const list = section.querySelector(".we-care-list");
     list.addEventListener("mouseenter", () => { hovering = true; });
