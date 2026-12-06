@@ -8,7 +8,7 @@
   <title>About Us - KBI</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Inter:wght@300;400;500;600;700&family=Caveat:wght@500&family=IBM+Plex+Mono:wght@400&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ url_for('static', filename='about_us.css') }}">
 </head>
 <body>
@@ -109,80 +109,143 @@
   </section>
 
   <!-- ═══════════════════════════════════════════════════
-       3. IDENTITY / VISION / VALUES  (keep current design — matches reference)
+       3. INSIDE KBI — identity, values, mission & vision, numbers
+       • 8 × 3 grid of square cells with faint rules
+       • left: zig-zag value cards joined by hand-drawn arrows
+         (arrows draw in on scroll; some cards cycle two facts)
+       • right: key numbers count up on scroll
   ═══════════════════════════════════════════════════ -->
-  <section class="au-identity">
-    <div class="au-identity__inner">
+  <section class="kd" id="inside-kbi">
+    <div class="kd-head">
+      {{ e.text('about.kd.kicker', 'Inside KBI', tag='p', cls='kd-kicker') }}
+      <h2 class="kd-title">
+        {{ e.text('about.kd.title1', 'Built on quality,', tag='span', cls='kd-title__strong') }}
+        {{ e.text('about.kd.title2', 'driven by people.', tag='span', cls='kd-title__light') }}
+      </h2>
+    </div>
 
-      {{ e.text('about.identity.label', 'About Us', tag='p', cls='au-identity__label reveal-au') }}
-      {{ e.rich('about.identity.heading', 'Our Identity,<br>Vision and Values', tag='h2', cls='au-identity__heading reveal-au') }}
+    <div class="kd-grid" id="kdGrid">
+      <svg class="kd-arrows" viewBox="0 0 800 300" aria-hidden="true">
+        <defs>
+          <marker id="kdHead" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M1 1 L8 5 L1 9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </marker>
+        </defs>
+        <path class="kd-arrow" pathLength="1" d="M100 68 C 150 66, 172 80, 172 104"/>
+        <path class="kd-arrow" pathLength="1" d="M300 68 C 350 66, 372 80, 372 104"/>
+        <path class="kd-arrow" pathLength="1" d="M300 158 C 296 206, 236 208, 204 182"/>
+        <path class="kd-arrow" pathLength="1" d="M300 262 C 352 262, 372 238, 372 204"/>
+      </svg>
 
-      <div class="au-values-pill reveal-au">
-        <div class="au-val-item">
-          <div class="au-val-item__icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"/></svg>
-          </div>
-          {{ e.rich('about.value1', 'Quality First', tag='span') }}
-        </div>
-        <div class="au-val-item">
-          <div class="au-val-item__icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 010 14.14M4.93 4.93a10 10 0 000 14.14"/></svg>
-          </div>
-          {{ e.rich('about.value2', 'Trust &amp;<br>Transparency', tag='span') }}
-        </div>
-        <div class="au-val-item">
-          <div class="au-val-item__icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.07-6.07l-.7.7M6.64 17.36l-.7.7M17.36 17.36l.7.7M6.64 6.64l-.7-.7M12 7a5 5 0 100 10A5 5 0 0012 7z"/></svg>
-          </div>
-          {{ e.rich('about.value3', 'Precision', tag='span') }}
-        </div>
-        <div class="au-val-item">
-          <div class="au-val-item__icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
-          </div>
-          {{ e.rich('about.value4', 'Innovation', tag='span') }}
-        </div>
-      </div>
-
-      <!-- Mission & Vision — paired feature cards -->
-      <div class="au-vmc reveal-au">
-
-        {{ e.text('about.vmc.title', 'Mission & Vision', tag='h3', cls='au-vmc__title') }}
-        {{ e.text('about.vmc.intro', 'Two commitments anchor every decision we make — the components we deliver today, and the company we are building for tomorrow.', tag='p', cls='au-vmc__intro') }}
-
-        <div class="au-vmc__grid">
-
-          <!-- Mission — dark card -->
-          <article class="au-vmc-card au-vmc-card--mission">
-            <div class="au-vmc-card__head">
-              <span class="au-vmc-card__icon">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
-              </span>
-              <div class="au-vmc-card__heading">
-                <p class="au-vmc-card__eyebrow">What drives us</p>
-                <h4 class="au-vmc-card__title">Mission</h4>
-              </div>
+        <div class="kd-card kd-pos-a" data-cycle>
+          <span class="kd-swatch kd-swatch--1" aria-hidden="true"></span>
+          <div class="kd-states">
+            <div class="kd-state is-active">
+              {{ e.rich('about.kd.quality.title', "Quality First", tag='h4', cls='kd-card__title') }}
+              {{ e.rich('about.kd.quality.sub', "Certified quality system", tag='p', cls='kd-card__sub') }}
+              {{ e.text('about.kd.quality.value', "ISO 9001", tag='span', cls='kd-card__value') }}
             </div>
-            {{ e.rich('about.mission.list', '<li>Deliver world-class components through advanced manufacturing processes.</li><li>Maintain a skilled workforce with an uncompromising commitment to quality.</li><li>Achieve consistent, on-time delivery for every OEM partner.</li><li>Continuously improve through precision engineering and innovation.</li>', tag='ul', cls='au-vmc-card__list') }}
-          </article>
-
-          <!-- Vision — light card -->
-          <article class="au-vmc-card au-vmc-card--vision">
-            <div class="au-vmc-card__head">
-              <span class="au-vmc-card__icon">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-              </span>
-              <div class="au-vmc-card__heading">
-                <p class="au-vmc-card__eyebrow">Where we're headed</p>
-                <h4 class="au-vmc-card__title">Vision</h4>
-              </div>
+            <div class="kd-state">
+              {{ e.rich('about.kd.safety.title', "Safety", tag='h4', cls='kd-card__title') }}
+              {{ e.rich('about.kd.safety.sub', "Health &amp; safety system", tag='p', cls='kd-card__sub') }}
+              {{ e.text('about.kd.safety.value', "ISO 45001", tag='span', cls='kd-card__value') }}
             </div>
-            {{ e.rich('about.vision.list', "<li>Become India's preferred manufacturer of precision sheet-metal components.</li><li>Serve leading OEMs across automotive, agriculture &amp; infrastructure sectors.</li><li>Drive innovation in fabrication and galvanized steel products.</li><li>Build lasting partnerships founded on trust and manufacturing excellence.</li>", tag='ul', cls='au-vmc-card__list') }}
-          </article>
-
+          </div>
         </div>
-      </div>
-
+        <div class="kd-card kd-pos-b" data-cycle>
+          <span class="kd-swatch kd-swatch--2" aria-hidden="true"></span>
+          <div class="kd-states">
+            <div class="kd-state is-active">
+              {{ e.rich('about.kd.precision.title', "Precision", tag='h4', cls='kd-card__title') }}
+              {{ e.rich('about.kd.precision.sub', "Advanced processes", tag='p', cls='kd-card__sub') }}
+              {{ e.text('about.kd.precision.value', "In-house", tag='span', cls='kd-card__value') }}
+            </div>
+            <div class="kd-state">
+              {{ e.rich('about.kd.planet.title', "Environment", tag='h4', cls='kd-card__title') }}
+              {{ e.rich('about.kd.planet.sub', "Environmental management", tag='p', cls='kd-card__sub') }}
+              {{ e.text('about.kd.planet.value', "ISO 14001", tag='span', cls='kd-card__value') }}
+            </div>
+          </div>
+        </div>
+        <div class="kd-card kd-pos-c">
+          <span class="kd-swatch kd-swatch--3" aria-hidden="true"></span>
+          <div class="kd-states">
+            <div class="kd-state is-active">
+              {{ e.rich('about.kd.trust.title', "Trust &amp; Transparency", tag='h4', cls='kd-card__title') }}
+              {{ e.rich('about.kd.trust.sub', "Long-term OEM partners", tag='p', cls='kd-card__sub') }}
+              {{ e.text('about.kd.trust.value', "30+ OEMs", tag='span', cls='kd-card__value') }}
+            </div>
+          </div>
+        </div>
+        <div class="kd-card kd-pos-d" data-cycle>
+          <span class="kd-swatch kd-swatch--4" aria-hidden="true"></span>
+          <div class="kd-states">
+            <div class="kd-state is-active">
+              {{ e.rich('about.kd.delivery.title', "Delivery", tag='h4', cls='kd-card__title') }}
+              {{ e.rich('about.kd.delivery.sub', "For every OEM partner", tag='p', cls='kd-card__sub') }}
+              {{ e.text('about.kd.delivery.value', "On time", tag='span', cls='kd-card__value') }}
+            </div>
+            <div class="kd-state">
+              {{ e.rich('about.kd.people.title', "Workforce", tag='h4', cls='kd-card__title') }}
+              {{ e.rich('about.kd.people.sub', "Quality-first culture", tag='p', cls='kd-card__sub') }}
+              {{ e.text('about.kd.people.value', "Skilled", tag='span', cls='kd-card__value') }}
+            </div>
+          </div>
+        </div>
+        <div class="kd-card kd-pos-e" data-cycle>
+          <span class="kd-swatch kd-swatch--5" aria-hidden="true"></span>
+          <div class="kd-states">
+            <div class="kd-state is-active">
+              {{ e.rich('about.kd.innovation.title', "Innovation", tag='h4', cls='kd-card__title') }}
+              {{ e.rich('about.kd.innovation.sub', "Fabrication &amp; galvanizing", tag='p', cls='kd-card__sub') }}
+              {{ e.text('about.kd.innovation.value', "Galvanizing", tag='span', cls='kd-card__value') }}
+            </div>
+            <div class="kd-state">
+              {{ e.rich('about.kd.since.title', "Heritage", tag='h4', cls='kd-card__title') }}
+              {{ e.rich('about.kd.since.sub', "Precision engineering since", tag='p', cls='kd-card__sub') }}
+              {{ e.text('about.kd.since.value', "1981", tag='span', cls='kd-card__value') }}
+            </div>
+          </div>
+        </div>
+        <div class="kd-card kd-pos-f" data-cycle>
+          <span class="kd-swatch kd-swatch--6" aria-hidden="true"></span>
+          <div class="kd-states">
+            <div class="kd-state is-active">
+              {{ e.rich('about.kd.sectors.title', "Sectors", tag='h4', cls='kd-card__title') }}
+              {{ e.rich('about.kd.sectors.sub', "Auto · agri · infra", tag='p', cls='kd-card__sub') }}
+              {{ e.text('about.kd.sectors.value', "3 sectors", tag='span', cls='kd-card__value') }}
+            </div>
+            <div class="kd-state">
+              {{ e.rich('about.kd.vision.title', "Vision", tag='h4', cls='kd-card__title') }}
+              {{ e.rich('about.kd.vision.sub', "India's preferred maker of", tag='p', cls='kd-card__sub') }}
+              {{ e.text('about.kd.vision.value', "Sheet metal", tag='span', cls='kd-card__value') }}
+            </div>
+          </div>
+        </div>
+        {{ e.rich('about.kd.n1', 'quality first,<br>on every part', tag='p', cls='kd-note kd-n1') }}
+        {{ e.rich('about.kd.n2', 'precision in<br>every process', tag='p', cls='kd-note kd-n2') }}
+        {{ e.rich('about.kd.n3', 'partners,<br>not vendors', tag='p', cls='kd-note kd-n3') }}
+        {{ e.rich('about.kd.n4', 'on time,<br>every time', tag='p', cls='kd-note kd-n4') }}
+        <div class="kd-stat kd-s1">
+          <span class="kd-stat__fig">{{ e.text('about.kd.s1.num', '45', tag='span', cls='kd-stat__num') }}{{ e.text('about.kd.s1.sup', '+', tag='sup', cls='kd-stat__sup') }}</span>
+          {{ e.rich('about.kd.s1.label', 'years of manufacturing', tag='span', cls='kd-stat__label') }}
+          <i class="kd-mark" aria-hidden="true"></i>
+        </div>
+        <div class="kd-stat kd-s2">
+          <span class="kd-stat__fig">{{ e.text('about.kd.s2.num', '30', tag='span', cls='kd-stat__num') }}{{ e.text('about.kd.s2.sup', '+', tag='sup', cls='kd-stat__sup') }}</span>
+          {{ e.rich('about.kd.s2.label', 'OEM clients', tag='span', cls='kd-stat__label') }}
+          <i class="kd-mark" aria-hidden="true"></i>
+        </div>
+        <div class="kd-stat kd-s3">
+          <span class="kd-stat__fig">{{ e.text('about.kd.s3.num', '2', tag='span', cls='kd-stat__num') }}{{ e.text('about.kd.s3.sup', '', tag='sup', cls='kd-stat__sup') }}</span>
+          {{ e.rich('about.kd.s3.label', 'manufacturing plants', tag='span', cls='kd-stat__label') }}
+          <i class="kd-mark" aria-hidden="true"></i>
+        </div>
+        <div class="kd-stat kd-s4">
+          <span class="kd-stat__fig">{{ e.text('about.kd.s4.num', '3', tag='span', cls='kd-stat__num') }}{{ e.text('about.kd.s4.sup', '', tag='sup', cls='kd-stat__sup') }}</span>
+          {{ e.rich('about.kd.s4.label', 'ISO certifications', tag='span', cls='kd-stat__label') }}
+          <i class="kd-mark" aria-hidden="true"></i>
+        </div>
     </div>
   </section>
 
