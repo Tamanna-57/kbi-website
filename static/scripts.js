@@ -311,6 +311,20 @@ document.addEventListener("DOMContentLoaded", () => {
     io.observe(section);
   })();
 
+  /* ── 7c. NEWSROOM — stagger the story cards in on scroll ── */
+  (() => {
+    const kn = document.querySelector(".kn");
+    if (!kn) return;
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (!e.isIntersecting) return;
+        kn.classList.add("is-in");
+        io.disconnect();
+      });
+    }, { threshold: 0.15 });
+    io.observe(kn.querySelector(".kn-grid") || kn);
+  })();
+
   /* ── 8. BUTTON RIPPLE ───────────────────────────────── */
   document.addEventListener("click", e => {
     const btn = e.target.closest(".cta-btn, .hero-btn, .kbi-intro-link, .tech-read-more");
