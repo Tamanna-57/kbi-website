@@ -1,7 +1,8 @@
 /* ══════════════════════════════════════════════════════════
-   KBI — About Us  (standalone)
+   KBI — Home page "about" sections (moved from the old About page):
+   Our Story, Inside KBI, Our Journey, Our Team.
+   Loaded after style_kbi.css by index_kbi.html.
 ══════════════════════════════════════════════════════════ */
-@import url('style_kbi.css');
 
 :root {
   --au-navy:   #132240;
@@ -40,121 +41,6 @@
   margin: 0 0 .8rem;
 }
 .au-section-tag--amber { color: var(--au-amber); }
-
-/* ══════════════════════════════════════════════════════════
-   1. HERO — text left, image right (split layout)
-══════════════════════════════════════════════════════════ */
-.au-hero {
-  background: var(--au-navy);
-  display: grid;
-  grid-template-columns: 1fr 1.25fr;
-  min-height: 88vh;
-  gap: 0;
-  padding: 0;
-  align-items: stretch;
-  overflow: hidden;
-}
-
-.au-hero__text {
-  color: var(--au-white);
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-  padding-top: clamp(95px, 11vw, 115px);
-  padding-bottom: 3rem;
-  padding-left: clamp(2rem, 5vw, 5rem);
-  padding-right: clamp(2rem, 3vw, 3.5rem);
-}
-
-.au-hero__eyebrow {
-  font-family: 'Inter', sans-serif;
-  font-size: .68rem;
-  font-weight: 700;
-  letter-spacing: .22em;
-  text-transform: uppercase;
-  color: var(--au-amber2);
-  margin: 0 0 1.2rem;
-}
-
-.au-hero__title {
-  font-family: 'EB Garamond', Georgia, serif;
-  font-size: clamp(2.4rem, 4.8vw, 4.4rem);
-  font-weight: 500;
-  line-height: 1.1;
-  color: var(--au-white);
-  margin: 0 0 1.4rem;
-}
-
-.au-hero__desc {
-  font-family: 'Inter', sans-serif;
-  font-size: clamp(.86rem, 1.2vw, .98rem);
-  color: rgba(255,255,255,.65);
-  line-height: 1.8;
-  max-width: 460px;
-  margin: 0 0 2rem;
-}
-
-.au-hero__stats {
-  display: flex;
-  align-items: center;
-  gap: 1.2rem;
-  margin-bottom: 2rem;
-}
-.au-hero__stat { display: flex; flex-direction: column; gap: .12rem; }
-.au-hero__stat-num {
-  font-family: 'EB Garamond', Georgia, serif;
-  font-size: 1.75rem;
-  font-weight: 500;
-  color: var(--au-white);
-  line-height: 1;
-}
-.au-hero__stat-lbl {
-  font-family: 'Inter', sans-serif;
-  font-size: .62rem;
-  font-weight: 600;
-  letter-spacing: .1em;
-  text-transform: uppercase;
-  color: rgba(255,255,255,.45);
-}
-.au-hero__stat-divider {
-  width: 1px;
-  height: 32px;
-  background: rgba(255,255,255,.16);
-}
-
-.au-hero__btn {
-  display: inline-block;
-  font-family: 'Inter', sans-serif;
-  font-size: .8rem;
-  font-weight: 700;
-  letter-spacing: .07em;
-  text-transform: uppercase;
-  color: var(--au-navy);
-  background: var(--au-amber2);
-  padding: .78rem 2rem;
-  border-radius: 50px;
-  text-decoration: none;
-  transition: background .2s, transform .2s;
-}
-.au-hero__btn:hover { background: #c9910e; transform: translateY(-2px); }
-
-/* Image — fills the right column fully */
-.au-hero__img-wrap {
-  border-radius: 0;
-  overflow: hidden;
-  height: 100%;
-  will-change: transform, opacity;
-}
-.au-hero__img-wrap img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center;
-  display: block;
-  transition: transform .6s var(--au-ease);
-}
-.au-hero__img-wrap:hover img { transform: scale(1.03); }
 
 /* ══════════════════════════════════════════════════════════
    2. OUR STORY
@@ -728,13 +614,6 @@ body.edit-mode .kd-card__value { margin-top: .4rem; }
    RESPONSIVE
 ══════════════════════════════════════════════════════════ */
 @media (max-width: 900px) {
-  .au-hero {
-    grid-template-columns: 1fr;
-    min-height: auto;
-    padding-bottom: 3rem;
-  }
-  .au-hero__img-wrap { height: 280px; }
-
   .au-story__inner { grid-template-columns: 1fr; }
   .au-story__images { order: -1; height: 220px; }
 
@@ -750,3 +629,46 @@ body.edit-mode .kd-card__value { margin-top: .4rem; }
   .au-htl__top-cell, .au-htl__bot-cell { min-height: 170px; }
   .au-htl-card__img { height: 88px; }
 }
+
+/* ══════════════════════════════════════════════════════════
+   HOME PAGE FIT — line these sections up with the rest of the
+   landing page (1200-ish container, standard heading sizes,
+   no text under ~11.5px)
+══════════════════════════════════════════════════════════ */
+.au-story { padding: clamp(3rem, 5vw, 4.5rem) 0; }
+.au-story__inner { max-width: 1200px; padding: 0 2rem; }
+.au-story__heading { font-size: clamp(1.9rem, 3vw, 2.6rem); }
+.au-story__body { font-size: 1rem; line-height: 1.75; }
+.au-story__images { height: clamp(300px, 34vw, 430px); }
+
+.kd { padding: clamp(2.5rem, 4vw, 3.5rem) 0 clamp(2.5rem, 4vw, 3.5rem); }
+.kd-head, .kd-grid { max-width: 1200px; margin-left: auto; margin-right: auto; }
+.kd-head { padding: 0 2rem; margin-bottom: clamp(1.2rem, 2.4vw, 2rem); }
+.kd-title { font-size: clamp(1.7rem, 2.5vw, 2.3rem); }
+/* cells are capped at ~160px square here, so card type stops growing with the window */
+@media (min-width: 901px) {
+  .kd-card { padding: clamp(.6rem, .9vw, .8rem); }
+  .kd-swatch { width: clamp(16px, 1.3vw, 18px); height: clamp(16px, 1.3vw, 18px); }
+  .kd-states { margin-top: clamp(.6rem, 1vw, .9rem); }
+  .kd-card__title { font-size: clamp(.78rem, .95vw, .9rem); }
+  .kd-card__sub { font-size: clamp(.7rem, .8vw, .76rem); }
+  .kd-card__value { font-size: clamp(1rem, 1.3vw, 1.25rem); }
+  .kd-stat__fig { font-size: clamp(1.9rem, 2.8vw, 2.6rem); }
+  .kd-stat__label { font-size: clamp(.78rem, .9vw, .88rem); }
+}
+
+.au-journey { padding: clamp(3rem, 5vw, 4.5rem) 0 clamp(2.5rem, 4vw, 3.5rem); }
+.au-journey__header { padding: 0 2rem; margin-bottom: clamp(1.5rem, 3vw, 2.5rem); }
+.au-journey__heading { font-size: clamp(1.9rem, 3vw, 2.6rem); }
+.au-htl { margin: 0 auto; }
+.au-htl-card__title { font-size: .82rem; }
+.au-htl-card__desc  { font-size: .74rem; }
+.au-htl__year       { font-size: .72rem; }
+
+.au-team { padding: clamp(3rem, 5vw, 4.5rem) 0; }
+.au-team__inner { max-width: 1100px; padding: 0 2rem; }
+.au-team__heading { font-size: clamp(1.9rem, 3vw, 2.6rem); margin-bottom: clamp(1.8rem, 3vw, 2.6rem); }
+.au-section-tag { font-size: .74rem; }
+.au-member__name { font-size: .82rem; }
+.au-member__role { font-size: .78rem; }
+.au-member__bio  { font-size: .86rem; line-height: 1.7; }
