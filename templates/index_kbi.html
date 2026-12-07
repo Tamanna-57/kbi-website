@@ -282,63 +282,63 @@
     </section>
 
     <!-- ══════════════════════════════════════
-         OUR TECHNOLOGIES — exact RIL "Our Businesses" layout
-         • full-viewport dark section
-         • background image crossfades on hover
-         • left: label + giant title + description + read more
-         • right: vertical list with dividers (active item bright + gold line)
-         • scroll-in: text from LEFT, nav list from RIGHT
+         OUR TECHNOLOGIES — editorial numbered list
+         • big title + count, hairline, short intro
+         • rows: (01) number · name · corner arrow
+         • hover / focus: navy bar drops in from the top,
+           text turns pale gold; it lifts back up on leave
     ══════════════════════════════════════ -->
-    <section class="tech-section" id="technologies">
-        <!-- Background slides (crossfade on hover) -->
-        <div class="tech-bg-slides" id="techBgSlides">
-            <div class="tech-bg-slide active" style="background-image:url('{{ url_for('static', filename='pics/process_Tooling.webp') }}')"></div>
-            <div class="tech-bg-slide" style="background-image:url('{{ url_for('static', filename='pics/process_Machining.webp') }}')"></div>
-            <div class="tech-bg-slide" style="background-image:url('{{ url_for('static', filename='pics/process_Pressing.webp') }}')"></div>
-            <div class="tech-bg-slide" style="background-image:url('{{ url_for('static', filename='pics/process_Welding.webp') }}')"></div>
-            <div class="tech-bg-slide" style="background-image:url('{{ url_for('static', filename='pics/process_Cutting.webp') }}')"></div>
-            <div class="tech-bg-slide" style="background-image:url('{{ url_for('static', filename='pics/galvanizing.webp') }}')"></div>
-        </div>
-        <div class="tech-overlay"></div>
-
-        <div class="tech-inner">
-            <!-- Left: content panel -->
-            <div class="tech-content-panel" id="techContentPanel">
-                <p class="tech-label" id="techLabel">⚙ OUR TECHNOLOGIES</p>
-                <h2 class="tech-title" id="techTitle">Tooling</h2>
-                <p class="tech-desc" id="techDesc">Our tooling department creates precision dies, jigs, and fixtures using advanced CNC machines and skilled craftsmen. We manufacture custom tooling solutions for in-house component manufacturing across automotive and industrial sectors.</p>
-                <a href="/processes" class="tech-read-more" id="techLink">
-                    <span>read more</span> <span class="tech-arrow">→</span>
-                </a>
+    <section class="tl" id="technologies">
+        <div class="tl-inner">
+            <div class="tl-head">
+                {{ e.text('home.tech.title', 'Technologies', tag='h2', cls='tl-title') }}
+                {{ e.text('home.tech.count', '06', tag='span', cls='tl-count') }}
             </div>
-
-            <!-- Right: nav list -->
-            <div class="tech-nav-list" id="techNavList">
-                <div class="tech-nav-item active" data-tech="0">
-                    <span class="tech-nav-label">Tooling</span>
-                    <div class="tech-nav-divider"></div>
-                </div>
-                <div class="tech-nav-item" data-tech="1">
-                    <span class="tech-nav-label">Machining</span>
-                    <div class="tech-nav-divider"></div>
-                </div>
-                <div class="tech-nav-item" data-tech="2">
-                    <span class="tech-nav-label">Press Operations</span>
-                    <div class="tech-nav-divider"></div>
-                </div>
-                <div class="tech-nav-item" data-tech="3">
-                    <span class="tech-nav-label">Welding</span>
-                    <div class="tech-nav-divider"></div>
-                </div>
-                <div class="tech-nav-item" data-tech="4">
-                    <span class="tech-nav-label">Cutting</span>
-                    <div class="tech-nav-divider"></div>
-                </div>
-                <div class="tech-nav-item" data-tech="5">
-                    <span class="tech-nav-label">Fabrication &amp; Assembly</span>
-                    <div class="tech-nav-divider"></div>
-                </div>
-            </div>
+            {{ e.text('home.tech.intro', 'From in-house tooling to final assembly, every stage of manufacturing happens under our own roof — six capabilities held to one standard of precision.', tag='p', cls='tl-intro') }}
+            <ol class="tl-list">
+                <li class="tl-item" style="--i:0">
+                    <a class="tl-row" href="/processes">
+                        <span class="tl-no">(01)</span>
+                        {{ e.text('home.tech.item1', 'Tooling', tag='span', cls='tl-name') }}
+                        <svg class="tl-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h11v12M11 13l5 5 5-5"/></svg>
+                    </a>
+                </li>
+                <li class="tl-item" style="--i:1">
+                    <a class="tl-row" href="/processes">
+                        <span class="tl-no">(02)</span>
+                        {{ e.text('home.tech.item2', 'Machining', tag='span', cls='tl-name') }}
+                        <svg class="tl-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h11v12M11 13l5 5 5-5"/></svg>
+                    </a>
+                </li>
+                <li class="tl-item" style="--i:2">
+                    <a class="tl-row" href="/processes">
+                        <span class="tl-no">(03)</span>
+                        {{ e.text('home.tech.item3', 'Press Operations', tag='span', cls='tl-name') }}
+                        <svg class="tl-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h11v12M11 13l5 5 5-5"/></svg>
+                    </a>
+                </li>
+                <li class="tl-item" style="--i:3">
+                    <a class="tl-row" href="/processes">
+                        <span class="tl-no">(04)</span>
+                        {{ e.text('home.tech.item4', 'Welding', tag='span', cls='tl-name') }}
+                        <svg class="tl-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h11v12M11 13l5 5 5-5"/></svg>
+                    </a>
+                </li>
+                <li class="tl-item" style="--i:4">
+                    <a class="tl-row" href="/processes">
+                        <span class="tl-no">(05)</span>
+                        {{ e.text('home.tech.item5', 'Cutting', tag='span', cls='tl-name') }}
+                        <svg class="tl-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h11v12M11 13l5 5 5-5"/></svg>
+                    </a>
+                </li>
+                <li class="tl-item" style="--i:5">
+                    <a class="tl-row" href="/processes">
+                        <span class="tl-no">(06)</span>
+                        {{ e.text('home.tech.item6', 'Fabrication & Assembly', tag='span', cls='tl-name') }}
+                        <svg class="tl-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h11v12M11 13l5 5 5-5"/></svg>
+                    </a>
+                </li>
+            </ol>
         </div>
     </section>
 
