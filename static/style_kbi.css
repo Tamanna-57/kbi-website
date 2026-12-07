@@ -1199,3 +1199,66 @@ body.edit-mode .kn-story { opacity: 1; transform: none; }
   .kbi-intro-left { padding: 2.5rem 2rem; }
   .psc-card { width: 270px; height: 375px; }
 }
+
+/* ══════════════════════════════════════════════════════
+   LIGHT LANDING PAGE — beige/white base, navy accents
+   Scoped to <body class="home-light"> (index_kbi.html) so the
+   other pages that import this file keep their own look.
+   Navy blocks kept on purpose: hero, Our Technologies,
+   Newsroom, header (once scrolled) and footer.
+══════════════════════════════════════════════════════ */
+body.home-light {
+  --hl-bg:      #f5f0e8;   /* beige base */
+  --hl-white:   #fffdf9;
+  --hl-navy:    #132240;
+  --hl-navy-2:  #1f3462;
+  --hl-ink:     #132240;
+  --hl-muted:   #4a5470;
+  --hl-gold:    #b8860b;
+  background-color: var(--hl-bg);
+  background-image: radial-gradient(rgba(19,34,64,.05) 1px, transparent 1px);
+  color: var(--hl-ink);
+}
+
+/* We Care: warm white so it lifts off the beige base */
+body.home-light .we-care-banner { --wc-bg: var(--hl-white); }
+
+/* About intro card: light blue card on beige, softer shadow */
+body.home-light .kbi-intro-section { background: transparent; padding: 5rem 2rem; }
+body.home-light .kbi-intro-card {
+  box-shadow: 0 24px 60px rgba(19,34,64,.12);
+  border: 1px solid rgba(19,34,64,.06);
+}
+
+/* Products: navy type on beige; image cards keep their dark overlay */
+body.home-light .products-showcase { background: transparent; }
+body.home-light .products-showcase-title { color: var(--hl-ink); }
+body.home-light .products-showcase-sub { color: var(--hl-muted); }
+body.home-light .psc-card { box-shadow: 0 18px 40px rgba(19,34,64,.18); }
+body.home-light .psc-card:hover { box-shadow: 0 30px 60px rgba(19,34,64,.28); }
+
+/* Customers strip: white band with a hairline */
+body.home-light .customers-marquee-section { background: #fff; }
+
+/* CTA on beige */
+body.home-light .cta-section { padding: 5rem 2rem 4.5rem; }
+body.home-light .section-title { color: var(--hl-ink); }
+body.home-light .cta-section p { color: var(--hl-muted) !important; }
+
+/* Buttons: navy pills with a gold hover edge */
+body.home-light .cta-btn.primary {
+  background: var(--hl-navy); color: #fff; border-color: var(--hl-navy);
+}
+body.home-light .cta-btn.primary:hover {
+  background: var(--hl-navy-2);
+  box-shadow: 0 12px 28px rgba(19,34,64,.28), inset 0 -2px 0 var(--hl-gold);
+}
+body.home-light .cta-btn.outline { color: var(--hl-navy); border-color: rgba(19,34,64,.45); }
+body.home-light .cta-btn.outline:hover { background: var(--hl-navy); color: #fff; border-color: var(--hl-navy); }
+
+/* Footer sits flush under the CTA */
+body.home-light .site-footer { margin-top: 0; background: var(--hl-navy); }
+
+/* gold kickers a shade deeper so they read on beige */
+body.home-light .products-showcase-kicker,
+body.home-light .cta-section .section-label { color: #9a6f08; }
