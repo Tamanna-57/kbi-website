@@ -79,36 +79,6 @@
   </section>
 
   <!-- ═══════════════════════════════════════════════════
-       2b. LATEST NEWS
-  ═══════════════════════════════════════════════════ -->
-  <section id="latest-news" class="au-news">
-    <div class="au-news__inner">
-      {{ e.text('about.news.tag', 'Company', tag='p', cls='au-section-tag au-section-tag--amber reveal-au') }}
-      {{ e.text('about.news.heading', 'Latest News', tag='h2', cls='au-news__heading reveal-au') }}
-      {% if is_admin %}
-      <div class="admin-grid-actions" data-edit-only hidden style="margin-bottom:14px;">
-        <button type="button" class="admin-btn admin-btn--add" data-add-item data-collection="news"
-          data-new-item='{"date":"MON 2025","title":"New announcement headline"}'>+ Add news</button>
-      </div>
-      {% endif %}
-      <div class="au-news__list reveal-au">
-        {% for n in news %}
-        <div class="au-news__item" data-edit-card data-collection="news" data-id="{{ n.id }}" data-name="{{ n.title }}">
-          <div class="au-news__divider"></div>
-          <span class="au-news__date" data-edit-field="date">{{ n.date }}</span>
-          <p class="au-news__title" data-edit-field="title">{{ n.title }}</p>
-          {% if is_admin %}
-          <div class="card-edit-toolbar" data-edit-only hidden>
-            <button type="button" class="admin-btn admin-btn--del" data-action="delete">Delete</button>
-          </div>
-          {% endif %}
-        </div>
-        {% endfor %}
-      </div>
-    </div>
-  </section>
-
-  <!-- ═══════════════════════════════════════════════════
        3. INSIDE KBI — identity, values, mission & vision, numbers
        • 8 × 3 grid of square cells with faint rules
        • left: zig-zag value cards joined by hand-drawn arrows

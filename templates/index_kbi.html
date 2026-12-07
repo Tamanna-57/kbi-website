@@ -48,9 +48,6 @@
     ══════════════════════════════════════ -->
     <section class="we-care-banner" id="weCare">
         <div class="we-care-inner">
-            <div class="we-care-head">
-                {{ e.text('home.wecare.kicker', 'We Care for Quality, People & Planet', tag='span', cls='we-care-kicker') }}
-            </div>
             <div class="we-care-media" id="weCareMedia">
                 <div class="we-care-slide is-active">{{ e.image('home.wecare.pill1.img', url_for('static', filename='pics/wecare_sustainability.webp'), alt='Sustainability at KBI') }}</div>
                 <div class="we-care-slide">{{ e.image('home.wecare.pill2.img', url_for('static', filename='pics/wecare_innovation.webp'), alt='Innovation at KBI') }}</div>
@@ -363,54 +360,82 @@
     </section>
 
     <!-- ══════════════════════════════════════
-         UPDATES & NOTICES  (RIL-style)
+         NEWSROOM — Updates & Notices (merged)
+         One home for company news (editable "news"
+         collection) and certifications.
+         • notice-board ticker across the top
+         • featured latest story + dated story cards
+         • certification strip at the bottom
     ══════════════════════════════════════ -->
-    <section class="ril-updates" id="news">
-        <div class="ril-updates__inner">
-
-            <!-- Left: heading -->
-            <div class="ril-u-left">
-                {{ e.text('home.updates.eyebrow', 'Company', tag='p', cls='ril-u-eyebrow') }}
-                {{ e.rich('home.updates.title', 'Updates &amp;<br>Notices', tag='h2', cls='ril-u-title') }}
+    <section class="kn" id="news">
+        {% if news %}
+        <div class="kn-ticker" aria-hidden="true">
+            <span class="kn-ticker__tag"><i></i>Notice board</span>
+            <div class="kn-ticker__viewport">
+                <div class="kn-ticker__track">
+                    {% for _ in range(2) %}{% for n in news[:6] %}<span class="kn-ticker__item"><b>{{ n.date }}</b>{{ n.title }}</span>{% endfor %}{% endfor %}
+                </div>
             </div>
+        </div>
+        {% endif %}
 
-            <!-- Vertical divider -->
-            <div></div>
+        <div class="kn-inner">
+            <header class="kn-head">
+                <div>
+                    {{ e.text('home.news.eyebrow', 'Newsroom', tag='p', cls='kn-eyebrow') }}
+                    {{ e.rich('home.news.title', 'Updates &amp; Notices', tag='h2', cls='kn-title') }}
+                </div>
+                {{ e.text('home.news.intro', 'Milestones, certifications and announcements from our Faridabad and Alwar plants.', tag='p', cls='kn-intro') }}
+            </header>
 
-            <!-- Middle: Latest News notices (from the News collection — edit on About) -->
-            <div class="ril-u-col">
-                <h3 class="ril-u-col__heading">Latest News</h3>
+            {% if is_admin %}
+            <div class="admin-grid-actions" data-edit-only hidden style="margin-bottom:14px;">
+                <button type="button" class="admin-btn admin-btn--add" data-add-item data-collection="news"
+                    data-new-item='{"date":"MON 2025","title":"New announcement headline"}'>+ Add news</button>
+            </div>
+            {% endif %}
+
+            {% set side = [news|length - 1, 3]|min %}
+            <div class="kn-grid" style="--side:{{ side if side > 0 else 1 }}">
                 {% for n in news %}
-                <div class="ril-u-divider"></div>
-                <div class="ril-notice">
-                    <span class="ril-notice__date">{{ n.date }}</span>
-                    <p class="ril-notice__title">{{ n.title }}</p>
-                </div>
+                {% set parts = (n.date or '').split(' ') %}
+                <article class="kn-story{% if loop.first %} kn-story--lead{% endif %}{% if loop.index > 4 %} kn-story--more{% endif %}" data-edit-card data-collection="news" data-id="{{ n.id }}" data-name="{{ n.title }}" style="--i:{{ loop.index0 }}">
+                    <div class="kn-cal" aria-hidden="true">
+                        <span class="kn-cal__m">{{ parts[0] }}</span>
+                        <span class="kn-cal__y">{{ parts[-1] if parts|length > 1 else '' }}</span>
+                    </div>
+                    <div class="kn-story__body">
+                        {% if loop.first %}<span class="kn-pill"><i></i>Latest</span>{% endif %}
+                        <span class="kn-story__date" data-edit-field="date">{{ n.date }}</span>
+                        <p class="kn-story__title" data-edit-field="title">{{ n.title }}</p>
+                    </div>
+                    <span class="kn-story__no" aria-hidden="true">{{ '%02d' % loop.index }}</span>
+                    {% if is_admin %}
+                    <div class="card-edit-toolbar" data-edit-only hidden>
+                        <button type="button" class="admin-btn admin-btn--del" data-action="delete">Delete</button>
+                    </div>
+                    {% endif %}
+                </article>
                 {% endfor %}
-                <a href="/about_us" class="ril-u-btn">know more →</a>
             </div>
 
-            <!-- Vertical divider -->
-            <div></div>
-
-            <!-- Right: Certifications (from the Certifications collection) -->
-            <div class="ril-u-col">
-                <h3 class="ril-u-col__heading">Certifications</h3>
-                {% for c in certifications %}
-                <div class="ril-u-divider"></div>
-                <div class="ril-doc">
-                    <div class="ril-doc__thumb">
-                        <img src="{{ c.image }}" alt="{{ c.badge }}">
-                    </div>
-                    <div>
-                        <p class="ril-doc__name">{{ c.badge }}</p>
-                        <span class="ril-doc__sub">{{ c.heading }}</span>
-                    </div>
+            {% if certifications %}
+            <div class="kn-certs">
+                <p class="kn-certs__label">Certified to</p>
+                <div class="kn-certs__row">
+                    {% for c in certifications %}
+                    <a class="kn-cert" href="/certifications">
+                        <span class="kn-cert__thumb"><img src="{{ c.image }}" alt="{{ c.badge }}"></span>
+                        <span class="kn-cert__text">
+                            <span class="kn-cert__name">{{ c.badge }}</span>
+                            <span class="kn-cert__sub">{{ c.heading }}</span>
+                        </span>
+                    </a>
+                    {% endfor %}
                 </div>
-                {% endfor %}
-                <a href="/certifications" class="ril-u-btn">know more →</a>
+                <a class="kn-certs__link" href="/certifications">View certificates <span aria-hidden="true">→</span></a>
             </div>
-
+            {% endif %}
         </div>
     </section>
 

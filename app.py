@@ -121,14 +121,13 @@ EMAIL_TEMPLATE = """
 def index():
     store = get_store()
     return render_template('index_kbi.html', active_page='home',
-                           news=store.list_items('news')[:3],
+                           news=store.list_items('news'),
                            certifications=store.list_items('certifications')[:3])
 
 @app.route('/about_us')
 def about_us():
     return render_template('about_us.html', active_page='about_us',
-                           team=get_store().list_items('team'),
-                           news=get_store().list_items('news'))
+                           team=get_store().list_items('team'))
 
 # --- Category helpers ---------------------------------------------------
 # Base (always-shown) categories per filterable page. Admins can add more

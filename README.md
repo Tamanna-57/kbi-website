@@ -137,7 +137,7 @@ The home page uses `templates/index_kbi.html`, `static/style_kbi.css` and `stati
 | About intro | `#kbi-about` | Light card with an auto-playing image carousel |
 | Products showcase | `#our-products` | Horizontal product cards |
 | Customers ticker | `#customers-ticker` | Logo marquee |
-| News / updates | `#news` | |
+| Newsroom (Updates & Notices) | `#news` | Notice-board ticker, featured latest story, dated story cards and a certifications strip (see below) |
 | Call to action | `#contact` | |
 
 ### "We Care" section
@@ -162,6 +162,16 @@ This section (`#inside-kbi` in `templates/about_us.html`) replaces the old "Our 
 - **Editable keys:** `about.kd.*`, covering every card title, subtitle and value, each note, and each number with its suffix and label. In admin Edit mode the cards stop switching and show both facts, so both can be edited.
 - **Look and behaviour:** styles are in `static/about_us.css` under `INSIDE KBI`. The colour tokens `--kd-bg`, `--kd-rule`, `--kd-ink`, `--kd-arrow` and `--kd-gold` are on `.kd`. The JS is in `static/about_us.js`.
 - **Phones:** below 900px the cards form two columns, the numbers form a 2 × 2 block, and the arrows and notes are hidden.
+
+### Newsroom — Updates & Notices
+
+This is the single place for company news. It replaced the home page's old "Updates & Notices" block and the About page's "Latest News" section, which repeated the same items. Its markup is the `#news` section in `templates/index_kbi.html`, and its styles are in `style_kbi.css` under `NEWSROOM`.
+
+- **Ticker:** a "Notice board" strip across the top scrolls the latest headlines. Hovering pauses it.
+- **Lead story:** the first item in the `news` collection is a large beige card with a "Latest" label.
+- **Other stories:** the next three appear as dated cards beside it, each with a month and year block.
+- **Certifications strip:** taken from the `certifications` collection, with links to `/certifications`.
+- **Editing news:** admins edit news here in Edit mode. "+ Add news" adds a story, each card can be edited or deleted, and the raw date field appears while editing. Stories beyond the fourth are hidden from visitors but shown in Edit mode, so they can still be edited.
 
 ### Processes page — quality folders
 
