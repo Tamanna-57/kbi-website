@@ -1,4 +1,4 @@
-/* KBI — About Us  |  Scroll-reveal + smooth anchors */
+/* KBI — Home page about sections (Story, Inside KBI, Journey, Team) | reveal, count-up, smooth anchors */
 
 document.addEventListener("DOMContentLoaded", () => {
 

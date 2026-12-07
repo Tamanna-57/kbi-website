@@ -25,7 +25,7 @@ It is a Flask app served with gunicorn on Google Cloud Run. Text, images and lis
 | Route | Template | Page |
 |---|---|---|
 | `/` | `index_kbi.html` | Home |
-| `/about_us` | `about_us.html` | About us |
+| `/about_us` | — | Redirects (301) to `/#story`; the About page was merged into Home |
 | `/products` | `products.html` | Products |
 | `/processes` | `processes.html` | Processes |
 | `/customers` | `customers.html` | Customers |
@@ -127,17 +127,22 @@ The JSON files in `content/` are the seed data. After a bucket is seeded, the li
 
 ## Home page sections
 
-The home page uses `templates/index_kbi.html`, `static/style_kbi.css` and `static/scripts.js`.
+The home page uses `templates/index_kbi.html`, `static/style_kbi.css` and `static/scripts.js`. The sections that came from the old About page (Our Story, Inside KBI, Our Journey, Our Team) are styled by `static/home_about.css` and scripted by `static/home_about.js`. Their editable keys still start with `about.`, so content edited on the old About page carries over.
+
+The page uses a light base (`body.home-light`): beige `#f5f0e8` and white sections with navy text and navy pill buttons. Hero, Our Technologies, Our Journey, the Newsroom, the scrolled header and the footer are the navy blocks.
 
 | Section | id | Notes |
 |---|---|---|
-| Hero | `#hero` | Full-screen image, title and buttons |
+| Hero | `#hero` | Full-screen image, title and buttons ("About Us" scrolls to `#story`) |
+| Our Story | `#story` | Founding story with a tall photo and two stacked photos |
+| Inside KBI | `#inside-kbi` | Values, mission and key numbers grid (see below) |
 | We Care | `#weCare` | Approach-style list (see below) |
-| Our Technologies | `#technologies` | Dark full-height section; background crossfades on hover |
-| About intro | `#kbi-about` | Light card with an auto-playing image carousel |
+| Our Technologies | `#technologies` | Dark section; background crossfades on hover |
 | Products showcase | `#our-products` | Horizontal product cards |
+| Our Journey | `#journey` | Horizontal milestone timeline, 1981–2024 |
 | Customers ticker | `#customers-ticker` | Logo marquee |
 | Newsroom (Updates & Notices) | `#news` | Notice-board ticker, featured latest story, dated story cards and a certifications strip (see below) |
+| Our Team | `#leadership` | Team cards from the `team` collection; admins can add, edit and delete members here |
 | Call to action | `#contact` | |
 
 ### "We Care" section
@@ -152,20 +157,20 @@ The left side is a 4:3 image card. The right side is a list of three items: **Su
 - **Editable keys:** `home.wecare.pill{1,2,3}.label`, `.detail` (description), `.stat` (figure), `.statlabel` (caption) and `.img`. The default images are `static/pics/wecare_*.webp`, cropped to 4:3.
 - **Layout:** below 1200px the figure sits under the description, and below 900px the image stacks above the list.
 
-### About page — "Inside KBI" grid
+### "Inside KBI" grid
 
-This section (`#inside-kbi` in `templates/about_us.html`) replaces the old "Our Identity, Vision and Values" cards and the Mission & Vision cards. It sits on a beige background with navy text and gold accents, inside an 8 × 3 grid of square cells with faint lines.
+This section (`#inside-kbi` on the home page) replaces the old "Our Identity, Vision and Values" cards and the Mission & Vision cards. It sits on a beige background with navy text and gold accents, inside an 8 × 3 grid of square cells with faint lines.
 
 - **Left half:** six white value cards in a zig-zag, joined by hand-drawn arrows with handwritten notes. They cover quality, safety, precision, environment, trust, delivery, workforce, innovation, heritage, sectors and vision. Four of the cards fade between two facts every few seconds.
 - **Right half:** four key numbers that count up when the section scrolls into view: 45+ years, 30+ OEM clients, 2 plants and 3 ISO certifications.
 - **Arrows:** they draw themselves in on scroll. The SVG paths sit in the overlay `.kd-arrows`, which uses `viewBox="0 0 800 300"` with one cell = 100 units.
 - **Editable keys:** `about.kd.*`, covering every card title, subtitle and value, each note, and each number with its suffix and label. In admin Edit mode the cards stop switching and show both facts, so both can be edited.
-- **Look and behaviour:** styles are in `static/about_us.css` under `INSIDE KBI`. The colour tokens `--kd-bg`, `--kd-rule`, `--kd-ink`, `--kd-arrow` and `--kd-gold` are on `.kd`. The JS is in `static/about_us.js`.
+- **Look and behaviour:** styles are in `static/home_about.css` under `INSIDE KBI`. The colour tokens `--kd-bg`, `--kd-rule`, `--kd-ink`, `--kd-arrow` and `--kd-gold` are on `.kd`. The JS is in `static/home_about.js`.
 - **Phones:** below 900px the cards form two columns, the numbers form a 2 × 2 block, and the arrows and notes are hidden.
 
 ### Newsroom — Updates & Notices
 
-This is the single place for company news. It replaced the home page's old "Updates & Notices" block and the About page's "Latest News" section, which repeated the same items. Its markup is the `#news` section in `templates/index_kbi.html`, and its styles are in `style_kbi.css` under `NEWSROOM`.
+This is the single place for company news. It replaced the home page's old "Updates & Notices" block and the old About page's "Latest News" section, which repeated the same items. Its markup is the `#news` section in `templates/index_kbi.html`, and its styles are in `style_kbi.css` under `NEWSROOM`.
 
 - **Ticker:** a "Notice board" strip across the top scrolls the latest headlines. Hovering pauses it.
 - **Lead story:** the first item in the `news` collection is a large beige card with a "Latest" label.
