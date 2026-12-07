@@ -129,7 +129,7 @@ The JSON files in `content/` are the seed data. After a bucket is seeded, the li
 
 The home page uses `templates/index_kbi.html`, `static/style_kbi.css` and `static/scripts.js`. The sections that came from the old About page (Our Story, Inside KBI, Our Journey, Our Team) are styled by `static/home_about.css` and scripted by `static/home_about.js`. Their editable keys still start with `about.`, so content edited on the old About page carries over.
 
-The page uses a light base (`body.home-light`): beige `#f5f0e8` and white sections with navy text and navy pill buttons. Hero, Our Technologies, Our Journey, the Newsroom, the scrolled header and the footer are the navy blocks.
+The page uses a light base (`body.home-light`): beige `#f5f0e8` and white sections with navy text and navy pill buttons. Hero, Our Journey, the Newsroom, the scrolled header and the footer are the navy blocks.
 
 | Section | id | Notes |
 |---|---|---|
@@ -137,7 +137,7 @@ The page uses a light base (`body.home-light`): beige `#f5f0e8` and white sectio
 | Our Story | `#story` | Founding story with a tall photo and two stacked photos |
 | Inside KBI | `#inside-kbi` | Values, mission and key numbers grid (see below) |
 | We Care | `#weCare` | Approach-style list (see below) |
-| Our Technologies | `#technologies` | Dark section; background crossfades on hover |
+| Our Technologies | `#technologies` | Editorial numbered list of six capabilities; a navy bar drops into a row on hover (see below) |
 | Products showcase | `#our-products` | Horizontal product cards |
 | Our Journey | `#journey` | Horizontal milestone timeline, 1981–2024 |
 | Customers ticker | `#customers-ticker` | Logo marquee |
@@ -156,6 +156,14 @@ The left side is a 4:3 image card. The right side is a list of three items: **Su
 - **Look:** colour tokens `--wc-bg`, `--wc-ink`, `--wc-muted`, `--wc-rule`, `--wc-accent` (blue), `--wc-circle-bg` and `--wc-circle-rule` live on `.we-care-banner` in `style_kbi.css`.
 - **Editable keys:** `home.wecare.pill{1,2,3}.label`, `.detail` (description), `.stat` (figure), `.statlabel` (caption) and `.img`. The default images are `static/pics/wecare_*.webp`, cropped to 4:3.
 - **Layout:** below 1200px the figure sits under the description, and below 900px the image stacks above the list.
+
+### Our Technologies list
+
+A large "Technologies" title with a count on the right, a hairline, a short intro and six numbered rows (Tooling, Machining, Press Operations, Welding, Cutting, Fabrication & Assembly). Each row links to `/processes`.
+
+- **Hover / keyboard focus:** a navy bar grows down from the top of the row and the text turns pale gold. It lifts back up when the pointer leaves.
+- **Editable keys:** `home.tech.title`, `home.tech.count`, `home.tech.intro` and `home.tech.item1`–`item6`. In Edit mode the rows don't navigate and the bar is switched off, so names can be edited.
+- **Look:** tokens `--tl-bg`, `--tl-ink`, `--tl-rule`, `--tl-bar` and `--tl-hi` on `.tl` in `style_kbi.css`, under `OUR TECHNOLOGIES`.
 
 ### "Inside KBI" grid
 
