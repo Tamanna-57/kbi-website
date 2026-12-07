@@ -75,7 +75,7 @@
 }
 
 .proc-hero__title {
-  font-family: 'EB Garamond', Georgia, serif;
+  font-family: 'Inter', system-ui, sans-serif;
   font-size: clamp(2.4rem, 5vw, 4.4rem);
   font-weight: 500;
   color: #fff;
@@ -137,7 +137,7 @@
 }
 
 .proc-stat__num {
-  font-family: 'EB Garamond', Georgia, serif;
+  font-family: 'Inter', system-ui, sans-serif;
   font-size: 2rem;
   font-weight: 600;
   color: var(--p-amber2);
@@ -270,7 +270,7 @@
 
 /* Process number */
 .proc-ed__num {
-  font-family: 'EB Garamond', Georgia, serif;
+  font-family: 'Inter', system-ui, sans-serif;
   font-size: 4.5rem;
   font-weight: 700;
   line-height: 1;
@@ -282,7 +282,7 @@
 
 /* Title */
 .proc-ed__title {
-  font-family: 'EB Garamond', Georgia, serif;
+  font-family: 'Inter', system-ui, sans-serif;
   font-size: clamp(2rem, 3.5vw, 3rem);
   font-weight: 600;
   color: #fff;

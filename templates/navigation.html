@@ -1,541 +1,319 @@
-<style>
-  /* ===== SITE HEADER ===== */
-  .site-header {
-    position: fixed;
-    top: 0; left: 0; right: 0;
-    z-index: 1000;
-    transition:
-      background-color 260ms cubic-bezier(0.22,0.61,0.36,1),
-      box-shadow       260ms cubic-bezier(0.22,0.61,0.36,1),
-      border-color     260ms cubic-bezier(0.22,0.61,0.36,1);
-    border-bottom: 1px solid transparent;
-    backdrop-filter: blur(20px);
-  }
-  .site-header.transparent {
-    background: rgba(10, 15, 35, 0.25);
-  }
-  .site-header.scrolled {
-    background: rgba(15,23,42,.98);
-    box-shadow: 0 18px 40px rgba(15,23,42,.7);
-    border-color: rgba(148,163,184,.35);
-  }
-  .header-inner {
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: .6rem 1.5rem;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 2rem;
-  }
-  /* Logo */
-  .logo-wrap {
-    display: inline-flex;
-    align-items: center;
-    gap: .65rem;
-    text-decoration: none;
-    color: #fff;
-    flex-shrink: 0;
-  }
-  .logo-img {
-    width: 44px; height: 44px;
-    object-fit: contain;
-    flex-shrink: 0;
-    /* invert to white when over hero; reset when scrolled */
-    transition: filter .4s ease;
-  }
-  nav.transparent .logo-img { filter: brightness(0) invert(1); }
-  nav.scrolled    .logo-img { filter: none; }
-  .logo-text { display: flex; flex-direction: column; gap: .05rem; }
-  .logo-name {
-    font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
-    font-size: .76rem; color: #fff; line-height: 1.25;
-  }
-  .logo-tagline {
-    font-size: .58rem; letter-spacing: .1em; text-transform: uppercase;
-    color: #b8860b; margin-top: .1rem; white-space: nowrap;
-  }
-  /* Main nav */
-  .main-nav { flex: 1; }
-  .nav-list {
-    display: flex; align-items: center; justify-content: center;
-    gap: 1.6rem; list-style: none; margin: 0; padding: 0;
-  }
-  .nav-link {
-    position: relative;
-    font-size: .78rem; letter-spacing: .14em; text-transform: uppercase;
-    color: rgba(208,212,228,.9);
-    display: inline-flex; align-items: center; gap: .22rem;
-    padding-bottom: .2rem;
-    text-decoration: none;
-    transition: color 150ms cubic-bezier(0.22,0.61,0.36,1);
-  }
-  .nav-link::after {
-    content: ""; position: absolute; left: 0; bottom: 0;
-    width: 0; height: 1px; background: #b8860b;
-    transition: width 260ms cubic-bezier(0.22,0.61,0.36,1);
-  }
-  .nav-item:hover .nav-link,
-  .nav-item:focus-within .nav-link { color: #fff; }
-  .nav-item:hover .nav-link::after,
-  .nav-item:focus-within .nav-link::after { width: 100%; }
-  .chevron {
-    opacity: .5; font-size: .7rem;
-    transition: transform 260ms cubic-bezier(0.22,0.61,0.36,1), opacity 260ms;
-  }
-  .nav-item.has-dropdown.open .chevron,
-  .nav-item.has-dropdown:focus-within .chevron { transform: rotate(180deg); opacity: .9; }
+{#- KBI site header, full-screen menu, search palette and back-to-top.
+    Styles: static/brand.css + static/site-chrome.css (linked here so every
+    page that includes this partial gets them). -#}
+{%- set path = request.path -%}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Caveat:wght@500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='brand.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='site-chrome.css') }}">
 
-  /* Icons */
-  .nav-icons { display: flex; align-items: center; gap: .6rem; }
-  .nav-icon-btn {
-    border: none; background: transparent;
-    color: rgba(208,212,228,.8);
-    display: inline-flex; align-items: center; justify-content: center;
-    padding: .35rem; border-radius: 999px; cursor: pointer;
-    transition: background 150ms, color 150ms;
-  }
-  .nav-icon-btn:hover { background: rgba(255,255,255,.1); color: #fff; }
-
-  /* Hamburger */
-  .hamburger {
-    width: 38px; height: 38px; border-radius: 999px;
-    border: 1px solid rgba(148,163,184,.4);
-    background: rgba(15,23,42,.9);
-    display: inline-flex; align-items: center; justify-content: center;
-    flex-direction: column; gap: 4px;
-    cursor: pointer;
-    transition: background 150ms, border-color 150ms, transform 150ms;
-  }
-  .hamburger span {
-    width: 16px; height: 1.5px; border-radius: 999px;
-    background: #e5e7eb;
-    transition: transform 150ms, opacity 150ms;
-  }
-  .hamburger.open span:nth-child(1) { transform: translateY(3px) rotate(45deg); }
-  .hamburger.open span:nth-child(2) { opacity: 0; }
-  .hamburger.open span:nth-child(3) { transform: translateY(-3px) rotate(-45deg); }
-
-  /* Search bar */
-  .search-bar {
-    position: absolute; inset: 100% 0 auto;
-    transform: translateY(-12px); opacity: 0; pointer-events: none;
-    transition: opacity 260ms, transform 260ms;
-    padding: 0 1.5rem .75rem;
-  }
-  .search-bar.open { opacity: 1; pointer-events: auto; transform: translateY(0); }
-  .search-input {
-    width: 100%; border-radius: 999px;
-    border: 1px solid rgba(148,163,184,.5);
-    background: rgba(15,23,42,.95);
-    color: #fff; padding: .55rem 2.5rem .55rem 1rem; font-size: .85rem;
-  }
-  .search-close {
-    position: absolute; right: 2.1rem; top: 50%;
-    transform: translateY(2px); border: none;
-    background: transparent; color: rgba(208,212,228,.8); cursor: pointer;
-    font-size: 1.1rem;
-  }
-
-  /* Mega menu */
-  .mega-menu {
-    position: absolute; left: 50%; top: 100%;
-    transform: translate(-50%, 20px) scale(.98);
-    transform-origin: top center;
-    min-width: 480px;
-    background: rgba(15,23,42,.98);
-    border-radius: 0 0 8px 8px;
-    padding: 1.4rem 1.6rem 1.5rem;
-    box-shadow: 0 14px 40px rgba(0,0,0,.5);
-    border: 1px solid rgba(148,163,184,.2);
-    border-top: none;
-    opacity: 0; pointer-events: none;
-    /* Snappy, symmetric fade — closes as fast as it opens so adjacent
-       menus never linger and overlap when moving quickly across the nav. */
-    transition: opacity 170ms cubic-bezier(0.22,0.61,0.36,1),
-                transform 170ms cubic-bezier(0.22,0.61,0.36,1),
-                visibility 170ms cubic-bezier(0.22,0.61,0.36,1);
-    visibility: hidden;
-    z-index: 200;
-  }
-  .nav-item { position: relative; }
-  .nav-item.has-dropdown::before {
-    content: '';
-    position: absolute;
-    top: 100%;
-    left: -20px;
-    right: -20px;
-    height: 30px;
-  }
-  /* Driven by JS (.open) so only one menu is ever visible at a time;
-     :focus-within keeps it keyboard-accessible. */
-  .nav-item.has-dropdown.open .mega-menu,
-  .nav-item.has-dropdown:focus-within .mega-menu {
-    opacity: 1; transform: translate(-50%, 28px) scale(1);
-    pointer-events: auto; visibility: visible;
-  }
-  .mega-inner {
-    display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1.5rem;
-  }
-  .mega-heading {
-    font-size: .72rem; text-transform: uppercase; letter-spacing: .18em;
-    color: rgba(208,212,228,.45); margin: 0 0 .65rem;
-  }
-  .mega-col ul { list-style: none; padding: 0; margin: 0; }
-  .mega-col li + li { margin-top: .35rem; }
-  .mega-col a {
-    font-size: .84rem; color: rgba(255,255,255,.85); opacity: .9; text-decoration: none;
-    display: block;
-    transition: opacity 150ms, transform 150ms, padding-left 150ms;
-  }
-  .mega-col a:hover { opacity: 1; padding-left: 4px; color: #fff; }
-
-  /* Mobile nav */
-  .mobile-nav {
-    position: fixed; inset: 64px 0 auto;
-    background: rgba(15,23,42,.98); backdrop-filter: blur(24px);
-    border-bottom: 1px solid rgba(148,163,184,.4);
-    transform: translateY(-100%);
-    transition: transform 260ms cubic-bezier(0.22,0.61,0.36,1);
-    z-index: 30; padding: .5rem 1.5rem 1.15rem;
-    display: flex; flex-direction: column; gap: .25rem;
-  }
-  .mobile-nav.open { transform: translateY(0); }
-  .mobile-nav a {
-    padding: .6rem 0; border-bottom: 1px solid rgba(255,255,255,.08);
-    font-size: .9rem; color: rgba(208,212,228,.9); text-transform: uppercase;
-    letter-spacing: .14em; text-decoration: none; display: block;
-  }
-  .mobile-nav a:last-child { border-bottom: none; }
-  .mobile-nav a:hover { color: #fff; }
-
-  /* Back to top */
-  .back-to-top {
-    position: fixed; right: 1.5rem; bottom: 1.25rem;
-    width: 32px; height: 32px; border-radius: 999px;
-    border: 1px solid rgba(148,163,184,.7);
-    background: rgba(15,23,42,.95); color: #e5e7eb;
-    cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
-    font-size: .9rem;
-    box-shadow: 0 10px 25px rgba(15,23,42,.75);
-    opacity: 0; pointer-events: none;
-    transition: opacity 260ms, transform 260ms;
-    z-index: 50;
-  }
-  .back-to-top.visible { opacity: 1; pointer-events: auto; transform: translateY(0); }
-
-  @media (max-width: 960px) {
-    .main-nav { display: none; }
-    .nav-icon-btn[aria-label="Search"] { display: inline-flex; }
-  }
-  @media (max-width: 640px) {
-    .header-inner { padding: .65rem 1rem; gap: 1rem; }
-    .logo-img { width: 40px; height: 40px; }
-    .logo-name { font-size: .68rem; }
-    .logo-tagline { font-size: .48rem; letter-spacing: .06em; }
-  }
-</style>
-
-<header class="site-header" id="siteHeader">
-  <div class="header-inner">
-
-    <!-- Logo -->
-    <a href="/" class="logo-wrap" aria-label="KBI Home">
-      <img src="{{ url_for('static', filename='pics/KBI_logo.png') }}" alt="KBI" class="logo-img">
-      <div class="logo-text">
-        <span class="logo-name">Khandelwal Busar<br>Industries</span>
-        <span class="logo-tagline">Precision Component Manufacturing</span>
-      </div>
+<header class="hdr" id="siteHeader">
+  <div class="hdr__bar">
+    <a href="/" class="hdr__brand" aria-label="Khandelwal Busar Industries — home">
+      <img src="{{ url_for('static', filename='pics/KBI_logo.png') }}" alt="" class="hdr__logo">
+      <span class="hdr__name"><b>Khandelwal Busar</b><span>Industries · Est. 1981</span></span>
     </a>
 
-    <!-- Desktop nav -->
-    <nav class="main-nav" aria-label="Main navigation">
-      <ul class="nav-list">
-
-        <li class="nav-item has-dropdown">
-          <a href="/#story" class="nav-link">About <span class="chevron" aria-hidden="true">▾</span></a>
-          <div class="mega-menu" role="region" aria-label="About submenu">
-            <div class="mega-inner">
-              <div class="mega-col">
-                <p class="mega-heading">Company</p>
-                <ul>
-                  <li><a href="/#story">About KBI</a></li>
-                  <li><a href="/#journey">Our Journey</a></li>
-                  <li><a href="/#leadership">Leadership</a></li>
-                </ul>
-              </div>
-              <div class="mega-col">
-                <p class="mega-heading">Our Facilities</p>
-                <ul>
-                  <li><a href="/#story">Faridabad Plant</a></li>
-                  <li><a href="/#story">Alwar Plant</a></li>
-                </ul>
-              </div>
-            </div>
-          </div>
-        </li>
-
-        <li class="nav-item has-dropdown">
-          <a href="/products" class="nav-link">Products <span class="chevron" aria-hidden="true">▾</span></a>
-          <div class="mega-menu" role="region" aria-label="Products submenu">
-            <div class="mega-inner">
-              <div class="mega-col">
-                <p class="mega-heading">Automotive</p>
-                <ul>
-                  <li><a href="/products?cat=axles">Axles</a></li>
-                  <li><a href="/products?cat=cabin_assembly">Cabin Assembly</a></li>
-                  <li><a href="/products?cat=pedals">Pedals</a></li>
-                  <li><a href="/products?cat=tractor">Tractor Parts</a></li>
-                  <li><a href="/products?cat=car">Car Parts</a></li>
-                </ul>
-              </div>
-              <div class="mega-col">
-                <p class="mega-heading">Industrial</p>
-                <ul>
-                  <li><a href="/products?cat=excavator">Excavator Parts</a></li>
-                  <li><a href="/products?cat=tubular">Tubular</a></li>
-                  <li><a href="/products?cat=wires">Cable Accessories</a></li>
-                </ul>
-              </div>
-            </div>
-          </div>
-        </li>
-
-        <li class="nav-item has-dropdown">
-          <a href="/processes" class="nav-link">Processes <span class="chevron" aria-hidden="true">▾</span></a>
-          <div class="mega-menu" role="region" aria-label="Processes submenu">
-            <div class="mega-inner">
-              <div class="mega-col">
-                <p class="mega-heading">Manufacturing</p>
-                <ul>
-                  <li><a href="/processes#pressing">Pressing</a></li>
-                  <li><a href="/processes#welding">Welding</a></li>
-                  <li><a href="/processes#machining">Machining</a></li>
-                </ul>
-              </div>
-              <div class="mega-col">
-                <p class="mega-heading">Quality</p>
-                <ul>
-                  <li><a href="/processes#tooling">Tooling</a></li>
-                  <li><a href="/processes#cutting">Cutting</a></li>
-                  <li><a href="/certifications">ISO Standards</a></li>
-                </ul>
-              </div>
-            </div>
-          </div>
-        </li>
-
-        <li class="nav-item has-dropdown">
-          <a href="/customers" class="nav-link">Customers <span class="chevron" aria-hidden="true">▾</span></a>
-          <div class="mega-menu" role="region" aria-label="Customers submenu">
-            <div class="mega-inner">
-              <div class="mega-col">
-                <p class="mega-heading">By Vehicle Sector</p>
-                <ul>
-                  <li><a href="/customers?sector=passenger">Passenger Vehicles</a></li>
-                  <li><a href="/customers?sector=offroad">Offroad Vehicles</a></li>
-                  <li><a href="/customers?sector=commercial">Commercial Vehicles</a></li>
-                </ul>
-              </div>
-              <div class="mega-col">
-                <p class="mega-heading">Other Sectors</p>
-                <ul>
-                  <li><a href="/customers?sector=defence">Defence Vehicles</a></li>
-                  <li><a href="/customers?sector=power">Power Sector</a></li>
-                </ul>
-              </div>
-            </div>
-          </div>
-        </li>
-
-        <li class="nav-item has-dropdown">
-          <a href="/machines" class="nav-link">Machines <span class="chevron" aria-hidden="true">▾</span></a>
-          <div class="mega-menu" role="region" aria-label="Machines submenu">
-            <div class="mega-inner">
-              <div class="mega-col">
-                <p class="mega-heading">Forming & Joining</p>
-                <ul>
-                  <li><a href="/machines?cat=presses">Presses</a></li>
-                  <li><a href="/machines?cat=welding">Welding</a></li>
-                  <li><a href="/machines?cat=cutting">Cutting</a></li>
-                </ul>
-              </div>
-              <div class="mega-col">
-                <p class="mega-heading">Finishing & Precision</p>
-                <ul>
-                  <li><a href="/machines?cat=machining">Machining</a></li>
-                  <li><a href="/machines?cat=drilling">Drilling</a></li>
-                  <li><a href="/machines?cat=Finishing">Finishing</a></li>
-                </ul>
-              </div>
-            </div>
-          </div>
-        </li>
-
-        <li class="nav-item">
-          <a href="/certifications" class="nav-link">Certifications</a>
-        </li>
-
-        <li class="nav-item">
-          <a href="/contact_us" class="nav-link">Contact</a>
-        </li>
-
-      </ul>
+    <nav class="hdr__nav" aria-label="Main">
+      {%- for href, label in [('/#story','About'), ('/products','Products'), ('/processes','Processes'), ('/customers','Customers'), ('/machines','Machines'), ('/certifications','Certifications')] %}
+      <a class="hdr__link" href="{{ href }}" data-label="{{ label }}"{% if path == href %} aria-current="page"{% endif %}><span>{{ label }}</span></a>
+      {%- endfor %}
     </nav>
 
-    <!-- Icons -->
-    <div class="nav-icons">
-      <button class="nav-icon-btn" id="searchBtn" aria-label="Search" aria-expanded="false">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
-        </svg>
+    <div class="hdr__actions">
+      <button class="hdr__search" type="button" data-search-open aria-haspopup="dialog" aria-controls="siteSearch">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+        <span class="hdr__search-label">Search</span>
+        <kbd data-kbd>Ctrl K</kbd>
       </button>
-      <button class="hamburger" id="hamburger" aria-label="Toggle mobile menu" aria-expanded="false" aria-controls="mobileNav">
-        <span></span><span></span><span></span>
+      <a class="hdr__cta" href="/contact_us">Contact
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg>
+      </a>
+      <button class="hdr__menu" type="button" id="menuOpen" aria-haspopup="dialog" aria-controls="siteMenu" aria-expanded="false">
+        Menu <span class="hdr__burger" aria-hidden="true"></span>
       </button>
     </div>
-
-  </div>
-
-  <!-- Search bar -->
-  <div class="search-bar" id="searchBar" role="search">
-    <input type="search" id="searchInput" class="search-input" placeholder="Search KBI…" aria-label="Search">
-    <button class="search-close" id="searchClose" aria-label="Close search">✕</button>
   </div>
 </header>
 
-<!-- Mobile nav -->
-<nav class="mobile-nav" id="mobileNav" aria-label="Mobile navigation">
-  <a href="/">Home</a>
-  <a href="/#story">About Us</a>
-  <a href="/products">Products</a>
-  <a href="/processes">Processes</a>
-  <a href="/customers">Customers</a>
-  <a href="/machines">Machines</a>
-  <a href="/certifications">Certifications</a>
-  <a href="/contact_us">Contact</a>
-</nav>
+<!-- Full-screen menu -->
+<div class="mnu" id="siteMenu" role="dialog" aria-modal="true" aria-label="Site menu" hidden>
+  <div class="mnu__top">
+    <a href="/" class="hdr__brand" aria-label="Home">
+      <img src="{{ url_for('static', filename='pics/KBI_logo.png') }}" alt="" class="hdr__logo">
+      <span class="hdr__name"><b>Khandelwal Busar</b><span>Industries · Est. 1981</span></span>
+    </a>
+    <button class="mnu__close" type="button" id="menuClose">Close <i aria-hidden="true"></i></button>
+  </div>
 
-<!-- Back to top -->
-<button class="back-to-top" id="backToTop" aria-label="Back to top">↑</button>
+  <div class="mnu__body">
+    <ul class="mnu__list">
+      {%- set shots = {
+        '/': ('pics/real_shop_floor.png', 'The shop floor'),
+        '/#story': ('pics/real_front_2.png', 'Since 1981'),
+        '/products': ('pics/real_products.jpeg', '12 product lines'),
+        '/processes': ('pics/process_Welding.webp', 'Press · weld · machine'),
+        '/customers': ('pics/real_customers.webp', '30+ OEM partners'),
+        '/machines': ('pics/pressline.webp', 'The machine park'),
+        '/certifications': ('pics/real_quality.png', 'ISO 9001 · 14001 · 45001'),
+        '/contact_us': ('pics/contact_us_hero.png', 'Faridabad · Alwar'),
+      } -%}
+      {%- set menu = [
+        ('/', 'Home', []),
+        ('/#story', 'About', [('/#story','Our story'), ('/#inside-kbi','Inside KBI'), ('/#journey','Journey'), ('/#leadership','Team')]),
+        ('/products', 'Products', [('/products?cat=axles','Axles'), ('/products?cat=cabin_assembly','Cabin assembly'), ('/products?cat=pedals','Pedals'), ('/products?cat=excavator','Excavator'), ('/products?cat=wires','Cable')]),
+        ('/processes', 'Processes', [('/processes#pressing','Pressing'), ('/processes#welding','Welding'), ('/processes#machining','Machining'), ('/processes#tooling','Tooling'), ('/processes#cutting','Cutting')]),
+        ('/customers', 'Customers', [('/customers?sector=passenger','Passenger'), ('/customers?sector=offroad','Off-road'), ('/customers?sector=commercial','Commercial'), ('/customers?sector=defence','Defence'), ('/customers?sector=power','Power')]),
+        ('/machines', 'Machines', [('/machines?cat=presses','Presses'), ('/machines?cat=welding','Welding'), ('/machines?cat=machining','Machining'), ('/machines?cat=cutting','Cutting')]),
+        ('/certifications', 'Certifications', [('/certifications','ISO 9001'), ('/certifications','ISO 14001'), ('/certifications','ISO 45001')]),
+        ('/contact_us', 'Contact', [('/contact_us#cu-contact-form','Enquiry form'), ('/contact_us','Plant locations')]),
+      ] -%}
+      {%- for href, label, subs in menu %}
+      <li class="mnu__item" style="--i:{{ loop.index0 }}" data-shot="{{ loop.index0 }}">
+        <div class="mnu__line">
+          <a class="mnu__row" href="{{ href }}"{% if path == href %} aria-current="page"{% endif %}>
+            <span class="mnu__no">({{ '%02d' % loop.index }})</span>
+            <span class="mnu__label">{{ label }}</span>
+          </a>
+          {%- if subs %}
+          <span class="mnu__subs">{% for sh, sl in subs %}<a href="{{ sh }}" tabindex="-1">{{ sl }}</a>{% endfor %}</span>
+          {%- endif %}
+        </div>
+      </li>
+      {%- endfor %}
+    </ul>
+
+    <figure class="mnu__view" aria-hidden="true">
+      <div class="mnu__frames">
+        {%- for href, label, subs in menu %}
+        <img class="mnu__frame{% if loop.first %} is-on{% endif %}" src="{{ url_for('static', filename=shots[href][0]) }}" alt="" loading="lazy" data-shot="{{ loop.index0 }}">
+        {%- endfor %}
+      </div>
+      <figcaption>
+        {%- for href, label, subs in menu %}
+        <span class="mnu__cap{% if loop.first %} is-on{% endif %}" data-shot="{{ loop.index0 }}"><b>({{ '%02d' % loop.index }})</b> {{ shots[href][1] }}</span>
+        {%- endfor %}
+      </figcaption>
+    </figure>
+  </div>
+
+  <div class="mnu__foot">
+    <a href="tel:+919811181125"><span>Call</span>+91 98111 81125</a>
+    <a href="mailto:info@khandelwalbusar.com"><span>Write</span>info@khandelwalbusar.com</a>
+    <a href="https://storage.googleapis.com/kbi-catalogues/product_catalogue.pdf" target="_blank" rel="noopener noreferrer"><span>Catalogue</span>PDF ↓</a>
+    <a href="https://www.linkedin.com/company/khandelwal-busar-industries" target="_blank" rel="noopener noreferrer"><span>Follow</span>LinkedIn ↗</a>
+  </div>
+</div>
+
+<!-- Search palette -->
+<div class="srch" id="siteSearch" role="dialog" aria-modal="true" aria-label="Search the site" hidden>
+  <div class="srch__panel">
+    <div class="srch__field">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+      <input class="srch__input" id="searchInput" type="search" placeholder="Search products, processes, machines…" autocomplete="off" spellcheck="false"
+             role="combobox" aria-expanded="true" aria-controls="searchResults" aria-autocomplete="list">
+      <button class="srch__esc" type="button" data-search-close>ESC</button>
+    </div>
+    <ul class="srch__results" id="searchResults" role="listbox"></ul>
+    <div class="srch__foot" aria-hidden="true"><span><kbd>↑</kbd><kbd>↓</kbd>move</span><span><kbd>↵</kbd>open</span><span><kbd>esc</kbd>close</span></div>
+  </div>
+</div>
+
+<button class="btt" id="backToTop" type="button" aria-label="Back to top">
+  <svg class="btt__ring" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="25" pathLength="1"/></svg>
+  <svg class="btt__arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+</button>
 
 <script>
-  // ---- Header transparency ----
+(() => {
+  const html = document.documentElement;
   const header = document.getElementById("siteHeader");
-  const hero   = document.querySelector(".hero");
+  let hero = null;   // the hero sits after this partial in the page, so look it up lazily
+  const btt = document.getElementById("backToTop");
+  if (document.getElementById("adminBar")) document.body.classList.add("has-admin-bar");
 
-  function updateHeaderState() {
-    const heroBottom = hero ? hero.getBoundingClientRect().bottom : window.innerHeight / 2;
-    const fromTop = window.scrollY || window.pageYOffset;
-    if (heroBottom <= 80 || fromTop > (hero ? hero.offsetHeight : 320) - 96) {
-      header.classList.remove("transparent");
-      header.classList.add("scrolled");
-    } else {
-      header.classList.add("transparent");
-      header.classList.remove("scrolled");
+  /* ── Header: transparent over the home hero, hides on scroll down,
+        comes back on scroll up ─────────────────────────────────── */
+  let lastY = window.scrollY, ticking = false;
+  function onScroll() {
+    const y = window.scrollY;
+    if (!hero) hero = document.querySelector("[data-hero]");
+    const overHero = hero && hero.getBoundingClientRect().bottom > 90;
+    header.classList.toggle("is-over-hero", !!overHero);
+    const goingDown = y > lastY + 4, goingUp = y < lastY - 4;
+    if (goingDown && y > 240 && !html.classList.contains("is-locked")) header.classList.add("is-hidden");
+    else if (goingUp || y < 240) header.classList.remove("is-hidden");
+    if (Math.abs(y - lastY) > 4) lastY = y;
+    const max = document.documentElement.scrollHeight - innerHeight;
+    btt.classList.toggle("is-on", y > innerHeight * .8);
+    btt.style.setProperty("--p", max > 0 ? Math.min(1, y / max) : 0);
+    ticking = false;
+  }
+  addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
+  addEventListener("resize", onScroll);
+  onScroll();
+  document.addEventListener("DOMContentLoaded", onScroll);
+  btt.addEventListener("click", () => scrollTo({ top: 0, behavior: "smooth" }));
+
+  /* ── Dialog helpers: lock scroll, return focus, Esc closes ───── */
+  let lastFocus = null;
+  function openDialog(el, focusEl) {
+    lastFocus = document.activeElement;
+    el.hidden = false;
+    requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add("is-open")));
+    html.classList.add("is-locked");
+    header.classList.remove("is-hidden");
+    setTimeout(() => (focusEl || el).focus(), 60);
+  }
+  function closeDialog(el) {
+    el.classList.remove("is-open");
+    html.classList.remove("is-locked");
+    setTimeout(() => { if (!el.classList.contains("is-open")) el.hidden = true; }, 820);
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+  function trapTab(el, e) {
+    if (e.key !== "Tab") return;
+    const f = [...el.querySelectorAll("a[href], button, input")].filter(n => n.offsetParent !== null);
+    if (!f.length) return;
+    if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
+    else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+  }
+
+  /* ── Full-screen menu ───────────────────────────────────────── */
+  const menu = document.getElementById("siteMenu");
+  const menuOpen = document.getElementById("menuOpen");
+  menuOpen.addEventListener("click", () => { menuOpen.setAttribute("aria-expanded", "true"); openDialog(menu, document.getElementById("menuClose")); });
+  function closeMenu() { menuOpen.setAttribute("aria-expanded", "false"); closeDialog(menu); }
+  document.getElementById("menuClose").addEventListener("click", closeMenu);
+  menu.addEventListener("keydown", e => { if (e.key === "Escape") closeMenu(); trapTab(menu, e); });
+  // hovering a row swaps the preview photo on the right
+  menu.querySelectorAll(".mnu__item").forEach(li => li.addEventListener("mouseenter", () => {
+    const k = li.dataset.shot;
+    menu.querySelectorAll(".mnu__frame, .mnu__cap").forEach(n => n.classList.toggle("is-on", n.dataset.shot === k));
+  }));
+  menu.addEventListener("click", e => {
+    const a = e.target.closest("a[href]");
+    if (!a) return;
+    const url = new URL(a.href, location.href);
+    // same-page anchor: close first, then let the page scroll
+    if (url.pathname === location.pathname && url.hash) { e.preventDefault(); closeMenu(); setTimeout(() => { const t = document.querySelector(url.hash); if (t) t.scrollIntoView({ behavior: "smooth" }); history.replaceState(null, "", url.hash); }, 450); }
+  });
+
+  /* ── Search palette ─────────────────────────────────────────── */
+  const srch = document.getElementById("siteSearch");
+  const input = document.getElementById("searchInput");
+  const list = document.getElementById("searchResults");
+  const isMac = /Mac|iPhone|iPad/.test(navigator.platform);
+  document.querySelectorAll("[data-kbd]").forEach(k => k.textContent = isMac ? "⌘ K" : "Ctrl K");
+
+  const INDEX = [
+    { t: "Home", g: "Pages", u: "/", k: "start main landing" },
+    { t: "About KBI", g: "Pages", u: "/#story", d: "Founded 1981 in Faridabad", k: "story history company kochar" },
+    { t: "Inside KBI", g: "Pages", u: "/#inside-kbi", d: "Values, quality and key numbers", k: "values mission vision quality safety" },
+    { t: "Our journey", g: "Pages", u: "/#journey", d: "Milestones from 1981 to today", k: "timeline milestones history" },
+    { t: "Our team", g: "Pages", u: "/#leadership", d: "Leadership", k: "people management ceo leadership" },
+    { t: "Newsroom", g: "Pages", u: "/#news", d: "Updates and notices", k: "news updates notices announcements" },
+    { t: "Products", g: "Pages", u: "/products", d: "All sheet metal and cable products", k: "catalogue components parts" },
+    { t: "Processes", g: "Pages", u: "/processes", d: "How we manufacture", k: "manufacturing capabilities technologies" },
+    { t: "Customers", g: "Pages", u: "/customers", d: "OEM partners by sector", k: "clients oem partners" },
+    { t: "Machines", g: "Pages", u: "/machines", d: "Our machine park", k: "equipment plant machinery" },
+    { t: "Certifications", g: "Pages", u: "/certifications", d: "ISO 9001, 14001, 45001", k: "iso quality environment safety certificates" },
+    { t: "Contact us", g: "Pages", u: "/contact_us", d: "Enquiries, phone, email, plant addresses", k: "enquiry quote rfq phone email address location map" },
+    { t: "Download catalogue", g: "Pages", u: "https://storage.googleapis.com/kbi-catalogues/product_catalogue.pdf", d: "PDF", k: "brochure pdf catalog" },
+    { t: "Axles", g: "Product ranges", u: "/products?cat=axles", k: "axle tractor front rear" },
+    { t: "Cabin assembly", g: "Product ranges", u: "/products?cat=cabin_assembly", k: "cabin bracket chassis dash panel" },
+    { t: "Pedals", g: "Product ranges", u: "/products?cat=pedals", k: "brake clutch accelerator pedal" },
+    { t: "Excavator parts", g: "Product ranges", u: "/products?cat=excavator", k: "excavator construction elbow exhaust" },
+    { t: "Cable accessories", g: "Product ranges", u: "/products?cat=wires", k: "galvanised galvanized steel tape wire strip armour cable" },
+    { t: "Pressing", g: "Processes", u: "/processes#pressing", k: "press stamping forming sheet metal" },
+    { t: "Welding", g: "Processes", u: "/processes#welding", k: "mig robotic spot weld" },
+    { t: "Machining", g: "Processes", u: "/processes#machining", k: "cnc turning milling drilling" },
+    { t: "Tooling", g: "Processes", u: "/processes#tooling", k: "dies tools tool room" },
+    { t: "Cutting", g: "Processes", u: "/processes#cutting", k: "laser shearing wire cut" },
+    { t: "Passenger vehicles", g: "Customers", u: "/customers?sector=passenger", k: "cars maruti" },
+    { t: "Off-road vehicles", g: "Customers", u: "/customers?sector=offroad", k: "tractor agriculture construction" },
+    { t: "Commercial vehicles", g: "Customers", u: "/customers?sector=commercial", k: "trucks buses eicher" },
+    { t: "Defence vehicles", g: "Customers", u: "/customers?sector=defence", k: "mahindra defence" },
+    { t: "Power sector", g: "Customers", u: "/customers?sector=power", k: "cables telecom" },
+    { t: "Presses", g: "Machines", u: "/machines?cat=presses", k: "hydraulic mechanical press" },
+    { t: "Welding machines", g: "Machines", u: "/machines?cat=welding", k: "mig spot" },
+    { t: "Machining centres", g: "Machines", u: "/machines?cat=machining", k: "cnc lathe" },
+  ];
+  // live products + machines from the content API, fetched once on first open
+  let loaded = false;
+  function loadLive() {
+    if (loaded) return; loaded = true;
+    const add = (col, g, base, mapper) => fetch("/api/" + col).then(r => r.ok ? r.json() : []).then(items => {
+      (items || []).forEach(it => { const m = mapper(it); if (m) INDEX.push(Object.assign({ g, u: base }, m)); });
+      render();
+    }).catch(() => {});
+    add("products", "Products", "/products", p => p.name && { t: p.name, d: p.category_label || "", k: (p.category || "") + " " + (p.description || "") });
+    add("machines", "Machines", "/machines", m => (m.name || m.title) && { t: m.name || m.title, d: m.category_label || m.category || "", k: (m.description || "") });
+  }
+
+  let hits = [], active = 0;
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  function hl(text, q) {
+    if (!q) return esc(text);
+    const i = text.toLowerCase().indexOf(q);
+    return i < 0 ? esc(text) : esc(text.slice(0, i)) + "<mark>" + esc(text.slice(i, i + q.length)) + "</mark>" + esc(text.slice(i + q.length));
+  }
+  function render() {
+    if (!srch.classList.contains("is-open") && srch.hidden) return;
+    const q = input.value.trim().toLowerCase();
+    const words = q.split(/\s+/).filter(Boolean);
+    if (!q) hits = INDEX.filter(x => x.g === "Pages").slice(0, 8);
+    else {
+      hits = INDEX.map(x => {
+        const hay = (x.t + " " + (x.d || "") + " " + (x.k || "") + " " + x.g).toLowerCase();
+        if (!words.every(w => hay.includes(w))) return null;
+        const t = x.t.toLowerCase();
+        return { x, s: (t.startsWith(q) ? 0 : t.includes(q) ? 1 : 2) };
+      }).filter(Boolean).sort((a, b) => a.s - b.s).map(o => o.x).slice(0, 12);
     }
-    const btn = document.getElementById("backToTop");
-    if (btn) btn.classList.toggle("visible", fromTop > (hero ? hero.offsetHeight : 400));
-  }
-
-  if (header) {
-    header.classList.add("transparent");
-    updateHeaderState();
-    window.addEventListener("scroll", updateHeaderState, { passive: true });
-    window.addEventListener("resize", updateHeaderState);
-  }
-
-  // ---- Search ----
-  const searchBtn   = document.getElementById("searchBtn");
-  const searchBar   = document.getElementById("searchBar");
-  const searchClose = document.getElementById("searchClose");
-
-  if (searchBtn && searchBar) {
-    searchBtn.addEventListener("click", () => {
-      const opening = !searchBar.classList.contains("open");
-      searchBar.classList.toggle("open", opening);
-      searchBtn.setAttribute("aria-expanded", opening);
-      if (opening) setTimeout(() => document.getElementById("searchInput")?.focus(), 120);
+    active = 0;
+    if (!hits.length) { list.innerHTML = '<li class="srch__empty"><span>hmm, nothing here</span>Try “axle”, “welding” or “ISO”.</li>'; return; }
+    let out = "", g = null;
+    hits.forEach((x, i) => {
+      if (x.g !== g) { g = x.g; out += '<li class="srch__group" role="presentation">' + esc(g) + "</li>"; }
+      const ext = /^https?:/.test(x.u);
+      out += '<li class="srch__hit' + (i === 0 ? " is-active" : "") + '" role="option" data-i="' + i + '"><a href="' + esc(x.u) + '"' + (ext ? ' target="_blank" rel="noopener noreferrer"' : "") + "><span><b>" + hl(x.t, q) + "</b>" + (x.d ? "<small>" + esc(x.d) + "</small>" : "") + "</span><em>" + esc(x.u.replace(/^https?:\/\/[^/]+/, "")).slice(0, 28) + "</em></a></li>";
     });
+    list.innerHTML = out;
   }
-  if (searchClose && searchBar) {
-    searchClose.addEventListener("click", () => {
-      searchBar.classList.remove("open");
-      searchBtn?.setAttribute("aria-expanded", "false");
-    });
+  function setActive(i) {
+    const els = list.querySelectorAll(".srch__hit");
+    if (!els.length) return;
+    active = (i + els.length) % els.length;
+    els.forEach((el, j) => el.classList.toggle("is-active", j === active));
+    els[active].scrollIntoView({ block: "nearest" });
   }
-
-  // ---- Desktop mega-menu: one open at a time, no overlap on fast hover ----
-  const dropdownItems = document.querySelectorAll(".nav-item.has-dropdown");
-  let dropdownCloseTimer = null;
-
-  function closeAllDropdowns(except) {
-    dropdownItems.forEach(item => {
-      if (item !== except && item.classList.contains("open")) {
-        // Hide the outgoing panel INSTANTLY (no fade). The panels are wide and
-        // centered under closely-spaced items, so if the old one is still
-        // fading while the new one appears they overlap. Killing its transition
-        // for this one removal guarantees only one panel is ever on screen.
-        const menu = item.querySelector(".mega-menu");
-        if (menu) {
-          menu.style.transition = "none";
-          item.classList.remove("open");
-          void menu.offsetWidth;        // flush the instant hide
-          menu.style.transition = "";   // restore the fade for next time
-        } else {
-          item.classList.remove("open");
-        }
-      }
-    });
-  }
-
-  dropdownItems.forEach(item => {
-    // Opening one instantly closes the rest, so two menus never co-exist.
-    item.addEventListener("mouseenter", () => {
-      clearTimeout(dropdownCloseTimer);
-      closeAllDropdowns(item);
-      item.classList.add("open");
-    });
-    // Small grace period so brushing the gap to the panel doesn't flicker.
-    item.addEventListener("mouseleave", () => {
-      clearTimeout(dropdownCloseTimer);
-      dropdownCloseTimer = setTimeout(() => item.classList.remove("open"), 110);
-    });
+  function openSearch() { openDialog(srch, input); input.value = ""; loadLive(); setTimeout(render, 0); }
+  function closeSearch() { closeDialog(srch); }
+  document.querySelectorAll("[data-search-open]").forEach(b => b.addEventListener("click", openSearch));
+  srch.querySelector("[data-search-close]").addEventListener("click", closeSearch);
+  srch.addEventListener("click", e => { if (e.target === srch) closeSearch(); });
+  input.addEventListener("input", render);
+  list.addEventListener("mousemove", e => { const h = e.target.closest(".srch__hit"); if (h) setActive(+h.dataset.i); });
+  srch.addEventListener("keydown", e => {
+    if (e.key === "Escape") { e.preventDefault(); closeSearch(); }
+    else if (e.key === "ArrowDown") { e.preventDefault(); setActive(active + 1); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); setActive(active - 1); }
+    else if (e.key === "Enter") { const a = list.querySelectorAll(".srch__hit a")[active]; if (a) { e.preventDefault(); closeSearch(); a.click(); } }
+    else trapTab(srch, e);
+  });
+  addEventListener("keydown", e => {
+    const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) || document.activeElement.isContentEditable;
+    if ((e.key === "k" || e.key === "K") && (e.metaKey || e.ctrlKey)) { e.preventDefault(); srch.classList.contains("is-open") ? closeSearch() : openSearch(); }
+    else if (e.key === "/" && !typing && !srch.classList.contains("is-open")) { e.preventDefault(); openSearch(); }
   });
 
-  // ---- Mobile nav ----
-  const hamburger = document.getElementById("hamburger");
-  const mobileNav = document.getElementById("mobileNav");
-
-  if (hamburger && mobileNav) {
-    hamburger.addEventListener("click", () => {
-      const opening = !mobileNav.classList.contains("open");
-      mobileNav.classList.toggle("open", opening);
-      hamburger.classList.toggle("open", opening);
-      hamburger.setAttribute("aria-expanded", opening);
-    });
-    mobileNav.querySelectorAll("a").forEach(link => {
-      link.addEventListener("click", () => {
-        mobileNav.classList.remove("open");
-        hamburger.classList.remove("open");
-        hamburger.setAttribute("aria-expanded", "false");
-      });
-    });
-  }
-
-  // ---- Back to top ----
-  document.getElementById("backToTop")?.addEventListener("click", () => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  });
-
-  // ---- Close mobile nav on outside click ----
-  document.addEventListener("click", (e) => {
-    if (mobileNav && mobileNav.classList.contains("open")) {
-      if (!mobileNav.contains(e.target) && !hamburger.contains(e.target)) {
-        mobileNav.classList.remove("open");
-        hamburger.classList.remove("open");
-        hamburger.setAttribute("aria-expanded", "false");
-      }
-    }
-  });
+  /* ── Reveal anything marked data-reveal / .kbi-reveal-group ──── */
+  const io = new IntersectionObserver(es => es.forEach(en => {
+    if (en.isIntersecting) { en.target.classList.add("is-in"); io.unobserve(en.target); }
+  }), { threshold: .15, rootMargin: "0px 0px -40px 0px" });
+  const watch = () => document.querySelectorAll("[data-reveal], [data-inview]").forEach(el => io.observe(el));
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", watch); else watch();
+})();
 </script>
