@@ -143,7 +143,7 @@ Every section, the header bar, the menu and the footer share one content column 
 
 | Section | id | Notes |
 |---|---|---|
-| Hero | `#hero` | Plant video in a rounded frame at the footage's own 3:2 ratio (never cropped), split headline, 4-sector strip and a pause button. On tablets and phones the copy sits below the video |
+| Hero | `#hero` | Full-screen plant video (`static/pics/plant_floor_3x2.mp4`, the footage with its black side bars removed), split headline, 4-sector strip and a pause button |
 | Our Story | `#story` | Founding story with a tall photo and two stacked photos |
 | Inside KBI | `#inside-kbi` | Values, mission and key numbers grid (see below) |
 | We Care | `#weCare` | Approach-style list (see below) |
@@ -151,7 +151,7 @@ Every section, the header bar, the menu and the footer share one content column 
 | Products | `#our-products` | Catalogue cards from the `products` collection with sector filters. Two rows show (as many cards as the grid has columns); the rest are on `/products` |
 | Our Journey | `#journey` | Odometer timeline (see below) |
 | Customers ticker | `#customers-ticker` | Logo marquee |
-| Newsroom (Updates & Notices) | `#news` | Press-release cards from the `news` collection (the latest in navy, up to six shown) and a row of certification credentials |
+| Newsroom (Updates & Notices) | `#news` | The latest `news` item leads as a large photo story; the next three sit beside it with a thumbnail. Each item can have a photo (`image`) and a one-line `summary`, edited in place; items without a photo get a default plant photo. Certifications follow as a row of credentials |
 | Our Team | `#leadership` | Portrait panels from the `team` collection (see below) |
 | Contact | `#contact` | Quick-enquiry form that posts to `/submit-contact` |
 

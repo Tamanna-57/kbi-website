@@ -560,11 +560,14 @@
     </section>
 
     <!-- ══════════════════════════════════════
-         NEWSROOM — press releases
-         • the latest update leads in navy; the rest follow as plain
-           white release cards (date, headline, source line)
-         • certifications sit underneath as a row of credentials
+         NEWSROOM — featured story + latest updates
+         • the newest update leads as a large photo story; the next
+           three sit beside it with a thumbnail, date and headline
+         • each update can carry a photo and a one-line summary
+           (admin: edit in place); a default plant photo stands in
+         • certifications follow as a row of credentials
     ══════════════════════════════════════ -->
+    {%- set news_imgs = ['/static/pics/real_front.png', '/static/pics/pressline.webp', '/static/pics/process_Pressing.webp', '/static/pics/hydraulic_press.webp'] -%}
     <section class="nw kbi-section" id="news" data-inview>
         <div class="kbi-wrap">
             <header class="kbi-head">
@@ -581,22 +584,28 @@
             {% if is_admin %}
             <div class="admin-grid-actions" data-edit-only hidden style="margin-bottom:14px;">
                 <button type="button" class="admin-btn admin-btn--add" data-add-item data-collection="news"
-                    data-new-item='{"date":"MON 2025","title":"New announcement headline"}'>+ Add news</button>
+                    data-new-item='{"date":"MON 2025","title":"New announcement headline","summary":"One-line summary of the update."}'>+ Add news</button>
             </div>
             {% endif %}
 
-            <div class="nw__grid">
+            {% set side = [news|length - 1, 3]|min %}
+            <div class="nw__grid" style="--side: {{ [side, 1]|max }}">
                 {% for n in news %}
-                <article class="nw__card{% if loop.index > 6 %} nw__card--more{% endif %}" data-edit-card data-collection="news" data-id="{{ n.id }}" data-name="{{ n.title }}" style="--d:{{ loop.index0 }}">
-                    <header class="nw__top">
-                        <time class="nw__date" data-edit-field="date">{{ n.date }}</time>
-                        <span class="nw__tag" aria-hidden="true">{{ 'Latest' if loop.first else 'Release' }}</span>
-                    </header>
-                    <h3 class="nw__title" data-edit-field="title">{{ n.title }}</h3>
-                    <footer class="nw__foot" aria-hidden="true">
-                        <span>KBI Newsroom</span>
-                        <span class="nw__no">{{ '%02d' % loop.index }}</span>
-                    </footer>
+                {% set img = n.image or news_imgs[loop.index0 % news_imgs|length] %}
+                <article class="nw__story{% if loop.index > 4 %} nw__story--more{% endif %}" data-edit-card data-collection="news" data-id="{{ n.id }}" data-name="{{ n.title }}" style="--d:{{ loop.index0 }}">
+                    <div class="nw__media img-slot" data-image-slot>
+                        <img src="{{ img }}" alt="" loading="lazy" data-edit-image>
+                        {% if is_admin %}
+                        <button type="button" class="img-del" data-edit-only hidden title="Delete image">&times;</button>
+                        <button type="button" class="img-uploader" hidden><span class="img-uploader__icon">&#43;</span><span class="img-uploader__text">Upload photo</span></button>
+                        {% endif %}
+                    </div>
+                    <div class="nw__body">
+                        <p class="nw__meta"><span class="nw__latest" aria-hidden="true">Latest</span><time class="nw__date" data-edit-field="date">{{ n.date }}</time></p>
+                        <h3 class="nw__title" data-edit-field="title">{{ n.title }}</h3>
+                        <p class="nw__sum" data-edit-field="summary">{{ n.summary or '' }}</p>
+                    </div>
+                    <span class="nw__go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 17L17 7M8 7h9v9"/></svg></span>
                     {% if is_admin %}
                     <div class="card-edit-toolbar" data-edit-only hidden>
                         <button type="button" class="admin-btn admin-btn--del" data-action="delete">Delete</button>
@@ -612,8 +621,8 @@
                 <ul class="nw__creds">
                     {% for c in certifications %}
                     <li><a class="nw__cred" href="/certifications">
-                        <b>{{ (c.badge or '')|replace(' : ', ':') }}</b>
-                        <span>{{ c.heading }}</span>
+                        <span class="nw__seal" aria-hidden="true">ISO</span>
+                        <span class="nw__cred-txt"><b>{{ (c.badge or '')|replace('ISO ', '')|replace(' : ', ':') }}</b><span>{{ c.heading }}</span></span>
                     </a></li>
                     {% endfor %}
                 </ul>
