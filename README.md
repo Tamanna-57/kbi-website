@@ -143,15 +143,15 @@ Every section, the header bar, the menu and the footer share one content column 
 
 | Section | id | Notes |
 |---|---|---|
-| Hero | `#hero` | Plant video, split headline and a 4-sector strip. The frame insets as you scroll, and there is a pause button |
+| Hero | `#hero` | Plant video in a rounded frame at the footage's own 3:2 ratio (never cropped), split headline, 4-sector strip and a pause button. On tablets and phones the copy sits below the video |
 | Our Story | `#story` | Founding story with a tall photo and two stacked photos |
 | Inside KBI | `#inside-kbi` | Values, mission and key numbers grid (see below) |
 | We Care | `#weCare` | Approach-style list (see below) |
 | Our Technologies | `#technologies` | Editorial numbered list of six capabilities (see below) |
-| Products | `#our-products` | Numbered index of the `products` collection with sector filters. Hovering a row shows its part on a sticky spotlit plate |
+| Products | `#our-products` | Catalogue cards from the `products` collection with sector filters. Two rows show (as many cards as the grid has columns); the rest are on `/products` |
 | Our Journey | `#journey` | Odometer timeline (see below) |
 | Customers ticker | `#customers-ticker` | Logo marquee |
-| Newsroom (Updates & Notices) | `#news` | Notices pinned to a board, with the latest one large, and certification stamps underneath |
+| Newsroom (Updates & Notices) | `#news` | Press-release cards from the `news` collection (the latest in navy, up to six shown) and a row of certification credentials |
 | Our Team | `#leadership` | Portrait panels from the `team` collection (see below) |
 | Contact | `#contact` | Quick-enquiry form that posts to `/submit-contact` |
 
