@@ -1,4 +1,4 @@
-/* KBI — home page revamp: hero video, product index, journey timeline. */
+/* KBI — home page: hero video, product index, journey odometer, team panels, enquiry form. */
 (() => {
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const editing = () => document.body.classList.contains("edit-mode");
@@ -84,55 +84,91 @@
     }));
   }
 
-  /* ── JOURNEY: pin the section and move the milestones sideways as
-        the page scrolls; the rail fills and the big year ticks over ── */
+  /* ── JOURNEY: one milestone at a time. The ruler tab's bar fills over
+        --jr-dur and its animationend advances to the next; the odometer
+        digits roll to the new year. Autoplay pauses on hover, on focus,
+        off-screen, in admin edit mode and for reduced motion. ───────── */
   const jr = document.getElementById("journey");
   if (jr) {
-    const track = document.getElementById("jrTrack");
-    const ms = [...jr.querySelectorAll(".jr__m")];
-    const ticks = [...jr.querySelectorAll(".jr__ticks li")];
-    const yearEl = document.getElementById("jrYear"), idxEl = document.getElementById("jrIdx");
-    let dist = 0, active = -1, ticking = false;
+    const tabs = [...jr.querySelectorAll(".jr__tab")];
+    const panels = [...jr.querySelectorAll(".jr__panel")];
+    const logos = [...jr.querySelectorAll(".jr__logo")];
+    const digits = [...jr.querySelectorAll(".jr__digit")];
+    const idx = document.getElementById("jrIdx");
+    const ruler = jr.querySelector(".jr__ruler");
+    const pad = n => String(n).padStart(2, "0");
+    let cur = 0, inView = false, hovering = false, focused = false;
 
-    function isStatic() { return innerWidth <= 900 || reduce || editing(); }
-    function layout() {
-      if (isStatic()) {
-        jr.classList.add("is-static"); jr.style.height = ""; track.style.removeProperty("--jr-x");
-        ms.forEach(m => m.classList.add("is-on"));
-        return;
-      }
-      jr.classList.remove("is-static");
-      const vp = jr.querySelector(".jr__viewport");
-      dist = Math.max(0, track.scrollWidth - jr.clientWidth);
-      jr.style.height = (innerHeight + dist) + "px";
-      ms.forEach(m => m.classList.remove("is-on"));
-      active = -1;
-      update();
+    // ruler labels follow the (admin-editable) milestone titles
+    const label = i => { const h = panels[i] && panels[i].querySelector(".jr__title"); if (h) tabs[i].querySelector(".jr__t").textContent = h.textContent.trim(); };
+    tabs.forEach((_, i) => label(i));
+    panels.forEach((p, i) => p.addEventListener("input", () => label(i)));
+
+    function restartBar(i) {
+      const b = tabs[i].querySelector(".jr__bar b");
+      b.style.animation = "none"; void b.offsetWidth; b.style.animation = "";
     }
-    function update() {
-      ticking = false;
-      if (jr.classList.contains("is-static")) return;
-      const r = jr.getBoundingClientRect();
-      jr.style.setProperty("--jr-in", Math.min(1, Math.max(0, 1 - r.top / innerHeight)).toFixed(3));
-      const total = jr.offsetHeight - innerHeight;
-      const p = total > 0 ? Math.min(1, Math.max(0, -r.top / total)) : 0;
-      track.style.setProperty("--jr-x", (-p * dist).toFixed(1) + "px");
-      jr.style.setProperty("--jr-p", p.toFixed(4));
-      const i = Math.min(ms.length - 1, Math.round(p * (ms.length - 1)));
-      if (i !== active) {
-        active = i;
-        ms.forEach((m, k) => m.classList.toggle("is-on", k === i));
-        ticks.forEach((t, k) => t.classList.toggle("is-past", k <= i));
-        if (yearEl) yearEl.textContent = ms[i].dataset.year;
-        if (idxEl) idxEl.textContent = String(i + 1).padStart(2, "0");
+    function go(i, focus) {
+      i = (i + tabs.length) % tabs.length;
+      tabs.forEach((t, k) => {
+        const on = k === i;
+        t.classList.toggle("is-on", on);
+        t.classList.toggle("is-past", k < i);
+        t.setAttribute("aria-selected", on ? "true" : "false");
+        t.tabIndex = on ? 0 : -1;
+        panels[k].classList.toggle("is-on", on);
+        logos[k] && logos[k].classList.toggle("is-on", on);
+      });
+      const y = tabs[i].dataset.year || "";
+      digits.forEach((d, k) => d.style.setProperty("--v", y[k] || 0));
+      if (idx) idx.textContent = pad(i + 1);
+      restartBar(i);
+      if (focus) tabs[i].focus({ preventScroll: true });
+      // phones: keep the active year visible in the sideways ruler
+      if (ruler.scrollWidth > ruler.clientWidth + 2) {
+        const li = tabs[i].parentElement;
+        ruler.scrollTo({ left: li.offsetLeft - (ruler.clientWidth - li.offsetWidth) / 2, behavior: reduce ? "auto" : "smooth" });
       }
+      cur = i;
     }
-    addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
-    addEventListener("resize", layout);
-    addEventListener("load", layout);
-    // admin toggling edit mode switches between pinned and static layouts
-    new MutationObserver(layout).observe(document.body, { attributes: true, attributeFilter: ["class"] });
-    layout();
+    tabs.forEach((t, i) => {
+      t.addEventListener("click", () => go(i));
+      t.querySelector(".jr__bar b").addEventListener("animationend", () => { if (i === cur) go(cur + 1); });
+    });
+    ruler.addEventListener("keydown", e => {
+      const k = { ArrowRight: cur + 1, ArrowLeft: cur - 1, Home: 0, End: tabs.length - 1 }[e.key];
+      if (k === undefined) return;
+      e.preventDefault(); go(k, true);
+    });
+    jr.querySelector("[data-jr-prev]").addEventListener("click", () => go(cur - 1));
+    jr.querySelector("[data-jr-next]").addEventListener("click", () => go(cur + 1));
+
+    function sync() {
+      jr.classList.toggle("is-auto", !reduce && !editing());
+      jr.classList.toggle("is-paused", !inView || hovering || focused);
+    }
+    new IntersectionObserver(([en]) => { inView = en.isIntersecting; sync(); }, { threshold: 0.35 }).observe(jr);
+    [jr.querySelector(".jr__stage"), ruler].forEach(el => {
+      el.addEventListener("mouseenter", () => { hovering = true; sync(); });
+      el.addEventListener("mouseleave", () => { hovering = false; sync(); });
+    });
+    jr.addEventListener("focusin", () => { focused = true; sync(); });
+    jr.addEventListener("focusout", e => { if (!jr.contains(e.relatedTarget)) { focused = false; sync(); } });
+    new MutationObserver(sync).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+    sync();
+  }
+
+  /* ── TEAM: the hovered / focused portrait panel widens ─────────── */
+  const tmList = document.getElementById("tmList");
+  if (tmList) {
+    const open = p => {
+      if (editing() || innerWidth <= 900 || p.classList.contains("is-open")) return;
+      tmList.querySelectorAll(".tm__p.is-open").forEach(o => o.classList.remove("is-open"));
+      p.classList.add("is-open");
+    };
+    // delegated, so panels the admin adds later work too
+    tmList.addEventListener("mouseover", e => { const p = e.target.closest(".tm__p"); if (p) open(p); });
+    tmList.addEventListener("focusin", e => { const p = e.target.closest(".tm__p"); if (p) open(p); });
   }
 
   /* ── CONTACT: quick enquiry → /submit-contact ─────────────────── */
