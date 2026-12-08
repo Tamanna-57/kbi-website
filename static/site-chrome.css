@@ -11,6 +11,14 @@
   transition: transform .6s var(--kbi-ease);
 }
 .hdr.is-hidden { transform: translateY(calc(-100% - 20px)); }
+/* inner pages: their heroes have no shade of their own, so a soft one
+   behind the transparent header keeps the white nav readable on photos */
+.hdr::before {
+  content: ""; position: absolute; inset: 0 0 auto; height: 140px; z-index: -1; pointer-events: none;
+  background: linear-gradient(180deg, rgba(10,17,34,.5), rgba(10,17,34,0));
+  opacity: 0; transition: opacity .4s ease;
+}
+body:not(.home-light) .hdr.is-over-hero::before { opacity: 1; }
 .hdr__bar {
   pointer-events: auto;
   width: min(100% - 2 * var(--kbi-gutter) + 28px, var(--kbi-content) + 28px); margin: 0 auto;
