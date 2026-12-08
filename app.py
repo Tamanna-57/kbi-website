@@ -121,14 +121,14 @@ EMAIL_TEMPLATE = """
 def index():
     store = get_store()
     return render_template('index_kbi.html', active_page='home',
-                           news=store.list_items('news')[:3],
-                           certifications=store.list_items('certifications')[:3])
+                           news=store.list_items('news'),
+                           certifications=store.list_items('certifications')[:3],
+                           team=store.list_items('team'))
 
+# The About page was merged into the home page; keep old links working.
 @app.route('/about_us')
 def about_us():
-    return render_template('about_us.html', active_page='about_us',
-                           team=get_store().list_items('team'),
-                           news=get_store().list_items('news'))
+    return redirect(url_for('index') + '#story', code=301)
 
 # --- Category helpers ---------------------------------------------------
 # Base (always-shown) categories per filterable page. Admins can add more

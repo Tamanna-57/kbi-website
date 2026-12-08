@@ -8,10 +8,11 @@
     <title>KBI — Khandelwal Busar Industries</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Inter:wght@300;400;500;600;700&family=Caveat:wght@500&family=IBM+Plex+Mono:wght@400&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', filename='style_kbi.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='home_about.css') }}">
 </head>
-<body>
+<body class="home-light">
 
     {% include 'navigation.html' %}
 
@@ -28,7 +29,7 @@
             <div class="hero-line"></div>
             {{ e.text('home.hero.subtitle', "Since 1981, KBI has powered India's automobiles, power and telecom infrastructure with precision sheet metal, fabrication and cable input solutions.", tag='p', cls='hero-subtitle') }}
             <div class="hero-btns">
-                <a href="/about_us" class="hero-btn">About Us <span>→</span></a>
+                <a href="#story" class="hero-btn">About Us <span>→</span></a>
                 <a href="#technologies" class="hero-btn">Our Technologies <span>→</span></a>
             </div>
         </div>
@@ -38,130 +39,306 @@
         </div>
     </section>
 
+    <!-- ═══════════════════════════════════════════════════
+         2. OUR STORY  — text left, wide rectangular images right
+    ═══════════════════════════════════════════════════ -->
+    <section id="story" class="au-story">
+      <div class="au-story__inner">
+
+        <div class="au-story__text reveal-au">
+          {{ e.text('about.story.tag', 'Our Story', tag='p', cls='au-section-tag') }}
+          {{ e.rich('about.story.heading', 'Built on<br>Precision &amp;<br>Partnership', tag='h2', cls='au-story__heading') }}
+          <div class="au-story__divider"></div>
+          {{ e.rich('about.story.body1', 'KBI was founded in <strong>1981</strong> in Faridabad, Haryana as Kochar Agro Industries — immediately partnering with Maruti Suzuki India Limited. Over four decades, we have grown into a reliable manufacturer of sheet metal and fabrication components for the automobile industry.', tag='p', cls='au-story__body') }}
+          {{ e.rich('about.story.body2', "Our second plant in <strong>Alwar, Rajasthan</strong> produces galvanized steel tape, wire, and strip for power and telecom cable applications — serving India's infrastructure backbone.", tag='p', cls='au-story__body') }}
+          <a href="#journey" class="au-story__link">See Our Journey →</a>
+        </div>
+
+        <!-- Wide rectangular images with curved edges -->
+        <div class="au-story__images reveal-au reveal-au--delay">
+          <div class="au-img-card au-img-card--tall">
+            {{ e.image('about.story.img1', '/static/pics/real_shop_floor.png', alt='Shop floor') }}
+          </div>
+          <div class="au-img-stack">
+            <div class="au-img-card au-img-card--wide">
+              {{ e.image('about.story.img2', '/static/pics/real_front_2.png', alt='KBI building') }}
+            </div>
+            <div class="au-img-card au-img-card--wide">
+              {{ e.image('about.story.img3', '/static/pics/real_quality.png', alt='Quality check') }}
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════════
+         3. INSIDE KBI — identity, values, mission & vision, numbers
+         • 8 × 3 grid of square cells with faint rules
+         • left: zig-zag value cards joined by hand-drawn arrows
+           (arrows draw in on scroll; some cards cycle two facts)
+         • right: key numbers count up on scroll
+    ═══════════════════════════════════════════════════ -->
+    <section class="kd" id="inside-kbi">
+      <div class="kd-head">
+        {{ e.text('about.kd.kicker', 'Inside KBI', tag='p', cls='kd-kicker') }}
+        <h2 class="kd-title">
+          {{ e.text('about.kd.title1', 'Built on quality,', tag='span', cls='kd-title__strong') }}
+          {{ e.text('about.kd.title2', 'driven by people.', tag='span', cls='kd-title__light') }}
+        </h2>
+      </div>
+
+      <div class="kd-grid" id="kdGrid">
+        <svg class="kd-arrows" viewBox="0 0 800 300" aria-hidden="true">
+          <defs>
+            <marker id="kdHead" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M1 1 L8 5 L1 9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+            </marker>
+          </defs>
+          <path class="kd-arrow" pathLength="1" d="M100 68 C 150 66, 172 80, 172 104"/>
+          <path class="kd-arrow" pathLength="1" d="M300 68 C 350 66, 372 80, 372 104"/>
+          <path class="kd-arrow" pathLength="1" d="M300 158 C 296 206, 236 208, 204 182"/>
+          <path class="kd-arrow" pathLength="1" d="M300 262 C 352 262, 372 238, 372 204"/>
+        </svg>
+
+          <div class="kd-card kd-pos-a" data-cycle>
+            <span class="kd-swatch kd-swatch--1" aria-hidden="true"></span>
+            <div class="kd-states">
+              <div class="kd-state is-active">
+                {{ e.rich('about.kd.quality.title', "Quality First", tag='h4', cls='kd-card__title') }}
+                {{ e.rich('about.kd.quality.sub', "Certified quality system", tag='p', cls='kd-card__sub') }}
+                {{ e.text('about.kd.quality.value', "ISO 9001", tag='span', cls='kd-card__value') }}
+              </div>
+              <div class="kd-state">
+                {{ e.rich('about.kd.safety.title', "Safety", tag='h4', cls='kd-card__title') }}
+                {{ e.rich('about.kd.safety.sub', "Health &amp; safety system", tag='p', cls='kd-card__sub') }}
+                {{ e.text('about.kd.safety.value', "ISO 45001", tag='span', cls='kd-card__value') }}
+              </div>
+            </div>
+          </div>
+          <div class="kd-card kd-pos-b" data-cycle>
+            <span class="kd-swatch kd-swatch--2" aria-hidden="true"></span>
+            <div class="kd-states">
+              <div class="kd-state is-active">
+                {{ e.rich('about.kd.precision.title', "Precision", tag='h4', cls='kd-card__title') }}
+                {{ e.rich('about.kd.precision.sub', "Advanced processes", tag='p', cls='kd-card__sub') }}
+                {{ e.text('about.kd.precision.value', "In-house", tag='span', cls='kd-card__value') }}
+              </div>
+              <div class="kd-state">
+                {{ e.rich('about.kd.planet.title', "Environment", tag='h4', cls='kd-card__title') }}
+                {{ e.rich('about.kd.planet.sub', "Environmental management", tag='p', cls='kd-card__sub') }}
+                {{ e.text('about.kd.planet.value', "ISO 14001", tag='span', cls='kd-card__value') }}
+              </div>
+            </div>
+          </div>
+          <div class="kd-card kd-pos-c">
+            <span class="kd-swatch kd-swatch--3" aria-hidden="true"></span>
+            <div class="kd-states">
+              <div class="kd-state is-active">
+                {{ e.rich('about.kd.trust.title', "Trust &amp; Transparency", tag='h4', cls='kd-card__title') }}
+                {{ e.rich('about.kd.trust.sub', "Long-term OEM partners", tag='p', cls='kd-card__sub') }}
+                {{ e.text('about.kd.trust.value', "30+ OEMs", tag='span', cls='kd-card__value') }}
+              </div>
+            </div>
+          </div>
+          <div class="kd-card kd-pos-d" data-cycle>
+            <span class="kd-swatch kd-swatch--4" aria-hidden="true"></span>
+            <div class="kd-states">
+              <div class="kd-state is-active">
+                {{ e.rich('about.kd.delivery.title', "Delivery", tag='h4', cls='kd-card__title') }}
+                {{ e.rich('about.kd.delivery.sub', "For every OEM partner", tag='p', cls='kd-card__sub') }}
+                {{ e.text('about.kd.delivery.value', "On time", tag='span', cls='kd-card__value') }}
+              </div>
+              <div class="kd-state">
+                {{ e.rich('about.kd.people.title', "Workforce", tag='h4', cls='kd-card__title') }}
+                {{ e.rich('about.kd.people.sub', "Quality-first culture", tag='p', cls='kd-card__sub') }}
+                {{ e.text('about.kd.people.value', "Skilled", tag='span', cls='kd-card__value') }}
+              </div>
+            </div>
+          </div>
+          <div class="kd-card kd-pos-e" data-cycle>
+            <span class="kd-swatch kd-swatch--5" aria-hidden="true"></span>
+            <div class="kd-states">
+              <div class="kd-state is-active">
+                {{ e.rich('about.kd.innovation.title', "Innovation", tag='h4', cls='kd-card__title') }}
+                {{ e.rich('about.kd.innovation.sub', "Fabrication &amp; galvanizing", tag='p', cls='kd-card__sub') }}
+                {{ e.text('about.kd.innovation.value', "Galvanizing", tag='span', cls='kd-card__value') }}
+              </div>
+              <div class="kd-state">
+                {{ e.rich('about.kd.since.title', "Heritage", tag='h4', cls='kd-card__title') }}
+                {{ e.rich('about.kd.since.sub', "Precision engineering since", tag='p', cls='kd-card__sub') }}
+                {{ e.text('about.kd.since.value', "1981", tag='span', cls='kd-card__value') }}
+              </div>
+            </div>
+          </div>
+          <div class="kd-card kd-pos-f" data-cycle>
+            <span class="kd-swatch kd-swatch--6" aria-hidden="true"></span>
+            <div class="kd-states">
+              <div class="kd-state is-active">
+                {{ e.rich('about.kd.sectors.title', "Sectors", tag='h4', cls='kd-card__title') }}
+                {{ e.rich('about.kd.sectors.sub', "Auto · agri · infra", tag='p', cls='kd-card__sub') }}
+                {{ e.text('about.kd.sectors.value', "3 sectors", tag='span', cls='kd-card__value') }}
+              </div>
+              <div class="kd-state">
+                {{ e.rich('about.kd.vision.title', "Vision", tag='h4', cls='kd-card__title') }}
+                {{ e.rich('about.kd.vision.sub', "India's preferred maker of", tag='p', cls='kd-card__sub') }}
+                {{ e.text('about.kd.vision.value', "Sheet metal", tag='span', cls='kd-card__value') }}
+              </div>
+            </div>
+          </div>
+          {{ e.rich('about.kd.n1', 'quality first,<br>on every part', tag='p', cls='kd-note kd-n1') }}
+          {{ e.rich('about.kd.n2', 'precision in<br>every process', tag='p', cls='kd-note kd-n2') }}
+          {{ e.rich('about.kd.n3', 'partners,<br>not vendors', tag='p', cls='kd-note kd-n3') }}
+          {{ e.rich('about.kd.n4', 'on time,<br>every time', tag='p', cls='kd-note kd-n4') }}
+          <div class="kd-stat kd-s1">
+            <span class="kd-stat__fig">{{ e.text('about.kd.s1.num', '45', tag='span', cls='kd-stat__num') }}{{ e.text('about.kd.s1.sup', '+', tag='sup', cls='kd-stat__sup') }}</span>
+            {{ e.rich('about.kd.s1.label', 'years of manufacturing', tag='span', cls='kd-stat__label') }}
+            <i class="kd-mark" aria-hidden="true"></i>
+          </div>
+          <div class="kd-stat kd-s2">
+            <span class="kd-stat__fig">{{ e.text('about.kd.s2.num', '30', tag='span', cls='kd-stat__num') }}{{ e.text('about.kd.s2.sup', '+', tag='sup', cls='kd-stat__sup') }}</span>
+            {{ e.rich('about.kd.s2.label', 'OEM clients', tag='span', cls='kd-stat__label') }}
+            <i class="kd-mark" aria-hidden="true"></i>
+          </div>
+          <div class="kd-stat kd-s3">
+            <span class="kd-stat__fig">{{ e.text('about.kd.s3.num', '2', tag='span', cls='kd-stat__num') }}{{ e.text('about.kd.s3.sup', '', tag='sup', cls='kd-stat__sup') }}</span>
+            {{ e.rich('about.kd.s3.label', 'manufacturing plants', tag='span', cls='kd-stat__label') }}
+            <i class="kd-mark" aria-hidden="true"></i>
+          </div>
+          <div class="kd-stat kd-s4">
+            <span class="kd-stat__fig">{{ e.text('about.kd.s4.num', '3', tag='span', cls='kd-stat__num') }}{{ e.text('about.kd.s4.sup', '', tag='sup', cls='kd-stat__sup') }}</span>
+            {{ e.rich('about.kd.s4.label', 'ISO certifications', tag='span', cls='kd-stat__label') }}
+            <i class="kd-mark" aria-hidden="true"></i>
+          </div>
+      </div>
+    </section>
+
     <!-- ══════════════════════════════════════
-         WE CARE BANNER
+         WE CARE — "Our Approach" style
+         • left: tall image card, crossfades per item
+         • right: large list w/ arrows + dividers
+         • active item opens: 2-line detail + stat on the right,
+           filled arrow circle, progress line fills then
+           auto-advances; hover / click / tap selects (no links)
     ══════════════════════════════════════ -->
-    <section class="we-care-banner">
+    <section class="we-care-banner" id="weCare">
         <div class="we-care-inner">
-            <div class="we-care-copy">
-                {{ e.text('home.wecare.kicker', 'We Care for Quality, People & Planet', tag='span', cls='we-care-kicker') }}
-                {{ e.rich('home.wecare.title', 'KBI is committed to responsible,<br>future-ready manufacturing.', tag='h2') }}
-                {{ e.text('home.wecare.body', 'From Faridabad to Alwar, we invest in safer workplaces, reliable supply chains and continuous improvement so that every component we ship strengthens the trust of OEMs and end-customers across India.', tag='p') }}
+            <div class="we-care-media" id="weCareMedia">
+                <div class="we-care-slide is-active">{{ e.image('home.wecare.pill1.img', url_for('static', filename='pics/wecare_sustainability.webp'), alt='Sustainability at KBI') }}</div>
+                <div class="we-care-slide">{{ e.image('home.wecare.pill2.img', url_for('static', filename='pics/wecare_innovation.webp'), alt='Innovation at KBI') }}</div>
+                <div class="we-care-slide">{{ e.image('home.wecare.pill3.img', url_for('static', filename='pics/wecare_impact.webp'), alt='Our impact') }}</div>
             </div>
-            <div class="we-care-pills">
-                <a href="/certifications" class="we-care-pill active">
-                    {{ e.text('home.wecare.pill1.label', 'Sustainability', tag='span', cls='pill-label') }}
-                    {{ e.text('home.wecare.pill1.desc', 'Reducing waste & rework on every line.', tag='span', cls='pill-desc') }}
-                </a>
-                <a href="/processes" class="we-care-pill">
-                    {{ e.text('home.wecare.pill2.label', 'Innovation', tag='span', cls='pill-label') }}
-                    {{ e.text('home.wecare.pill2.desc', 'Investing in modern presses & CNCs.', tag='span', cls='pill-desc') }}
-                </a>
-                <a href="/about_us" class="we-care-pill">
-                    {{ e.text('home.wecare.pill3.label', 'Our Impact', tag='span', cls='pill-label') }}
-                    {{ e.text('home.wecare.pill3.desc', "Enabling India's mobility & connectivity.", tag='span', cls='pill-desc') }}
-                </a>
-            </div>
+            <ul class="we-care-list" id="weCareList">
+                <li><div class="we-care-item is-active" role="button" tabindex="0" aria-expanded="true">
+                    <div class="we-care-row">
+                        {{ e.text('home.wecare.pill1.label', 'Sustainability', tag='span', cls='we-care-label') }}
+                        <span class="we-care-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h13M13 7l5 5-5 5"/></svg></span>
+                    </div>
+                    <div class="we-care-detail">
+                        <div class="we-care-detail-inner">
+                            {{ e.text('home.wecare.pill1.detail', "Less waste, less rework and safer shop floors across our Faridabad and Alwar plants.", tag='p', cls='we-care-desc') }}
+                            <div class="we-care-stat">
+                                {{ e.text('home.wecare.pill1.stat', 'ISO 14001', tag='span', cls='we-care-stat-num') }}
+                                {{ e.text('home.wecare.pill1.statlabel', 'Environment certified', tag='span', cls='we-care-stat-label') }}
+                            </div>
+                        </div>
+                    </div>
+                    <span class="we-care-progress" aria-hidden="true"></span>
+                </div></li>
+                <li><div class="we-care-item" role="button" tabindex="0" aria-expanded="false">
+                    <div class="we-care-row">
+                        {{ e.text('home.wecare.pill2.label', 'Innovation', tag='span', cls='we-care-label') }}
+                        <span class="we-care-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h13M13 7l5 5-5 5"/></svg></span>
+                    </div>
+                    <div class="we-care-detail">
+                        <div class="we-care-detail-inner">
+                            {{ e.text('home.wecare.pill2.detail', "Continuous investment in modern presses, CNC machining and in-house tooling.", tag='p', cls='we-care-desc') }}
+                            <div class="we-care-stat">
+                                {{ e.text('home.wecare.pill2.stat', '45+', tag='span', cls='we-care-stat-num') }}
+                                {{ e.text('home.wecare.pill2.statlabel', 'Years of engineering', tag='span', cls='we-care-stat-label') }}
+                            </div>
+                        </div>
+                    </div>
+                    <span class="we-care-progress" aria-hidden="true"></span>
+                </div></li>
+                <li><div class="we-care-item" role="button" tabindex="0" aria-expanded="false">
+                    <div class="we-care-row">
+                        {{ e.text('home.wecare.pill3.label', 'Our Impact', tag='span', cls='we-care-label') }}
+                        <span class="we-care-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h13M13 7l5 5-5 5"/></svg></span>
+                    </div>
+                    <div class="we-care-detail">
+                        <div class="we-care-detail-inner">
+                            {{ e.text('home.wecare.pill3.detail', "Precision components that keep India's vehicles, power and telecom networks running.", tag='p', cls='we-care-desc') }}
+                            <div class="we-care-stat">
+                                {{ e.text('home.wecare.pill3.stat', '3', tag='span', cls='we-care-stat-num') }}
+                                {{ e.text('home.wecare.pill3.statlabel', 'Core sectors served', tag='span', cls='we-care-stat-label') }}
+                            </div>
+                        </div>
+                    </div>
+                    <span class="we-care-progress" aria-hidden="true"></span>
+                </div></li>
+            </ul>
         </div>
     </section>
 
     <!-- ══════════════════════════════════════
-         OUR TECHNOLOGIES — exact RIL "Our Businesses" layout
-         • full-viewport dark section
-         • background image crossfades on hover
-         • left: label + giant title + description + read more
-         • right: vertical list with dividers (active item bright + gold line)
-         • scroll-in: text from LEFT, nav list from RIGHT
+         OUR TECHNOLOGIES — editorial numbered list
+         • big title + count, hairline, short intro
+         • rows: (01) number · name · corner arrow
+         • hover / focus: navy bar drops in from the top,
+           text turns pale gold; it lifts back up on leave
     ══════════════════════════════════════ -->
-    <section class="tech-section" id="technologies">
-        <!-- Background slides (crossfade on hover) -->
-        <div class="tech-bg-slides" id="techBgSlides">
-            <div class="tech-bg-slide active" style="background-image:url('{{ url_for('static', filename='pics/process_Tooling.webp') }}')"></div>
-            <div class="tech-bg-slide" style="background-image:url('{{ url_for('static', filename='pics/process_Machining.webp') }}')"></div>
-            <div class="tech-bg-slide" style="background-image:url('{{ url_for('static', filename='pics/process_Pressing.webp') }}')"></div>
-            <div class="tech-bg-slide" style="background-image:url('{{ url_for('static', filename='pics/process_Welding.webp') }}')"></div>
-            <div class="tech-bg-slide" style="background-image:url('{{ url_for('static', filename='pics/process_Cutting.webp') }}')"></div>
-            <div class="tech-bg-slide" style="background-image:url('{{ url_for('static', filename='pics/galvanizing.webp') }}')"></div>
-        </div>
-        <div class="tech-overlay"></div>
-
-        <div class="tech-inner">
-            <!-- Left: content panel -->
-            <div class="tech-content-panel" id="techContentPanel">
-                <p class="tech-label" id="techLabel">⚙ OUR TECHNOLOGIES</p>
-                <h2 class="tech-title" id="techTitle">Tooling</h2>
-                <p class="tech-desc" id="techDesc">Our tooling department creates precision dies, jigs, and fixtures using advanced CNC machines and skilled craftsmen. We manufacture custom tooling solutions for in-house component manufacturing across automotive and industrial sectors.</p>
-                <a href="/processes" class="tech-read-more" id="techLink">
-                    <span>read more</span> <span class="tech-arrow">→</span>
-                </a>
+    <section class="tl" id="technologies">
+        <div class="tl-inner">
+            <div class="tl-head">
+                {{ e.text('home.tech.title', 'Technologies', tag='h2', cls='tl-title') }}
+                {{ e.text('home.tech.count', '06', tag='span', cls='tl-count') }}
             </div>
-
-            <!-- Right: nav list -->
-            <div class="tech-nav-list" id="techNavList">
-                <div class="tech-nav-item active" data-tech="0">
-                    <span class="tech-nav-label">Tooling</span>
-                    <div class="tech-nav-divider"></div>
-                </div>
-                <div class="tech-nav-item" data-tech="1">
-                    <span class="tech-nav-label">Machining</span>
-                    <div class="tech-nav-divider"></div>
-                </div>
-                <div class="tech-nav-item" data-tech="2">
-                    <span class="tech-nav-label">Press Operations</span>
-                    <div class="tech-nav-divider"></div>
-                </div>
-                <div class="tech-nav-item" data-tech="3">
-                    <span class="tech-nav-label">Welding</span>
-                    <div class="tech-nav-divider"></div>
-                </div>
-                <div class="tech-nav-item" data-tech="4">
-                    <span class="tech-nav-label">Cutting</span>
-                    <div class="tech-nav-divider"></div>
-                </div>
-                <div class="tech-nav-item" data-tech="5">
-                    <span class="tech-nav-label">Fabrication &amp; Assembly</span>
-                    <div class="tech-nav-divider"></div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- ══════════════════════════════════════
-         KBI ABOUT INTRO — RIL Foundation style
-         • light card on dark bg
-         • left: KBI logo + title + description + read more
-         • right: auto-playing image carousel
-         • animation: both panels slide up from bottom on scroll
-    ══════════════════════════════════════ -->
-    <section class="kbi-intro-section" id="kbi-about">
-        <div class="kbi-intro-card">
-            <!-- Left text -->
-            <div class="kbi-intro-left slide-up-reveal">
-                <img src="{{ url_for('static', filename='pics/KBI_logo.png') }}" alt="KBI Logo" class="kbi-intro-logo">
-                {{ e.text('home.intro.title', 'Khandelwal Busar Industries', tag='h2', cls='kbi-intro-title') }}
-                {{ e.rich('home.intro.desc', "Established in 1981, KBI is a key manufacturer of sheet metal &amp; fabrication components for the automobile industry and of power and telecom cable inputs. With plants in <strong>Faridabad, Haryana</strong> and <strong>Alwar, Rajasthan</strong>, we serve India's leading OEMs with precision, consistency and commitment.", tag='p', cls='kbi-intro-desc') }}
-                <a href="/about_us" class="kbi-intro-link">
-                    <span>read more</span> <span class="kbi-intro-arrow">→</span>
-                </a>
-            </div>
-
-            <!-- Right carousel -->
-            <div class="kbi-intro-right slide-up-reveal">
-                <div class="kbi-carousel">
-                    <div class="kbi-carousel-slide active">
-                        {{ e.image('home.intro.img1', '/static/pics/real_front_2.png', alt='KBI Faridabad Plant') }}
-                    </div>
-                    <div class="kbi-carousel-slide">
-                        {{ e.image('home.intro.img2', '/static/pics/real_shop_floor.png', alt='KBI Shop Floor') }}
-                    </div>
-                    <div class="kbi-carousel-slide">
-                        {{ e.image('home.intro.img3', '/static/pics/real_leadership.png', alt='KBI Leadership') }}
-                    </div>
-                    <div class="kbi-carousel-slide">
-                        {{ e.image('home.intro.img4', '/static/pics/real_quality.png', alt='Quality Assurance') }}
-                    </div>
-                </div>
-            </div>
+            {{ e.text('home.tech.intro', 'From in-house tooling to final assembly, every stage of manufacturing happens under our own roof — six capabilities held to one standard of precision.', tag='p', cls='tl-intro') }}
+            <ol class="tl-list">
+                <li class="tl-item" style="--i:0">
+                    <a class="tl-row" href="/processes">
+                        <span class="tl-no">(01)</span>
+                        {{ e.text('home.tech.item1', 'Tooling', tag='span', cls='tl-name') }}
+                        <svg class="tl-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h11v12M11 13l5 5 5-5"/></svg>
+                    </a>
+                </li>
+                <li class="tl-item" style="--i:1">
+                    <a class="tl-row" href="/processes">
+                        <span class="tl-no">(02)</span>
+                        {{ e.text('home.tech.item2', 'Machining', tag='span', cls='tl-name') }}
+                        <svg class="tl-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h11v12M11 13l5 5 5-5"/></svg>
+                    </a>
+                </li>
+                <li class="tl-item" style="--i:2">
+                    <a class="tl-row" href="/processes">
+                        <span class="tl-no">(03)</span>
+                        {{ e.text('home.tech.item3', 'Press Operations', tag='span', cls='tl-name') }}
+                        <svg class="tl-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h11v12M11 13l5 5 5-5"/></svg>
+                    </a>
+                </li>
+                <li class="tl-item" style="--i:3">
+                    <a class="tl-row" href="/processes">
+                        <span class="tl-no">(04)</span>
+                        {{ e.text('home.tech.item4', 'Welding', tag='span', cls='tl-name') }}
+                        <svg class="tl-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h11v12M11 13l5 5 5-5"/></svg>
+                    </a>
+                </li>
+                <li class="tl-item" style="--i:4">
+                    <a class="tl-row" href="/processes">
+                        <span class="tl-no">(05)</span>
+                        {{ e.text('home.tech.item5', 'Cutting', tag='span', cls='tl-name') }}
+                        <svg class="tl-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h11v12M11 13l5 5 5-5"/></svg>
+                    </a>
+                </li>
+                <li class="tl-item" style="--i:5">
+                    <a class="tl-row" href="/processes">
+                        <span class="tl-no">(06)</span>
+                        {{ e.text('home.tech.item6', 'Fabrication & Assembly', tag='span', cls='tl-name') }}
+                        <svg class="tl-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h11v12M11 13l5 5 5-5"/></svg>
+                    </a>
+                </li>
+            </ol>
         </div>
     </section>
 
@@ -255,6 +432,142 @@
         </div>
     </section>
 
+    <!-- ═══════════════════════════════════════════════════
+         4. OUR JOURNEY  — HORIZONTAL timeline
+    ═══════════════════════════════════════════════════ -->
+    <section id="journey" class="au-journey">
+      <div class="au-journey__header">
+        {{ e.text('about.journey.tag', 'Our Journey', tag='p', cls='au-section-tag au-section-tag--amber') }}
+        {{ e.text('about.journey.heading', 'Milestones That Shaped KBI', tag='h2', cls='au-journey__heading') }}
+      </div>
+
+      <div class="au-journey__scroll-wrap">
+        <div class="au-htl">
+
+          <!-- ── Row: top content (odd items) ── -->
+          <div class="au-htl__tops">
+            <!-- 1981 -->
+            <div class="au-htl__top-cell au-htl__top-cell--filled">
+              <div class="au-htl-card">
+                <div class="au-htl-card__img">
+                  {{ e.image('about.journey.m1981.img', '/static/pics/maruti_suzuki_img.png', alt='Maruti Suzuki') }}
+                </div>
+                {{ e.text('about.journey.m1981.title', 'Established', tag='p', cls='au-htl-card__title') }}
+                {{ e.text('about.journey.m1981.desc', 'Partnered with Maruti Suzuki India Limited', tag='p', cls='au-htl-card__desc') }}
+              </div>
+            </div>
+            <!-- 1995 empty -->
+            <div class="au-htl__top-cell"></div>
+            <!-- 2005 -->
+            <div class="au-htl__top-cell au-htl__top-cell--filled">
+              <div class="au-htl-card">
+                <div class="au-htl-card__img">
+                  {{ e.image('about.journey.m2005.img', '/static/pics/real_front.png', alt='KBI building') }}
+                </div>
+                {{ e.text('about.journey.m2005.title', 'Family Takeover', tag='p', cls='au-htl-card__title') }}
+                {{ e.text('about.journey.m2005.desc', 'Khandelwal family acquired KBI', tag='p', cls='au-htl-card__desc') }}
+              </div>
+            </div>
+            <!-- 2007 empty -->
+            <div class="au-htl__top-cell"></div>
+            <!-- 2008 -->
+            <div class="au-htl__top-cell au-htl__top-cell--filled">
+              <div class="au-htl-card">
+                <div class="au-htl-card__img">
+                  {{ e.image('about.journey.m2008.img', '/static/pics/Galvanized_Steel_Tape.png', alt='Galvanized steel') }}
+                </div>
+                {{ e.text('about.journey.m2008.title', 'Alwar Expansion', tag='p', cls='au-htl-card__title') }}
+                {{ e.rich('about.journey.m2008.desc', 'New plant for galvanized steel tape &amp; wire', tag='p', cls='au-htl-card__desc') }}
+              </div>
+            </div>
+            <!-- 2022 empty -->
+            <div class="au-htl__top-cell"></div>
+            <!-- 2023 -->
+            <div class="au-htl__top-cell au-htl__top-cell--filled">
+              <div class="au-htl-card">
+                <div class="au-htl-card__img">
+                  {{ e.image('about.journey.m2023.img', '/static/pics/Mahindra_Defence_img.jpg', alt='Mahindra Defence') }}
+                </div>
+                {{ e.text('about.journey.m2023.title', 'Defence Sector', tag='p', cls='au-htl-card__title') }}
+                {{ e.text('about.journey.m2023.desc', 'Partnered with Mahindra Defence Systems', tag='p', cls='au-htl-card__desc') }}
+              </div>
+            </div>
+            <!-- 2024 empty -->
+            <div class="au-htl__top-cell"></div>
+          </div>
+
+          <!-- ── Centre line + dots ── -->
+          <div class="au-htl__line-row">
+            <div class="au-htl__line"></div>
+
+            <div class="au-htl__dot-row">
+              <div class="au-htl__dot-wrap"><div class="au-htl__dot"></div><span class="au-htl__year">1981</span></div>
+              <div class="au-htl__dot-wrap"><div class="au-htl__dot"></div><span class="au-htl__year">1995</span></div>
+              <div class="au-htl__dot-wrap"><div class="au-htl__dot"></div><span class="au-htl__year">2005</span></div>
+              <div class="au-htl__dot-wrap"><div class="au-htl__dot"></div><span class="au-htl__year">2007</span></div>
+              <div class="au-htl__dot-wrap"><div class="au-htl__dot"></div><span class="au-htl__year">2008</span></div>
+              <div class="au-htl__dot-wrap"><div class="au-htl__dot"></div><span class="au-htl__year">2022</span></div>
+              <div class="au-htl__dot-wrap"><div class="au-htl__dot"></div><span class="au-htl__year">2023</span></div>
+              <div class="au-htl__dot-wrap"><div class="au-htl__dot"></div><span class="au-htl__year">2024</span></div>
+            </div>
+          </div>
+
+          <!-- ── Row: bottom content (even items) ── -->
+          <div class="au-htl__bots">
+            <!-- 1981 empty -->
+            <div class="au-htl__bot-cell"></div>
+            <!-- 1995 -->
+            <div class="au-htl__bot-cell au-htl__bot-cell--filled">
+              <div class="au-htl-card au-htl-card--bot">
+                <div class="au-htl-card__img">
+                  {{ e.image('about.journey.m1995.img', '/static/pics/volvo_eicher.webp', alt='VECV') }}
+                </div>
+                {{ e.text('about.journey.m1995.title', 'Major Milestone', tag='p', cls='au-htl-card__title') }}
+                {{ e.rich('about.journey.m1995.desc', 'VECV &amp; Escorts Kubota association', tag='p', cls='au-htl-card__desc') }}
+              </div>
+            </div>
+            <!-- 2005 empty -->
+            <div class="au-htl__bot-cell"></div>
+            <!-- 2007 -->
+            <div class="au-htl__bot-cell au-htl__bot-cell--filled">
+              <div class="au-htl-card au-htl-card--bot">
+                <div class="au-htl-card__img">
+                  {{ e.image('about.journey.m2007.img', '/static/pics/New_Holland_img.png', alt='CNH') }}
+                </div>
+                {{ e.text('about.journey.m2007.title', 'CNH Industrial', tag='p', cls='au-htl-card__title') }}
+                {{ e.rich('about.journey.m2007.desc', 'Global agri &amp; construction equipment leader', tag='p', cls='au-htl-card__desc') }}
+              </div>
+            </div>
+            <!-- 2008 empty -->
+            <div class="au-htl__bot-cell"></div>
+            <!-- 2022 -->
+            <div class="au-htl__bot-cell au-htl__bot-cell--filled">
+              <div class="au-htl-card au-htl-card--bot">
+                <div class="au-htl-card__img">
+                  {{ e.image('about.journey.m2022.img', '/static/pics/kobelco_img.png', alt='Kobelco') }}
+                </div>
+                {{ e.text('about.journey.m2022.title', 'Bold Expansion', tag='p', cls='au-htl-card__title') }}
+                {{ e.rich('about.journey.m2022.desc', 'Kobelco India — leading excavator maker', tag='p', cls='au-htl-card__desc') }}
+              </div>
+            </div>
+            <!-- 2023 empty -->
+            <div class="au-htl__bot-cell"></div>
+            <!-- 2024 -->
+            <div class="au-htl__bot-cell au-htl__bot-cell--filled">
+              <div class="au-htl-card au-htl-card--bot">
+                <div class="au-htl-card__img">
+                  {{ e.image('about.journey.m2024.img', '/static/pics/eulermotors_img.jpg', alt='Euler Motors') }}
+                </div>
+                {{ e.text('about.journey.m2024.title', 'Future-Ready', tag='p', cls='au-htl-card__title') }}
+                {{ e.rich('about.journey.m2024.desc', 'Euler Motors — entering EV components', tag='p', cls='au-htl-card__desc') }}
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
     <!-- ══════════════════════════════════════
          OUR CUSTOMERS — Infinite Marquee Ticker
          Pure CSS animation: right-to-left, seamless loop
@@ -319,55 +632,122 @@
     </section>
 
     <!-- ══════════════════════════════════════
-         UPDATES & NOTICES  (RIL-style)
+         NEWSROOM — Updates & Notices (merged)
+         One home for company news (editable "news"
+         collection) and certifications.
+         • notice-board ticker across the top
+         • featured latest story + dated story cards
+         • certification strip at the bottom
     ══════════════════════════════════════ -->
-    <section class="ril-updates" id="news">
-        <div class="ril-updates__inner">
-
-            <!-- Left: heading -->
-            <div class="ril-u-left">
-                {{ e.text('home.updates.eyebrow', 'Company', tag='p', cls='ril-u-eyebrow') }}
-                {{ e.rich('home.updates.title', 'Updates &amp;<br>Notices', tag='h2', cls='ril-u-title') }}
-            </div>
-
-            <!-- Vertical divider -->
-            <div></div>
-
-            <!-- Middle: Latest News notices (from the News collection — edit on About) -->
-            <div class="ril-u-col">
-                <h3 class="ril-u-col__heading">Latest News</h3>
-                {% for n in news %}
-                <div class="ril-u-divider"></div>
-                <div class="ril-notice">
-                    <span class="ril-notice__date">{{ n.date }}</span>
-                    <p class="ril-notice__title">{{ n.title }}</p>
+    <section class="kn" id="news">
+        {% if news %}
+        <div class="kn-ticker" aria-hidden="true">
+            <span class="kn-ticker__tag"><i></i>Notice board</span>
+            <div class="kn-ticker__viewport">
+                <div class="kn-ticker__track">
+                    {% for _ in range(2) %}{% for n in news[:6] %}<span class="kn-ticker__item"><b>{{ n.date }}</b>{{ n.title }}</span>{% endfor %}{% endfor %}
                 </div>
-                {% endfor %}
-                <a href="/about_us" class="ril-u-btn">know more →</a>
             </div>
-
-            <!-- Vertical divider -->
-            <div></div>
-
-            <!-- Right: Certifications (from the Certifications collection) -->
-            <div class="ril-u-col">
-                <h3 class="ril-u-col__heading">Certifications</h3>
-                {% for c in certifications %}
-                <div class="ril-u-divider"></div>
-                <div class="ril-doc">
-                    <div class="ril-doc__thumb">
-                        <img src="{{ c.image }}" alt="{{ c.badge }}">
-                    </div>
-                    <div>
-                        <p class="ril-doc__name">{{ c.badge }}</p>
-                        <span class="ril-doc__sub">{{ c.heading }}</span>
-                    </div>
-                </div>
-                {% endfor %}
-                <a href="/certifications" class="ril-u-btn">know more →</a>
-            </div>
-
         </div>
+        {% endif %}
+
+        <div class="kn-inner">
+            <header class="kn-head">
+                <div>
+                    {{ e.text('home.news.eyebrow', 'Newsroom', tag='p', cls='kn-eyebrow') }}
+                    {{ e.rich('home.news.title', 'Updates &amp; Notices', tag='h2', cls='kn-title') }}
+                </div>
+                {{ e.text('home.news.intro', 'Milestones, certifications and announcements from our Faridabad and Alwar plants.', tag='p', cls='kn-intro') }}
+            </header>
+
+            {% if is_admin %}
+            <div class="admin-grid-actions" data-edit-only hidden style="margin-bottom:14px;">
+                <button type="button" class="admin-btn admin-btn--add" data-add-item data-collection="news"
+                    data-new-item='{"date":"MON 2025","title":"New announcement headline"}'>+ Add news</button>
+            </div>
+            {% endif %}
+
+            {% set side = [news|length - 1, 3]|min %}
+            <div class="kn-grid" style="--side:{{ side if side > 0 else 1 }}">
+                {% for n in news %}
+                {% set parts = (n.date or '').split(' ') %}
+                <article class="kn-story{% if loop.first %} kn-story--lead{% endif %}{% if loop.index > 4 %} kn-story--more{% endif %}" data-edit-card data-collection="news" data-id="{{ n.id }}" data-name="{{ n.title }}" style="--i:{{ loop.index0 }}">
+                    <div class="kn-cal" aria-hidden="true">
+                        <span class="kn-cal__m">{{ parts[0] }}</span>
+                        <span class="kn-cal__y">{{ parts[-1] if parts|length > 1 else '' }}</span>
+                    </div>
+                    <div class="kn-story__body">
+                        {% if loop.first %}<span class="kn-pill"><i></i>Latest</span>{% endif %}
+                        <span class="kn-story__date" data-edit-field="date">{{ n.date }}</span>
+                        <p class="kn-story__title" data-edit-field="title">{{ n.title }}</p>
+                    </div>
+                    <span class="kn-story__no" aria-hidden="true">{{ '%02d' % loop.index }}</span>
+                    {% if is_admin %}
+                    <div class="card-edit-toolbar" data-edit-only hidden>
+                        <button type="button" class="admin-btn admin-btn--del" data-action="delete">Delete</button>
+                    </div>
+                    {% endif %}
+                </article>
+                {% endfor %}
+            </div>
+
+            {% if certifications %}
+            <div class="kn-certs">
+                <p class="kn-certs__label">Certified to</p>
+                <div class="kn-certs__row">
+                    {% for c in certifications %}
+                    <a class="kn-cert" href="/certifications">
+                        <span class="kn-cert__thumb"><img src="{{ c.image }}" alt="{{ c.badge }}"></span>
+                        <span class="kn-cert__text">
+                            <span class="kn-cert__name">{{ c.badge }}</span>
+                            <span class="kn-cert__sub">{{ c.heading }}</span>
+                        </span>
+                    </a>
+                    {% endfor %}
+                </div>
+                <a class="kn-certs__link" href="/certifications">View certificates <span aria-hidden="true">→</span></a>
+            </div>
+            {% endif %}
+        </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════════
+         5. MEET OUR TEAM  — horizontal 3-column
+    ═══════════════════════════════════════════════════ -->
+    <section class="au-team" id="leadership">
+      <div class="au-team__inner">
+        {{ e.text('about.team.tag', 'Meet Our Team', tag='p', cls='au-section-tag reveal-au') }}
+        {{ e.text('about.team.heading', 'Our Team', tag='h2', cls='au-team__heading reveal-au') }}
+
+        {% if is_admin %}
+        <div class="admin-grid-actions" data-edit-only hidden style="margin-bottom:16px;">
+          <button type="button" class="admin-btn admin-btn--add" data-add-item data-collection="team"
+            data-new-item='{"name":"New Member","role":"Role / title","bio":"Short biography goes here.","image":"/static/pics/KBI_logo.png"}'>+ Add team member</button>
+        </div>
+        {% endif %}
+
+        <div class="au-team-grid">
+          {% for m in team %}
+          <div class="au-member reveal-au" data-edit-card data-collection="team" data-id="{{ m.id }}" data-name="{{ m.name }}">
+            <div class="au-member__photo-wrap img-slot" data-image-slot>
+              <img src="{{ m.image }}" alt="{{ m.name }}" data-edit-image{% if not m.image %} hidden{% endif %}>
+              {% if is_admin %}
+              <button type="button" class="img-del" data-edit-only hidden title="Delete image">&times;</button>
+              <button type="button" class="img-uploader"{% if m.image %} hidden{% endif %}><span class="img-uploader__icon">&#43;</span><span class="img-uploader__text">Upload photo</span></button>
+              {% endif %}
+            </div>
+            <h3 class="au-member__name" data-edit-field="name">{{ m.name }}</h3>
+            <p class="au-member__role" data-edit-field="role">{{ m.role }}</p>
+            <p class="au-member__bio" data-edit-field="bio">{{ m.bio }}</p>
+            {% if is_admin %}
+            <div class="card-edit-toolbar" data-edit-only hidden>
+              <button type="button" class="admin-btn admin-btn--del" data-action="delete">Delete</button>
+            </div>
+            {% endif %}
+          </div>
+          {% endfor %}
+        </div>
+      </div>
     </section>
 
     <!-- ══════════════════════════════════════
@@ -386,5 +766,6 @@
     {% include 'footer.html' %}
     {% include 'admin_bar.html' %}
     <script src="{{ url_for('static', filename='scripts.js') }}"></script>
+    <script src="{{ url_for('static', filename='home_about.js') }}"></script>
 </body>
 </html>
