@@ -22,15 +22,18 @@
          HERO — full-bleed plant video
          • split headline (Inter 700 / 300) rises in line by line
          • sector strip along the bottom, one cell per sector
-         • as you scroll, the video frame insets into a rounded card
+         • the video keeps its own 16:9 frame (never cropped); on
+           phones the copy sits below it on navy
     ══════════════════════════════════════ -->
     <section class="hx" id="hero" data-hero>
         <div class="hx__frame">
+            <div class="hx__media">
             <video class="hx__video" id="heroVideo" autoplay muted loop playsinline preload="metadata"
-                   poster="{{ url_for('static', filename='pics/real_shop_floor.png') }}">
-                <source src="{{ url_for('static', filename='pics/Autocomponent_Plant_Video_Generation.mp4') }}" type="video/mp4">
+                   poster="{{ url_for('static', filename='pics/plant_floor_3x2_poster.jpg') }}">
+                <source src="{{ url_for('static', filename='pics/plant_floor_3x2.mp4') }}" type="video/mp4">
             </video>
             <div class="hx__shade" aria-hidden="true"></div>
+            </div>
 
             <div class="hx__inner kbi-wrap">
                 <p class="kbi-kicker hx__kicker">{{ e.text('home.hero.kicker', 'Est. 1981 — Faridabad · Alwar', tag='span') }}</p>
@@ -239,145 +242,114 @@
     </section>
 
     <!-- ══════════════════════════════════════
-         WE CARE — "Our Approach" style
-         • left: tall image card, crossfades per item
-         • right: large list w/ arrows + dividers
-         • active item opens: 2-line detail + stat on the right,
-           filled arrow circle, progress line fills then
-           auto-advances; hover / click / tap selects (no links)
+         WE CARE — three commitments, one frame
+         • centred heading, then a segmented switch
+         • one wide image frame crossfades per commitment; a white
+           caption card in its corner carries the line + figure
+         • autoplays (the active tab fills), pauses on hover / focus,
+           off-screen and in admin edit mode
     ══════════════════════════════════════ -->
-    <section class="we-care-banner" id="weCare">
-        <div class="we-care-inner">
-            <div class="we-care-media" id="weCareMedia">
-                <div class="we-care-slide is-active">{{ e.image('home.wecare.pill1.img', url_for('static', filename='pics/wecare_sustainability.webp'), alt='Sustainability at KBI') }}</div>
-                <div class="we-care-slide">{{ e.image('home.wecare.pill2.img', url_for('static', filename='pics/wecare_innovation.webp'), alt='Innovation at KBI') }}</div>
-                <div class="we-care-slide">{{ e.image('home.wecare.pill3.img', url_for('static', filename='pics/wecare_impact.webp'), alt='Our impact') }}</div>
-            </div>
-            <ul class="we-care-list" id="weCareList">
-                <li><div class="we-care-item is-active" role="button" tabindex="0" aria-expanded="true">
-                    <div class="we-care-row">
-                        {{ e.text('home.wecare.pill1.label', 'Sustainability', tag='span', cls='we-care-label') }}
-                        <span class="we-care-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h13M13 7l5 5-5 5"/></svg></span>
-                    </div>
-                    <div class="we-care-detail">
-                        <div class="we-care-detail-inner">
-                            {{ e.text('home.wecare.pill1.detail', "Less waste, less rework and safer shop floors across our Faridabad and Alwar plants.", tag='p', cls='we-care-desc') }}
-                            <div class="we-care-stat">
-                                {{ e.text('home.wecare.pill1.stat', 'ISO 14001', tag='span', cls='we-care-stat-num') }}
-                                {{ e.text('home.wecare.pill1.statlabel', 'Environment certified', tag='span', cls='we-care-stat-label') }}
-                            </div>
-                        </div>
-                    </div>
-                    <span class="we-care-progress" aria-hidden="true"></span>
-                </div></li>
-                <li><div class="we-care-item" role="button" tabindex="0" aria-expanded="false">
-                    <div class="we-care-row">
-                        {{ e.text('home.wecare.pill2.label', 'Innovation', tag='span', cls='we-care-label') }}
-                        <span class="we-care-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h13M13 7l5 5-5 5"/></svg></span>
-                    </div>
-                    <div class="we-care-detail">
-                        <div class="we-care-detail-inner">
-                            {{ e.text('home.wecare.pill2.detail', "Continuous investment in modern presses, CNC machining and in-house tooling.", tag='p', cls='we-care-desc') }}
-                            <div class="we-care-stat">
-                                {{ e.text('home.wecare.pill2.stat', '45+', tag='span', cls='we-care-stat-num') }}
-                                {{ e.text('home.wecare.pill2.statlabel', 'Years of engineering', tag='span', cls='we-care-stat-label') }}
-                            </div>
-                        </div>
-                    </div>
-                    <span class="we-care-progress" aria-hidden="true"></span>
-                </div></li>
-                <li><div class="we-care-item" role="button" tabindex="0" aria-expanded="false">
-                    <div class="we-care-row">
-                        {{ e.text('home.wecare.pill3.label', 'Our Impact', tag='span', cls='we-care-label') }}
-                        <span class="we-care-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h13M13 7l5 5-5 5"/></svg></span>
-                    </div>
-                    <div class="we-care-detail">
-                        <div class="we-care-detail-inner">
-                            {{ e.text('home.wecare.pill3.detail', "Precision components that keep India's vehicles, power and telecom networks running.", tag='p', cls='we-care-desc') }}
-                            <div class="we-care-stat">
-                                {{ e.text('home.wecare.pill3.stat', '3', tag='span', cls='we-care-stat-num') }}
-                                {{ e.text('home.wecare.pill3.statlabel', 'Core sectors served', tag='span', cls='we-care-stat-label') }}
-                            </div>
-                        </div>
-                    </div>
-                    <span class="we-care-progress" aria-hidden="true"></span>
-                </div></li>
-            </ul>
-        </div>
-    </section>
-
-    <!-- ══════════════════════════════════════
-         OUR TECHNOLOGIES — editorial numbered list
-         • big title + count, hairline, short intro
-         • rows: (01) number · name · corner arrow
-         • hover / focus: navy bar drops in from the top,
-           text turns pale gold; it lifts back up on leave
-    ══════════════════════════════════════ -->
-    <section class="tl" id="technologies">
-        <div class="tl-inner">
-            <div class="tl-head">
-                {{ e.text('home.tech.title', 'Technologies', tag='h2', cls='tl-title') }}
-                {{ e.text('home.tech.count', '06', tag='span', cls='tl-count') }}
-            </div>
-            {{ e.text('home.tech.intro', 'From in-house tooling to final assembly, every stage of manufacturing happens under our own roof — six capabilities held to one standard of precision.', tag='p', cls='tl-intro') }}
-            <ol class="tl-list">
-                <li class="tl-item" style="--i:0">
-                    <a class="tl-row" href="/processes">
-                        <span class="tl-no">(01)</span>
-                        {{ e.text('home.tech.item1', 'Tooling', tag='span', cls='tl-name') }}
-                        <svg class="tl-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h11v12M11 13l5 5 5-5"/></svg>
-                    </a>
-                </li>
-                <li class="tl-item" style="--i:1">
-                    <a class="tl-row" href="/processes">
-                        <span class="tl-no">(02)</span>
-                        {{ e.text('home.tech.item2', 'Machining', tag='span', cls='tl-name') }}
-                        <svg class="tl-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h11v12M11 13l5 5 5-5"/></svg>
-                    </a>
-                </li>
-                <li class="tl-item" style="--i:2">
-                    <a class="tl-row" href="/processes">
-                        <span class="tl-no">(03)</span>
-                        {{ e.text('home.tech.item3', 'Press Operations', tag='span', cls='tl-name') }}
-                        <svg class="tl-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h11v12M11 13l5 5 5-5"/></svg>
-                    </a>
-                </li>
-                <li class="tl-item" style="--i:3">
-                    <a class="tl-row" href="/processes">
-                        <span class="tl-no">(04)</span>
-                        {{ e.text('home.tech.item4', 'Welding', tag='span', cls='tl-name') }}
-                        <svg class="tl-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h11v12M11 13l5 5 5-5"/></svg>
-                    </a>
-                </li>
-                <li class="tl-item" style="--i:4">
-                    <a class="tl-row" href="/processes">
-                        <span class="tl-no">(05)</span>
-                        {{ e.text('home.tech.item5', 'Cutting', tag='span', cls='tl-name') }}
-                        <svg class="tl-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h11v12M11 13l5 5 5-5"/></svg>
-                    </a>
-                </li>
-                <li class="tl-item" style="--i:5">
-                    <a class="tl-row" href="/processes">
-                        <span class="tl-no">(06)</span>
-                        {{ e.text('home.tech.item6', 'Fabrication & Assembly', tag='span', cls='tl-name') }}
-                        <svg class="tl-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h11v12M11 13l5 5 5-5"/></svg>
-                    </a>
-                </li>
-            </ol>
-        </div>
-    </section>
-
-    <!-- ══════════════════════════════════════
-         OUR PRODUCTS — index + inspection plate
-         • left: numbered index of every product (from the
-           products collection), filterable by sector
-         • right: a sticky spotlit stage; hovering a row wipes its
-           part into view over a large ghost number
-         • phones: the plate is hidden, each row shows its image
-    ══════════════════════════════════════ -->
-    <section class="pi kbi-section" id="our-products" data-inview>
+    {%- set cares = [
+      ('pill1', 'Sustainability', 'wecare_sustainability.webp', "Less waste, less rework and safer shop floors across our Faridabad and Alwar plants.", 'ISO 14001', 'Environment certified'),
+      ('pill2', 'Innovation', 'wecare_innovation.webp', "Continuous investment in modern presses, CNC machining and in-house tooling.", '45+', 'Years of engineering'),
+      ('pill3', 'Our Impact', 'wecare_impact.webp', "Precision components that keep India's vehicles, power and telecom networks running.", '3', 'Core sectors served'),
+    ] -%}
+    <section class="wc kbi-section" id="weCare" data-inview>
         <div class="kbi-wrap">
-            <header class="kbi-head pi__head">
+            <header class="wc__head">
+                {{ e.text('home.wecare.kicker', 'What we care about', tag='p', cls='kbi-kicker') }}
+                <h2 class="kbi-h2">
+                    <span class="kbi-rise"><span>{{ e.text('home.wecare.h1', 'Responsible', tag='span', cls='b') }}</span></span>
+                    <span class="kbi-rise" style="--d:1"><span>{{ e.text('home.wecare.h2', 'by design.', tag='span', cls='l') }}</span></span>
+                </h2>
+                {{ e.text('home.wecare.intro', 'How we run our plants matters as much as what leaves them.', tag='p', cls='kbi-lede') }}
+            </header>
+
+            <div class="wc__tabs" role="tablist" aria-label="Our commitments">
+                {% for k, label, img, detail, stat, statlabel in cares %}
+                <button type="button" role="tab" class="wc__tab{% if loop.first %} is-on{% endif %}" id="wcTab{{ loop.index0 }}" aria-controls="wcPanel{{ loop.index0 }}" aria-selected="{{ 'true' if loop.first else 'false' }}" tabindex="{{ '0' if loop.first else '-1' }}">
+                    {{ e.text('home.wecare.' ~ k ~ '.label', label, tag='span') }}
+                    <i class="wc__fill" aria-hidden="true"></i>
+                </button>
+                {% endfor %}
+            </div>
+
+            <div class="wc__frame">
+                <div class="wc__media">
+                    {% for k, label, img, detail, stat, statlabel in cares %}
+                    <div class="wc__slide{% if loop.first %} is-on{% endif %}">{{ e.image('home.wecare.' ~ k ~ '.img', url_for('static', filename='pics/' ~ img), alt=label) }}</div>
+                    {% endfor %}
+                </div>
+                <div class="wc__card">
+                    {% for k, label, img, detail, stat, statlabel in cares %}
+                    <div class="wc__copy{% if loop.first %} is-on{% endif %}" id="wcPanel{{ loop.index0 }}" role="tabpanel" aria-labelledby="wcTab{{ loop.index0 }}">
+                        {{ e.text('home.wecare.' ~ k ~ '.detail', detail, tag='p', cls='wc__desc') }}
+                        <div class="wc__stat">
+                            {{ e.text('home.wecare.' ~ k ~ '.stat', stat, tag='span', cls='wc__num') }}
+                            {{ e.text('home.wecare.' ~ k ~ '.statlabel', statlabel, tag='span', cls='wc__lbl') }}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ══════════════════════════════════════
+         TECHNOLOGIES — capability mosaic
+         • six in-house capabilities as a photo mosaic: one feature
+           tile, four small, one wide panorama
+         • hover / focus: the photo brightens, the short line rises
+           in and the corner arrow fills
+    ══════════════════════════════════════ -->
+    {%- set techs = [
+      ('item1', 'Tooling', 'process_Tooling.webp', 'Dies, jigs and fixtures designed and built in-house.'),
+      ('item2', 'Machining', 'process_Machining.webp', 'CNC turning, milling and boring to tight tolerances.'),
+      ('item3', 'Press Operations', 'process_Pressing.webp', 'Blanking, forming and deep drawing up to 600 tons.'),
+      ('item4', 'Welding', 'process_Welding.webp', 'MIG, spot and robotic-assist welding bays.'),
+      ('item5', 'Cutting', 'process_Cutting.webp', 'Laser, wire-cut and saw cutting for sheet and tube.'),
+      ('item6', 'Fabrication & Assembly', 'welders.webp', 'Sub-assemblies welded, finished and inspected under one roof.'),
+    ] -%}
+    <section class="tg kbi-section" id="technologies" data-inview>
+        <div class="kbi-wrap">
+            <header class="kbi-head">
+                <div>
+                    {{ e.text('home.tech.title', 'Technologies', tag='p', cls='kbi-kicker') }}
+                    <h2 class="kbi-h2">
+                        <span class="kbi-rise"><span>{{ e.text('home.tech.h1', 'Six capabilities,', tag='span', cls='b') }}</span></span>
+                        <span class="kbi-rise" style="--d:1"><span>{{ e.text('home.tech.h2', 'one roof.', tag='span', cls='l') }}</span></span>
+                    </h2>
+                </div>
+                {{ e.text('home.tech.intro', 'From in-house tooling to final assembly, every stage of manufacturing happens under our own roof — six capabilities held to one standard of precision.', tag='p', cls='kbi-lede') }}
+            </header>
+
+            <div class="tg__grid">
+                {% for k, name, img, desc in techs %}
+                <article class="tg__tile tg__tile--{{ loop.index }}" style="--d:{{ loop.index0 }}">
+                    {{ e.image('home.tech.' ~ k ~ '.img', url_for('static', filename='pics/' ~ img), alt='') }}
+                    <div class="tg__body">
+                        <span class="tg__no">{{ '%02d' % loop.index }}</span>
+                        {{ e.text('home.tech.' ~ k, name, tag='h3', cls='tg__name') }}
+                        {{ e.text('home.tech.' ~ k ~ '.desc', desc, tag='p', cls='tg__desc') }}
+                    </div>
+                    <span class="tg__arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 17L17 7M8 7h9v9"/></svg></span>
+                    <a class="tg__link" href="/processes"><span class="kbi-sr">{{ name }} — see our processes</span></a>
+                </article>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+
+    <!-- ══════════════════════════════════════
+         OUR PRODUCTS — catalogue
+         • product cards from the products collection: the part on a
+           soft plate, sector and name beneath
+         • sector chips filter the cards; the first eight show, the
+           rest are a click away on /products
+    ══════════════════════════════════════ -->
+    <section class="pc kbi-section" id="our-products" data-inview>
+        <div class="kbi-wrap">
+            <header class="kbi-head">
                 <div>
                     <p class="kbi-kicker">{{ e.text('home.products.kicker2', 'Our products', tag='span') }}</p>
                     <h2 class="kbi-h2">
@@ -385,61 +357,36 @@
                         <span class="kbi-rise" style="--d:1"><span>{{ e.text('home.products.title2', 'excellence.', tag='span', cls='l') }}</span></span>
                     </h2>
                 </div>
-                <div class="pi__intro">
+                <div class="pc__intro">
                     {{ e.text('home.products.sub', "Precision components trusted by India's leading OEMs across automotive, telecom and power sectors.", tag='p', cls='kbi-lede') }}
-                    <div class="pi__filters" role="group" aria-label="Filter products">
-                        <button type="button" class="pi__chip is-on" data-filter="all">All <sup>{{ products|length }}</sup></button>
-                        <button type="button" class="pi__chip" data-filter="tractor">Tractor</button>
-                        <button type="button" class="pi__chip" data-filter="car">Cars</button>
-                        <button type="button" class="pi__chip" data-filter="excavator">Excavator</button>
-                        <button type="button" class="pi__chip" data-filter="wires">Cable</button>
+                    <div class="pc__filters" role="group" aria-label="Filter products">
+                        <button type="button" class="pc__chip is-on" data-filter="all" aria-pressed="true">All</button>
+                        <button type="button" class="pc__chip" data-filter="tractor" aria-pressed="false">Tractor</button>
+                        <button type="button" class="pc__chip" data-filter="car" aria-pressed="false">Cars</button>
+                        <button type="button" class="pc__chip" data-filter="excavator" aria-pressed="false">Excavator</button>
+                        <button type="button" class="pc__chip" data-filter="wires" aria-pressed="false">Cable</button>
                     </div>
                 </div>
             </header>
 
-            <div class="pi__body">
-                <ol class="pi__list" id="piList">
-                    {% for p in products %}
-                    {% set first_cat = (p.category or '').split(',')[0] %}
-                    <li class="pi__item{% if loop.first %} is-active{% endif %}" data-cats="{{ p.category }}" data-i="{{ loop.index0 }}">
-                        <a class="pi__row" href="/products{% if first_cat %}?cat={{ first_cat }}{% endif %}">
-                            <span class="pi__no">{{ '%02d' % loop.index }}</span>
-                            <span class="pi__name">{{ p.name }}</span>
-                            <span class="pi__cat">{{ p.category_label }}</span>
-                            <svg class="pi__arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg>
-                        </a>
-                        {% if p.image %}<img class="pi__thumb" src="{{ p.image }}" alt="" loading="lazy">{% endif %}
-                    </li>
-                    {% endfor %}
-                </ol>
+            <ul class="pc__grid" id="pcGrid">
+                {% for p in products %}
+                {% set first_cat = (p.category or '').split(',')[0] %}
+                <li class="pc__item" data-cats="{{ p.category }}">
+                    <a class="pc__card" href="/products{% if first_cat %}?cat={{ first_cat }}{% endif %}">
+                        <span class="pc__plate">{% if p.image %}<img src="{{ p.image }}" alt="" loading="lazy">{% endif %}</span>
+                        <span class="pc__meta">
+                            <span class="pc__cat">{{ p.category_label }}</span>
+                            <span class="pc__name">{{ p.name }}</span>
+                        </span>
+                        <span class="pc__go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+                    </a>
+                </li>
+                {% endfor %}
+            </ul>
 
-                <div class="pi__stage" aria-hidden="true">
-                    <div class="pi__plate">
-                        <div class="pi__plate-top">
-                            <span><b id="piNo">01</b> / {{ '%02d' % products|length }}</span>
-                            <span id="piCode">{{ products[0].category_label if products else '' }}</span>
-                        </div>
-                        <span class="pi__ghost" id="piGhost">01</span>
-                        <div class="pi__shots">
-                            {% for p in products %}
-                            <img class="pi__shot{% if loop.first %} is-on{% endif %}" src="{{ p.image }}" alt="" loading="{{ 'eager' if loop.index < 3 else 'lazy' }}" data-i="{{ loop.index0 }}">
-                            {% endfor %}
-                            <span class="pi__floor"></span>
-                        </div>
-                        <div class="pi__caption">
-                            {% for p in products %}
-                            <div class="pi__cap{% if loop.first %} is-on{% endif %}" data-i="{{ loop.index0 }}">
-                                <b>{{ p.name }}</b>
-                                <p>{{ p.description }}</p>
-                            </div>
-                            {% endfor %}
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="pi__foot">
-                <a href="/products" class="kbi-btn">View all products
+            <div class="pc__foot">
+                <a href="/products" class="kbi-btn">View all {{ products|length }} products
                     <span class="kbi-btn__dot"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
                 <a href="https://storage.googleapis.com/kbi-catalogues/product_catalogue.pdf" target="_blank" rel="noopener noreferrer" class="kbi-link">Download the PDF catalogue ↓</a>
             </div>
@@ -583,12 +530,10 @@
     </section>
 
     <!-- ══════════════════════════════════════
-         NEWSROOM — a notice board
-         • each update is a paper memo taped to the board, numbered
-           like a works notice; the latest is the large one
-         • memos drop in and settle at a slight angle; hover
-           straightens and lifts one
-         • certifications sit underneath as rubber-stamp seals
+         NEWSROOM — press releases
+         • the latest update leads in navy; the rest follow as plain
+           white release cards (date, headline, source line)
+         • certifications sit underneath as a row of credentials
     ══════════════════════════════════════ -->
     <section class="nw kbi-section" id="news" data-inview>
         <div class="kbi-wrap">
@@ -610,19 +555,17 @@
             </div>
             {% endif %}
 
-            <div class="nw__board">
+            <div class="nw__grid">
                 {% for n in news %}
-                <article class="nw__memo{% if loop.first %} nw__memo--lead{% endif %}{% if loop.index > 5 %} nw__memo--more{% endif %}" data-edit-card data-collection="news" data-id="{{ n.id }}" data-name="{{ n.title }}"
-                         style="--d:{{ loop.index0 }}">
-                    <span class="nw__tape" aria-hidden="true"></span>
-                    <header class="nw__memo-top">
-                        <span>Notice № {{ '%02d' % loop.index }}</span>
-                        <span class="nw__date" data-edit-field="date">{{ n.date }}</span>
+                <article class="nw__card{% if loop.index > 6 %} nw__card--more{% endif %}" data-edit-card data-collection="news" data-id="{{ n.id }}" data-name="{{ n.title }}" style="--d:{{ loop.index0 }}">
+                    <header class="nw__top">
+                        <time class="nw__date" data-edit-field="date">{{ n.date }}</time>
+                        <span class="nw__tag" aria-hidden="true">{{ 'Latest' if loop.first else 'Release' }}</span>
                     </header>
-                    <p class="nw__title" data-edit-field="title">{{ n.title }}</p>
-                    <footer class="nw__memo-foot" aria-hidden="true">
-                        <span>KBI · Newsroom</span>
-                        {% if loop.first %}<span class="nw__latest">Latest</span>{% endif %}
+                    <h3 class="nw__title" data-edit-field="title">{{ n.title }}</h3>
+                    <footer class="nw__foot" aria-hidden="true">
+                        <span>KBI Newsroom</span>
+                        <span class="nw__no">{{ '%02d' % loop.index }}</span>
                     </footer>
                     {% if is_admin %}
                     <div class="card-edit-toolbar" data-edit-only hidden>
@@ -636,20 +579,14 @@
             {% if certifications %}
             <div class="nw__certs">
                 <p class="nw__certs-label">Certified to</p>
-                <div class="nw__stamps">
+                <ul class="nw__creds">
                     {% for c in certifications %}
-                    {% set num = (c.badge or '').replace('ISO','').split(':')[0].strip() %}
-                    <a class="nw__stamp" href="/certifications">
-                        <svg viewBox="0 0 120 120" aria-hidden="true">
-                            <defs><path id="stampPath{{ loop.index }}" d="M60 60 m-44 0 a44 44 0 1 1 88 0 a44 44 0 1 1 -88 0"/></defs>
-                            <circle cx="60" cy="60" r="56" class="o"/><circle cx="60" cy="60" r="33" class="i"/>
-                            <text><textPath href="#stampPath{{ loop.index }}">{{ (c.heading or '')|upper }} · {{ (c.badge or '')|upper }} ·</textPath></text>
-                        </svg>
-                        <span class="nw__stamp-mid"><small>ISO</small><b>{{ num }}</b></span>
-                        <span class="kbi-sr">{{ c.badge }} — {{ c.heading }}</span>
-                    </a>
+                    <li><a class="nw__cred" href="/certifications">
+                        <b>{{ (c.badge or '')|replace(' : ', ':') }}</b>
+                        <span>{{ c.heading }}</span>
+                    </a></li>
                     {% endfor %}
-                </div>
+                </ul>
                 <a class="kbi-link nw__certs-link" href="/certifications">View certificates →</a>
             </div>
             {% endif %}

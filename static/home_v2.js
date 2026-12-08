@@ -1,9 +1,9 @@
-/* KBI — home page: hero video, product index, journey odometer, team panels, enquiry form. */
+/* KBI — home page: hero video, we care tabs, product catalogue, journey odometer, team panels, enquiry form. */
 (() => {
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const editing = () => document.body.classList.contains("edit-mode");
 
-  /* ── HERO: headline rises in on load; frame insets as it scrolls away;
+  /* ── HERO: headline rises in on load; the video stops while off-screen;
         pause / play for the background video ─────────────────────── */
   const hero = document.getElementById("hero");
   if (hero) {
@@ -26,8 +26,6 @@
     let t = false;
     const onScroll = () => {
       t = false;
-      const p = (innerWidth <= 900 || reduce) ? 0 : Math.min(1, Math.max(0, scrollY / (hero.offsetHeight * .9)));
-      hero.style.setProperty("--p", p.toFixed(3));
       // stop decoding the video while it is scrolled out of view
       if (video && !reduce) {
         const gone = hero.getBoundingClientRect().bottom < 0;
@@ -39,49 +37,85 @@
     onScroll();
   }
 
-  /* ── PRODUCTS: hovering / focusing a row swaps the plate;
-        filter chips hide rows by sector ───────────────────────────── */
-  const pi = document.getElementById("our-products");
-  if (pi) {
-    const items = [...pi.querySelectorAll(".pi__item")];
-    const shots = [...pi.querySelectorAll(".pi__shot")];
-    const caps = [...pi.querySelectorAll(".pi__cap")];
-    const no = document.getElementById("piNo"), code = document.getElementById("piCode"), ghost = document.getElementById("piGhost");
-    const ids = items.map(li => (li.querySelector(".pi__row").getAttribute("href") || ""));
-    items.forEach((li, n) => li.style.setProperty("--n", n));
-    let cur = 0;
-    function show(i) {
-      if (i === cur || i < 0) return;
-      items[cur] && items[cur].classList.remove("is-active");
-      const prev = shots[cur];
-      if (prev) { prev.classList.remove("is-on"); prev.classList.add("is-leaving"); setTimeout(() => prev.classList.remove("is-leaving"), 900); }
-      caps[cur] && caps[cur].classList.remove("is-on");
-      cur = i;
-      items[i].classList.add("is-active");
-      shots[i] && shots[i].classList.add("is-on");
-      caps[i] && caps[i].classList.add("is-on");
-      const num = String(i + 1).padStart(2, "0");
-      if (no) no.textContent = num;
-      if (code) code.textContent = (items[i].querySelector(".pi__cat").textContent || "").trim();
-      if (ghost) { ghost.classList.add("is-swap"); clearTimeout(ghost._t); ghost._t = setTimeout(() => { ghost.textContent = num; ghost.classList.remove("is-swap"); }, 220); }
-    }
-    items.forEach((li, i) => {
-      li.addEventListener("mouseenter", () => show(i));
-      li.querySelector(".pi__row").addEventListener("focus", () => show(i));
-    });
-
-    pi.querySelectorAll(".pi__chip").forEach(chip => chip.addEventListener("click", () => {
-      pi.querySelectorAll(".pi__chip").forEach(c => c.classList.toggle("is-on", c === chip));
-      const f = chip.dataset.filter;
-      let first = -1;
-      items.forEach((li, i) => {
-        const ok = f === "all" || (li.dataset.cats || "").split(",").map(s => s.trim()).includes(f);
-        li.classList.toggle("is-hidden", !ok);
-        li.style.animation = "none"; void li.offsetWidth; li.style.animation = "";
-        if (ok && first < 0) first = i;
+  /* ── WE CARE: tabs switch the frame's photo and caption; autoplay
+        fills the active tab and moves on. Pauses on hover / focus,
+        off-screen, in admin edit mode and for reduced motion. ─────── */
+  const wc = document.getElementById("weCare");
+  if (wc) {
+    const tabs = [...wc.querySelectorAll(".wc__tab")];
+    const slides = [...wc.querySelectorAll(".wc__slide")];
+    const copies = [...wc.querySelectorAll(".wc__copy")];
+    let cur = 0, inView = false, hover = false;
+    function go(i, focus) {
+      cur = (i + tabs.length) % tabs.length;
+      tabs.forEach((t, k) => {
+        const on = k === cur;
+        t.classList.toggle("is-on", on);
+        t.setAttribute("aria-selected", on ? "true" : "false");
+        t.tabIndex = on ? 0 : -1;
       });
-      if (first >= 0 && first !== cur) show(first);
+      slides.forEach((el, k) => el.classList.toggle("is-on", k === cur));
+      copies.forEach((el, k) => el.classList.toggle("is-on", k === cur));
+      const fill = tabs[cur].querySelector(".wc__fill");   // restart the timer line
+      if (fill) { fill.style.animation = "none"; void fill.offsetWidth; fill.style.animation = ""; }
+      if (focus) tabs[cur].focus();
+    }
+    tabs.forEach((t, i) => {
+      t.addEventListener("click", () => go(i));
+      t.querySelector(".wc__fill").addEventListener("animationend", () => go(cur + 1));
+      t.addEventListener("keydown", ev => {
+        const k = { ArrowRight: 1, ArrowLeft: -1 }[ev.key];
+        if (k) { ev.preventDefault(); go(cur + k, true); }
+        if (ev.key === "Home") { ev.preventDefault(); go(0, true); }
+        if (ev.key === "End") { ev.preventDefault(); go(tabs.length - 1, true); }
+      });
+    });
+    const sync = () => {
+      wc.classList.toggle("is-auto", !reduce && !editing());
+      wc.classList.toggle("is-paused", !inView || hover || wc.contains(document.activeElement));
+    };
+    const frame = wc.querySelector(".wc__frame"), bar = wc.querySelector(".wc__tabs");
+    [frame, bar].forEach(el => {
+      el.addEventListener("mouseenter", () => { hover = true; sync(); });
+      el.addEventListener("mouseleave", () => { hover = false; sync(); });
+    });
+    wc.addEventListener("focusin", sync); wc.addEventListener("focusout", () => setTimeout(sync));
+    new IntersectionObserver(([en]) => { inView = en.isIntersecting; sync(); }, { threshold: .35 }).observe(wc);
+    new MutationObserver(sync).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+    sync();
+  }
+
+  /* ── PRODUCTS: sector chips filter the catalogue; two rows of cards
+        show (as many columns as the grid has), the rest live on
+        /products ───────────────────────────────────────────────────── */
+  const pc = document.getElementById("our-products");
+  if (pc) {
+    const grid = document.getElementById("pcGrid");
+    const items = [...pc.querySelectorAll(".pc__item")];
+    let filter = "all";
+    function layout() {
+      const cols = getComputedStyle(grid).gridTemplateColumns.split(" ").filter(Boolean).length || 4;
+      const limit = cols * 2;
+      let n = 0;
+      items.forEach(li => {
+        const ok = filter === "all" || (li.dataset.cats || "").split(",").map(s => s.trim()).includes(filter);
+        li.classList.toggle("is-hidden", !ok);
+        li.classList.toggle("is-over", ok && n >= limit);
+        if (ok && n < limit) li.style.setProperty("--n", n);
+        if (ok) n++;
+      });
+    }
+    pc.querySelectorAll(".pc__chip").forEach(chip => chip.addEventListener("click", () => {
+      pc.querySelectorAll(".pc__chip").forEach(c => {
+        c.classList.toggle("is-on", c === chip);
+        c.setAttribute("aria-pressed", c === chip ? "true" : "false");
+      });
+      filter = chip.dataset.filter;
+      layout();
+      items.forEach(li => { li.style.animation = "none"; void li.offsetWidth; li.style.animation = ""; });
     }));
+    let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(layout, 120); });
+    layout();
   }
 
   /* ── JOURNEY: one milestone at a time. The ruler tab's bar fills over
