@@ -56,7 +56,7 @@
 }
 
 .cu-hero__title {
-  font-family: 'EB Garamond', Georgia, serif;
+  font-family: 'Inter', system-ui, sans-serif;
   font-size: clamp(3rem, 6.5vw, 5.2rem);
   font-weight: 700;
   color: #fff;
@@ -212,7 +212,7 @@
 }
 
 .cu-newsletter__title {
-  font-family: 'EB Garamond', Georgia, serif;
+  font-family: 'Inter', system-ui, sans-serif;
   font-size: 1.65rem;
   font-weight: 600;
   color: #fff;

@@ -48,7 +48,7 @@
   animation: prodFadeUp .6s var(--p-ease) .15s forwards;
 }
 .prod-hero__title {
-  font-family: 'EB Garamond', Georgia, serif;
+  font-family: 'Inter', system-ui, sans-serif;
   font-size: clamp(2.8rem, 6vw, 5rem);
   font-weight: 500; color: #fff; line-height: 1.1; margin: 0;
   opacity: 0; transform: translateY(28px);
