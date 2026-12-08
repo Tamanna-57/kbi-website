@@ -8,34 +8,57 @@
     <title>KBI — Khandelwal Busar Industries</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Inter:wght@300;400;500;600;700&family=Caveat:wght@500&family=IBM+Plex+Mono:wght@400&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Caveat:wght@500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='brand.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='style_kbi.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='home_about.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='home_v2.css') }}">
 </head>
 <body class="home-light">
 
     {% include 'navigation.html' %}
 
     <!-- ══════════════════════════════════════
-         HERO
+         HERO — full-bleed plant video
+         • split headline (Inter 700 / 300) rises in line by line
+         • sector strip along the bottom, one cell per sector
+         • as you scroll, the video frame insets into a rounded card
     ══════════════════════════════════════ -->
-    <section class="hero" id="hero">
-        <div class="hero-slides">
-            <div class="hero-slide active" style="background-image:url('{{ url_for('static', filename='pics/real_shop_floor.png') }}')"></div>
-        </div>
-        <div class="hero-overlay"></div>
-        <div class="hero-content">
-            {{ e.rich('home.hero.title', 'Building the Future<br>of Manufacturing', tag='h1', cls='hero-title') }}
-            <div class="hero-line"></div>
-            {{ e.text('home.hero.subtitle', "Since 1981, KBI has powered India's automobiles, power and telecom infrastructure with precision sheet metal, fabrication and cable input solutions.", tag='p', cls='hero-subtitle') }}
-            <div class="hero-btns">
-                <a href="#story" class="hero-btn">About Us <span>→</span></a>
-                <a href="#technologies" class="hero-btn">Our Technologies <span>→</span></a>
+    <section class="hx" id="hero" data-hero>
+        <div class="hx__frame">
+            <video class="hx__video" id="heroVideo" autoplay muted loop playsinline preload="metadata"
+                   poster="{{ url_for('static', filename='pics/real_shop_floor.png') }}">
+                <source src="{{ url_for('static', filename='pics/Autocomponent_Plant_Video_Generation.mp4') }}" type="video/mp4">
+            </video>
+            <div class="hx__shade" aria-hidden="true"></div>
+
+            <div class="hx__inner">
+                <p class="kbi-kicker hx__kicker">{{ e.text('home.hero.kicker', 'Est. 1981 — Faridabad · Alwar', tag='span') }}</p>
+                <h1 class="hx__title">
+                    <span class="kbi-rise" style="--d:1"><span>{{ e.text('home.hero.title1', 'Building the future', tag='span', cls='b') }}</span></span>
+                    <span class="kbi-rise" style="--d:2"><span>{{ e.text('home.hero.title2', 'of manufacturing.', tag='span', cls='l') }}</span></span>
+                </h1>
+                <div class="hx__row">
+                    {{ e.text('home.hero.subtitle', "Since 1981, KBI has powered India's automobiles, power and telecom infrastructure with precision sheet metal, fabrication and cable input solutions.", tag='p', cls='hx__sub') }}
+                    <div class="hx__btns">
+                        <a href="#our-products" class="kbi-btn kbi-btn--light">Explore products
+                            <span class="kbi-btn__dot"><svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg></span></a>
+                        <a href="#story" class="kbi-btn kbi-btn--line">Our story
+                            <span class="kbi-btn__dot"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+                    </div>
+                </div>
             </div>
-        </div>
-        <div class="hero-scroll-hint">
-            <span>Scroll</span>
-            <div class="scroll-mouse"><span class="scroll-wheel"></span></div>
+
+            <ul class="hx__strip">
+                <li><a href="/products?cat=car"><span class="hx__no">(01)</span><b>Automotive</b><small>Sheet metal &amp; cabin parts</small></a></li>
+                <li><a href="/products?cat=tractor"><span class="hx__no">(02)</span><b>Agriculture</b><small>Tractor axles &amp; chassis</small></a></li>
+                <li><a href="/products?cat=excavator"><span class="hx__no">(03)</span><b>Construction</b><small>Excavator &amp; tubular parts</small></a></li>
+                <li><a href="/products?cat=wires"><span class="hx__no">(04)</span><b>Power &amp; telecom</b><small>Galvanised steel tape &amp; wire</small></a></li>
+            </ul>
+
+            <button class="hx__pause" id="heroPause" type="button" aria-pressed="false">
+                <i aria-hidden="true"></i><span>Pause</span>
+            </button>
         </div>
     </section>
 
@@ -343,227 +366,140 @@
     </section>
 
     <!-- ══════════════════════════════════════
-         OUR PRODUCTS — Horizontal Scroll Showcase
-         • pinned track, scrolls horizontally via GSAP ScrollTrigger
-         • Lenis smooth scroll integration
-         • hover scale + reveal, entrance fade-up
+         OUR PRODUCTS — index + inspection plate
+         • left: numbered index of every product (from the
+           products collection), filterable by sector
+         • right: a sticky spotlit stage; hovering a row wipes its
+           part into view over a large ghost number
+         • phones: the plate is hidden, each row shows its image
     ══════════════════════════════════════ -->
-    <section class="products-showcase" id="our-products">
-        <div class="products-showcase-header">
-            {{ e.text('home.products.kicker', '⚡ OUR PRODUCTS', tag='span', cls='products-showcase-kicker') }}
-            {{ e.rich('home.products.title', 'Engineered for<br>Excellence', tag='h2', cls='products-showcase-title') }}
-            {{ e.text('home.products.sub', "Precision components trusted by India's leading OEMs across automotive, telecom and power sectors.", tag='p', cls='products-showcase-sub') }}
-        </div>
-
-        <div class="products-track-wrap" id="productsTrackWrap">
-            <div class="products-track" id="productsTrack">
-
-                <div class="psc-card">
-                    <div class="psc-img" style="background-image:url('{{ url_for('static', filename='pics/products_axle.jpg') }}')"></div>
-                    <div class="psc-overlay"></div>
-                    <div class="psc-info">
-                        <span class="psc-cat">Axles · Tractor</span>
-                        <h3 class="psc-name">World Wide Axle</h3>
-                        <p class="psc-desc">Dual-slider axles for heavy-duty tractor and agricultural applications.</p>
-                        <a href="/products" class="psc-link">View Product <span class="psc-arrow">→</span></a>
+    <section class="pi" id="our-products" data-inview>
+        <div class="pi__inner">
+            <header class="pi__head">
+                <div>
+                    <p class="kbi-kicker">{{ e.text('home.products.kicker2', 'Our products', tag='span') }}</p>
+                    <h2 class="kbi-h2">
+                        <span class="kbi-rise"><span>{{ e.text('home.products.title1', 'Engineered for', tag='span', cls='b') }}</span></span>
+                        <span class="kbi-rise" style="--d:1"><span>{{ e.text('home.products.title2', 'excellence.', tag='span', cls='l') }}</span></span>
+                    </h2>
+                </div>
+                <div class="pi__intro">
+                    {{ e.text('home.products.sub', "Precision components trusted by India's leading OEMs across automotive, telecom and power sectors.", tag='p') }}
+                    <div class="pi__filters" role="group" aria-label="Filter products">
+                        <button type="button" class="pi__chip is-on" data-filter="all">All <sup>{{ products|length }}</sup></button>
+                        <button type="button" class="pi__chip" data-filter="tractor">Tractor</button>
+                        <button type="button" class="pi__chip" data-filter="car">Cars</button>
+                        <button type="button" class="pi__chip" data-filter="excavator">Excavator</button>
+                        <button type="button" class="pi__chip" data-filter="wires">Cable</button>
                     </div>
                 </div>
+            </header>
 
-                <div class="psc-card">
-                    <div class="psc-img" style="background-image:url('{{ url_for('static', filename='pics/chassis.webp') }}')"></div>
-                    <div class="psc-overlay"></div>
-                    <div class="psc-info">
-                        <span class="psc-cat">Cabin Assembly · Tractor</span>
-                        <h3 class="psc-name">Chassis</h3>
-                        <p class="psc-desc">Custom chassis and cabin assembly solutions for commercial vehicles and construction equipment.</p>
-                        <a href="/products" class="psc-link">View Product <span class="psc-arrow">→</span></a>
+            <div class="pi__body">
+                <ol class="pi__list" id="piList">
+                    {% for p in products %}
+                    {% set first_cat = (p.category or '').split(',')[0] %}
+                    <li class="pi__item{% if loop.first %} is-active{% endif %}" data-cats="{{ p.category }}" data-i="{{ loop.index0 }}">
+                        <a class="pi__row" href="/products{% if first_cat %}?cat={{ first_cat }}{% endif %}">
+                            <span class="pi__no">{{ '%02d' % loop.index }}</span>
+                            <span class="pi__name">{{ p.name }}</span>
+                            <span class="pi__cat">{{ p.category_label }}</span>
+                            <svg class="pi__arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg>
+                        </a>
+                        {% if p.image %}<img class="pi__thumb" src="{{ p.image }}" alt="" loading="lazy">{% endif %}
+                    </li>
+                    {% endfor %}
+                </ol>
+
+                <div class="pi__stage" aria-hidden="true">
+                    <div class="pi__plate">
+                        <div class="pi__plate-top">
+                            <span><b id="piNo">01</b> / {{ '%02d' % products|length }}</span>
+                            <span id="piCode">{{ products[0].category_label if products else '' }}</span>
+                        </div>
+                        <span class="pi__ghost" id="piGhost">01</span>
+                        <div class="pi__shots">
+                            {% for p in products %}
+                            <img class="pi__shot{% if loop.first %} is-on{% endif %}" src="{{ p.image }}" alt="" loading="{{ 'eager' if loop.index < 3 else 'lazy' }}" data-i="{{ loop.index0 }}">
+                            {% endfor %}
+                            <span class="pi__floor"></span>
+                        </div>
+                        <div class="pi__caption">
+                            {% for p in products %}
+                            <div class="pi__cap{% if loop.first %} is-on{% endif %}" data-i="{{ loop.index0 }}">
+                                <b>{{ p.name }}</b>
+                                <p>{{ p.description }}</p>
+                            </div>
+                            {% endfor %}
+                        </div>
                     </div>
                 </div>
-
-                <div class="psc-card">
-                    <div class="psc-img" style="background-image:url('{{ url_for('static', filename='pics/products_pedal.jpg') }}')"></div>
-                    <div class="psc-overlay"></div>
-                    <div class="psc-info">
-                        <span class="psc-cat">Pedals · Cars · Tractor</span>
-                        <h3 class="psc-name">Pedals</h3>
-                        <p class="psc-desc">Precision-fabricated pedal assemblies for automotive and tractor OEM clients.</p>
-                        <a href="/products" class="psc-link">View Product <span class="psc-arrow">→</span></a>
-                    </div>
-                </div>
-
-                <div class="psc-card">
-                    <div class="psc-img" style="background-image:url('{{ url_for('static', filename='pics/Galvanized_Steel_Tape.png') }}')"></div>
-                    <div class="psc-overlay"></div>
-                    <div class="psc-info">
-                        <span class="psc-cat">Cable Accessories</span>
-                        <h3 class="psc-name">Galvanised Steel Tapes</h3>
-                        <p class="psc-desc">Armoring tapes providing protective covering for underground power and telecom cables.</p>
-                        <a href="/products" class="psc-link">View Product <span class="psc-arrow">→</span></a>
-                    </div>
-                </div>
-
-                <div class="psc-card">
-                    <div class="psc-img" style="background-image:url('{{ url_for('static', filename='pics/Bracket assembly steering mounting.webp') }}')"></div>
-                    <div class="psc-overlay"></div>
-                    <div class="psc-info">
-                        <span class="psc-cat">Cabin Assembly</span>
-                        <h3 class="psc-name">Steering Bracket Assembly</h3>
-                        <p class="psc-desc">High-strength steering mounting brackets engineered for demanding OEM cabin assembly requirements.</p>
-                        <a href="/products" class="psc-link">View Product <span class="psc-arrow">→</span></a>
-                    </div>
-                </div>
-
-                <div class="psc-card">
-                    <div class="psc-img" style="background-image:url('{{ url_for('static', filename='pics/Bracket Seat Belt.webp') }}')"></div>
-                    <div class="psc-overlay"></div>
-                    <div class="psc-info">
-                        <span class="psc-cat">Cars · Cabin Assembly</span>
-                        <h3 class="psc-name">Bracket Seat Belt</h3>
-                        <p class="psc-desc">Safety-critical seat belt mounting brackets meeting global automotive standards.</p>
-                        <a href="/products" class="psc-link">View Product <span class="psc-arrow">→</span></a>
-                    </div>
-                </div>
-
             </div>
-        </div>
 
-        <div class="products-showcase-footer">
-            <a href="/products" class="cta-btn primary">View All 12 Products →</a>
+            <div class="pi__foot">
+                <a href="/products" class="kbi-btn">View all products
+                    <span class="kbi-btn__dot"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+                <a href="https://storage.googleapis.com/kbi-catalogues/product_catalogue.pdf" target="_blank" rel="noopener noreferrer" class="kbi-link">Download the PDF catalogue ↓</a>
+            </div>
         </div>
     </section>
 
     <!-- ═══════════════════════════════════════════════════
-         4. OUR JOURNEY  — HORIZONTAL timeline
+         OUR JOURNEY — blueprint timeline, scroll-driven
+         • navy ground with a warm glow that travels with progress;
+           the section's corners open out as it scrolls in
+         • section pins; scrolling moves the milestones sideways
+           while a gold rail fills and the big year ticks over
+         • phones / reduced motion: a plain vertical list
     ═══════════════════════════════════════════════════ -->
-    <section id="journey" class="au-journey">
-      <div class="au-journey__header">
-        {{ e.text('about.journey.tag', 'Our Journey', tag='p', cls='au-section-tag au-section-tag--amber') }}
-        {{ e.text('about.journey.heading', 'Milestones That Shaped KBI', tag='h2', cls='au-journey__heading') }}
-      </div>
-
-      <div class="au-journey__scroll-wrap">
-        <div class="au-htl">
-
-          <!-- ── Row: top content (odd items) ── -->
-          <div class="au-htl__tops">
-            <!-- 1981 -->
-            <div class="au-htl__top-cell au-htl__top-cell--filled">
-              <div class="au-htl-card">
-                <div class="au-htl-card__img">
-                  {{ e.image('about.journey.m1981.img', '/static/pics/maruti_suzuki_img.png', alt='Maruti Suzuki') }}
-                </div>
-                {{ e.text('about.journey.m1981.title', 'Established', tag='p', cls='au-htl-card__title') }}
-                {{ e.text('about.journey.m1981.desc', 'Partnered with Maruti Suzuki India Limited', tag='p', cls='au-htl-card__desc') }}
-              </div>
-            </div>
-            <!-- 1995 empty -->
-            <div class="au-htl__top-cell"></div>
-            <!-- 2005 -->
-            <div class="au-htl__top-cell au-htl__top-cell--filled">
-              <div class="au-htl-card">
-                <div class="au-htl-card__img">
-                  {{ e.image('about.journey.m2005.img', '/static/pics/real_front.png', alt='KBI building') }}
-                </div>
-                {{ e.text('about.journey.m2005.title', 'Family Takeover', tag='p', cls='au-htl-card__title') }}
-                {{ e.text('about.journey.m2005.desc', 'Khandelwal family acquired KBI', tag='p', cls='au-htl-card__desc') }}
-              </div>
-            </div>
-            <!-- 2007 empty -->
-            <div class="au-htl__top-cell"></div>
-            <!-- 2008 -->
-            <div class="au-htl__top-cell au-htl__top-cell--filled">
-              <div class="au-htl-card">
-                <div class="au-htl-card__img">
-                  {{ e.image('about.journey.m2008.img', '/static/pics/Galvanized_Steel_Tape.png', alt='Galvanized steel') }}
-                </div>
-                {{ e.text('about.journey.m2008.title', 'Alwar Expansion', tag='p', cls='au-htl-card__title') }}
-                {{ e.rich('about.journey.m2008.desc', 'New plant for galvanized steel tape &amp; wire', tag='p', cls='au-htl-card__desc') }}
-              </div>
-            </div>
-            <!-- 2022 empty -->
-            <div class="au-htl__top-cell"></div>
-            <!-- 2023 -->
-            <div class="au-htl__top-cell au-htl__top-cell--filled">
-              <div class="au-htl-card">
-                <div class="au-htl-card__img">
-                  {{ e.image('about.journey.m2023.img', '/static/pics/Mahindra_Defence_img.jpg', alt='Mahindra Defence') }}
-                </div>
-                {{ e.text('about.journey.m2023.title', 'Defence Sector', tag='p', cls='au-htl-card__title') }}
-                {{ e.text('about.journey.m2023.desc', 'Partnered with Mahindra Defence Systems', tag='p', cls='au-htl-card__desc') }}
-              </div>
-            </div>
-            <!-- 2024 empty -->
-            <div class="au-htl__top-cell"></div>
+    {%- set milestones = [
+      ('1981', 'm1981', '/static/pics/maruti_suzuki_img.png', 'Maruti Suzuki', 'Established', 'Partnered with Maruti Suzuki India Limited', 'where it all began'),
+      ('1995', 'm1995', '/static/pics/volvo_eicher.webp', 'VECV', 'Major Milestone', 'VECV &amp; Escorts Kubota association', ''),
+      ('2005', 'm2005', '/static/pics/real_front.png', 'KBI building', 'Family Takeover', 'Khandelwal family acquired KBI', 'a new chapter'),
+      ('2007', 'm2007', '/static/pics/New_Holland_img.png', 'CNH', 'CNH Industrial', 'Global agri &amp; construction equipment leader', ''),
+      ('2008', 'm2008', '/static/pics/Galvanized_Steel_Tape.png', 'Galvanized steel', 'Alwar Expansion', 'New plant for galvanized steel tape &amp; wire', 'plant no. 2'),
+      ('2022', 'm2022', '/static/pics/kobelco_img.png', 'Kobelco', 'Bold Expansion', 'Kobelco India — leading excavator maker', ''),
+      ('2023', 'm2023', '/static/pics/Mahindra_Defence_img.jpg', 'Mahindra Defence', 'Defence Sector', 'Partnered with Mahindra Defence Systems', ''),
+      ('2024', 'm2024', '/static/pics/eulermotors_img.jpg', 'Euler Motors', 'Future-Ready', 'Euler Motors — entering EV components', 'next: electric'),
+    ] -%}
+    <section id="journey" class="jr" data-inview>
+      <div class="jr__pin">
+        <div class="jr__head">
+          <div>
+            {{ e.text('about.journey.tag', 'Our Journey', tag='p', cls='kbi-kicker') }}
+            <h2 class="kbi-h2">
+              <span class="kbi-rise"><span>{{ e.text('about.journey.h1', 'Four decades,', tag='span', cls='b') }}</span></span>
+              <span class="kbi-rise" style="--d:1"><span>{{ e.text('about.journey.h2', 'one standard.', tag='span', cls='l') }}</span></span>
+            </h2>
           </div>
-
-          <!-- ── Centre line + dots ── -->
-          <div class="au-htl__line-row">
-            <div class="au-htl__line"></div>
-
-            <div class="au-htl__dot-row">
-              <div class="au-htl__dot-wrap"><div class="au-htl__dot"></div><span class="au-htl__year">1981</span></div>
-              <div class="au-htl__dot-wrap"><div class="au-htl__dot"></div><span class="au-htl__year">1995</span></div>
-              <div class="au-htl__dot-wrap"><div class="au-htl__dot"></div><span class="au-htl__year">2005</span></div>
-              <div class="au-htl__dot-wrap"><div class="au-htl__dot"></div><span class="au-htl__year">2007</span></div>
-              <div class="au-htl__dot-wrap"><div class="au-htl__dot"></div><span class="au-htl__year">2008</span></div>
-              <div class="au-htl__dot-wrap"><div class="au-htl__dot"></div><span class="au-htl__year">2022</span></div>
-              <div class="au-htl__dot-wrap"><div class="au-htl__dot"></div><span class="au-htl__year">2023</span></div>
-              <div class="au-htl__dot-wrap"><div class="au-htl__dot"></div><span class="au-htl__year">2024</span></div>
-            </div>
+          <div class="jr__counter" aria-hidden="true">
+            <span class="jr__big" id="jrYear">1981</span>
+            <span class="jr__count"><b id="jrIdx">01</b> / {{ '%02d' % milestones|length }}</span>
           </div>
+        </div>
 
-          <!-- ── Row: bottom content (even items) ── -->
-          <div class="au-htl__bots">
-            <!-- 1981 empty -->
-            <div class="au-htl__bot-cell"></div>
-            <!-- 1995 -->
-            <div class="au-htl__bot-cell au-htl__bot-cell--filled">
-              <div class="au-htl-card au-htl-card--bot">
-                <div class="au-htl-card__img">
-                  {{ e.image('about.journey.m1995.img', '/static/pics/volvo_eicher.webp', alt='VECV') }}
+        <div class="jr__viewport">
+          <ol class="jr__track" id="jrTrack">
+            {% for year, k, img, alt, title, desc, note in milestones %}
+            <li class="jr__m{% if loop.first %} is-on{% endif %}" data-year="{{ year }}">
+              <span class="jr__year">{{ year }}</span>
+              <div class="jr__card">
+                <div class="jr__logo">{{ e.image('about.journey.' ~ k ~ '.img', img, alt=alt) }}</div>
+                <div class="jr__txt">
+                  {{ e.text('about.journey.' ~ k ~ '.title', title, tag='h3', cls='jr__title') }}
+                  {{ e.rich('about.journey.' ~ k ~ '.desc', desc, tag='p', cls='jr__desc') }}
                 </div>
-                {{ e.text('about.journey.m1995.title', 'Major Milestone', tag='p', cls='au-htl-card__title') }}
-                {{ e.rich('about.journey.m1995.desc', 'VECV &amp; Escorts Kubota association', tag='p', cls='au-htl-card__desc') }}
               </div>
-            </div>
-            <!-- 2005 empty -->
-            <div class="au-htl__bot-cell"></div>
-            <!-- 2007 -->
-            <div class="au-htl__bot-cell au-htl__bot-cell--filled">
-              <div class="au-htl-card au-htl-card--bot">
-                <div class="au-htl-card__img">
-                  {{ e.image('about.journey.m2007.img', '/static/pics/New_Holland_img.png', alt='CNH') }}
-                </div>
-                {{ e.text('about.journey.m2007.title', 'CNH Industrial', tag='p', cls='au-htl-card__title') }}
-                {{ e.rich('about.journey.m2007.desc', 'Global agri &amp; construction equipment leader', tag='p', cls='au-htl-card__desc') }}
-              </div>
-            </div>
-            <!-- 2008 empty -->
-            <div class="au-htl__bot-cell"></div>
-            <!-- 2022 -->
-            <div class="au-htl__bot-cell au-htl__bot-cell--filled">
-              <div class="au-htl-card au-htl-card--bot">
-                <div class="au-htl-card__img">
-                  {{ e.image('about.journey.m2022.img', '/static/pics/kobelco_img.png', alt='Kobelco') }}
-                </div>
-                {{ e.text('about.journey.m2022.title', 'Bold Expansion', tag='p', cls='au-htl-card__title') }}
-                {{ e.rich('about.journey.m2022.desc', 'Kobelco India — leading excavator maker', tag='p', cls='au-htl-card__desc') }}
-              </div>
-            </div>
-            <!-- 2023 empty -->
-            <div class="au-htl__bot-cell"></div>
-            <!-- 2024 -->
-            <div class="au-htl__bot-cell au-htl__bot-cell--filled">
-              <div class="au-htl-card au-htl-card--bot">
-                <div class="au-htl-card__img">
-                  {{ e.image('about.journey.m2024.img', '/static/pics/eulermotors_img.jpg', alt='Euler Motors') }}
-                </div>
-                {{ e.text('about.journey.m2024.title', 'Future-Ready', tag='p', cls='au-htl-card__title') }}
-                {{ e.rich('about.journey.m2024.desc', 'Euler Motors — entering EV components', tag='p', cls='au-htl-card__desc') }}
-              </div>
-            </div>
-          </div>
+            </li>
+            {% endfor %}
+          </ol>
+        </div>
 
+        <div class="jr__rail" aria-hidden="true">
+          <div class="jr__line"><span class="jr__fill" id="jrFill"></span></div>
+          <ol class="jr__ticks">
+            {% for m in milestones %}<li style="--x:{{ loop.index0 / (milestones|length - 1) }}"><i></i><span>{{ m[0] }}</span></li>{% endfor %}
+          </ol>
         </div>
       </div>
     </section>
@@ -632,32 +568,24 @@
     </section>
 
     <!-- ══════════════════════════════════════
-         NEWSROOM — Updates & Notices (merged)
-         One home for company news (editable "news"
-         collection) and certifications.
-         • notice-board ticker across the top
-         • featured latest story + dated story cards
-         • certification strip at the bottom
+         NEWSROOM — a notice board
+         • each update is a paper memo taped to the board, numbered
+           like a works notice; the latest is the large one
+         • memos drop in and settle at a slight angle; hover
+           straightens and lifts one
+         • certifications sit underneath as rubber-stamp seals
     ══════════════════════════════════════ -->
-    <section class="kn" id="news">
-        {% if news %}
-        <div class="kn-ticker" aria-hidden="true">
-            <span class="kn-ticker__tag"><i></i>Notice board</span>
-            <div class="kn-ticker__viewport">
-                <div class="kn-ticker__track">
-                    {% for _ in range(2) %}{% for n in news[:6] %}<span class="kn-ticker__item"><b>{{ n.date }}</b>{{ n.title }}</span>{% endfor %}{% endfor %}
-                </div>
-            </div>
-        </div>
-        {% endif %}
-
-        <div class="kn-inner">
-            <header class="kn-head">
+    <section class="nw" id="news" data-inview>
+        <div class="nw__inner">
+            <header class="nw__head">
                 <div>
-                    {{ e.text('home.news.eyebrow', 'Newsroom', tag='p', cls='kn-eyebrow') }}
-                    {{ e.rich('home.news.title', 'Updates &amp; Notices', tag='h2', cls='kn-title') }}
+                    {{ e.text('home.news.eyebrow', 'Newsroom', tag='p', cls='kbi-kicker') }}
+                    <h2 class="kbi-h2">
+                        <span class="kbi-rise"><span>{{ e.text('home.news.h1', 'Updates', tag='span', cls='b') }}</span></span>
+                        <span class="kbi-rise" style="--d:1"><span>{{ e.text('home.news.h2', '& notices.', tag='span', cls='l') }}</span></span>
+                    </h2>
                 </div>
-                {{ e.text('home.news.intro', 'Milestones, certifications and announcements from our Faridabad and Alwar plants.', tag='p', cls='kn-intro') }}
+                {{ e.text('home.news.intro', 'Milestones, certifications and announcements from our Faridabad and Alwar plants.', tag='p', cls='nw__intro') }}
             </header>
 
             {% if is_admin %}
@@ -667,21 +595,20 @@
             </div>
             {% endif %}
 
-            {% set side = [news|length - 1, 3]|min %}
-            <div class="kn-grid" style="--side:{{ side if side > 0 else 1 }}">
+            <div class="nw__board">
                 {% for n in news %}
-                {% set parts = (n.date or '').split(' ') %}
-                <article class="kn-story{% if loop.first %} kn-story--lead{% endif %}{% if loop.index > 4 %} kn-story--more{% endif %}" data-edit-card data-collection="news" data-id="{{ n.id }}" data-name="{{ n.title }}" style="--i:{{ loop.index0 }}">
-                    <div class="kn-cal" aria-hidden="true">
-                        <span class="kn-cal__m">{{ parts[0] }}</span>
-                        <span class="kn-cal__y">{{ parts[-1] if parts|length > 1 else '' }}</span>
-                    </div>
-                    <div class="kn-story__body">
-                        {% if loop.first %}<span class="kn-pill"><i></i>Latest</span>{% endif %}
-                        <span class="kn-story__date" data-edit-field="date">{{ n.date }}</span>
-                        <p class="kn-story__title" data-edit-field="title">{{ n.title }}</p>
-                    </div>
-                    <span class="kn-story__no" aria-hidden="true">{{ '%02d' % loop.index }}</span>
+                <article class="nw__memo{% if loop.first %} nw__memo--lead{% endif %}{% if loop.index > 5 %} nw__memo--more{% endif %}" data-edit-card data-collection="news" data-id="{{ n.id }}" data-name="{{ n.title }}"
+                         style="--d:{{ loop.index0 }}; --r:{{ [-1.6, 1.4, -0.8, 1.9, -1.2][loop.index0 % 5] }}deg">
+                    <span class="nw__tape" aria-hidden="true"></span>
+                    <header class="nw__memo-top">
+                        <span>Notice № {{ '%02d' % loop.index }}</span>
+                        <span class="nw__date" data-edit-field="date">{{ n.date }}</span>
+                    </header>
+                    <p class="nw__title" data-edit-field="title">{{ n.title }}</p>
+                    <footer class="nw__memo-foot" aria-hidden="true">
+                        <span>KBI · Newsroom</span>
+                        {% if loop.first %}<span class="nw__latest">Latest</span>{% endif %}
+                    </footer>
                     {% if is_admin %}
                     <div class="card-edit-toolbar" data-edit-only hidden>
                         <button type="button" class="admin-btn admin-btn--del" data-action="delete">Delete</button>
@@ -692,32 +619,43 @@
             </div>
 
             {% if certifications %}
-            <div class="kn-certs">
-                <p class="kn-certs__label">Certified to</p>
-                <div class="kn-certs__row">
+            <div class="nw__certs">
+                <p class="nw__certs-label">Certified to</p>
+                <div class="nw__stamps">
                     {% for c in certifications %}
-                    <a class="kn-cert" href="/certifications">
-                        <span class="kn-cert__thumb"><img src="{{ c.image }}" alt="{{ c.badge }}"></span>
-                        <span class="kn-cert__text">
-                            <span class="kn-cert__name">{{ c.badge }}</span>
-                            <span class="kn-cert__sub">{{ c.heading }}</span>
-                        </span>
+                    {% set num = (c.badge or '').replace('ISO','').split(':')[0].strip() %}
+                    <a class="nw__stamp" href="/certifications" style="--r:{{ [-6, 4, -2][loop.index0 % 3] }}deg">
+                        <svg viewBox="0 0 120 120" aria-hidden="true">
+                            <defs><path id="stampPath{{ loop.index }}" d="M60 60 m-44 0 a44 44 0 1 1 88 0 a44 44 0 1 1 -88 0"/></defs>
+                            <circle cx="60" cy="60" r="56" class="o"/><circle cx="60" cy="60" r="33" class="i"/>
+                            <text><textPath href="#stampPath{{ loop.index }}">{{ (c.heading or '')|upper }} · {{ (c.badge or '')|upper }} ·</textPath></text>
+                        </svg>
+                        <span class="nw__stamp-mid"><small>ISO</small><b>{{ num }}</b></span>
+                        <span class="kbi-sr">{{ c.badge }} — {{ c.heading }}</span>
                     </a>
                     {% endfor %}
                 </div>
-                <a class="kn-certs__link" href="/certifications">View certificates <span aria-hidden="true">→</span></a>
+                <a class="kbi-link nw__certs-link" href="/certifications">View certificates →</a>
             </div>
             {% endif %}
         </div>
     </section>
 
     <!-- ═══════════════════════════════════════════════════
-         5. MEET OUR TEAM  — horizontal 3-column
+         OUR TEAM — staff ID badges on lanyards
+         • each person is a works ID card hanging from a rail
+         • cards drop in on their straps and settle with a small
+           swing; hovering swings a card and warms the portrait
     ═══════════════════════════════════════════════════ -->
-    <section class="au-team" id="leadership">
-      <div class="au-team__inner">
-        {{ e.text('about.team.tag', 'Meet Our Team', tag='p', cls='au-section-tag reveal-au') }}
-        {{ e.text('about.team.heading', 'Our Team', tag='h2', cls='au-team__heading reveal-au') }}
+    <section class="tm" id="leadership" data-inview>
+      <div class="tm__inner">
+        <header class="tm__head">
+          {{ e.text('about.team.tag', 'Meet Our Team', tag='p', cls='kbi-kicker') }}
+          <h2 class="kbi-h2">
+            <span class="kbi-rise"><span>{{ e.text('about.team.h1', 'The people', tag='span', cls='b') }}</span></span>
+            <span class="kbi-rise" style="--d:1"><span>{{ e.text('about.team.h2', 'behind every part.', tag='span', cls='l') }}</span></span>
+          </h2>
+        </header>
 
         {% if is_admin %}
         <div class="admin-grid-actions" data-edit-only hidden style="margin-bottom:16px;">
@@ -726,40 +664,102 @@
         </div>
         {% endif %}
 
-        <div class="au-team-grid">
+        <div class="tm__rail" aria-hidden="true"></div>
+        <ul class="tm__badges">
           {% for m in team %}
-          <div class="au-member reveal-au" data-edit-card data-collection="team" data-id="{{ m.id }}" data-name="{{ m.name }}">
-            <div class="au-member__photo-wrap img-slot" data-image-slot>
-              <img src="{{ m.image }}" alt="{{ m.name }}" data-edit-image{% if not m.image %} hidden{% endif %}>
+          <li class="tm__badge" data-edit-card data-collection="team" data-id="{{ m.id }}" data-name="{{ m.name }}" style="--d:{{ loop.index0 }}; --r:{{ [-2, 1.5, -1, 2][loop.index0 % 4] }}deg">
+            <span class="tm__strap" aria-hidden="true"></span>
+            <div class="tm__card">
+              <span class="tm__slot" aria-hidden="true"></span>
+              <div class="tm__band" aria-hidden="true">
+                <img src="{{ url_for('static', filename='pics/KBI_logo.png') }}" alt="">
+                <span>Staff</span>
+                <span>№ {{ '%03d' % loop.index }}</span>
+              </div>
+              <div class="tm__photo img-slot" data-image-slot>
+                <img src="{{ m.image }}" alt="{{ m.name }}" loading="lazy" data-edit-image{% if not m.image %} hidden{% endif %}>
+                {% if is_admin %}
+                <button type="button" class="img-del" data-edit-only hidden title="Delete image">&times;</button>
+                <button type="button" class="img-uploader"{% if m.image %} hidden{% endif %}><span class="img-uploader__icon">&#43;</span><span class="img-uploader__text">Upload photo</span></button>
+                {% endif %}
+              </div>
+              <h3 class="tm__name" data-edit-field="name">{{ m.name }}</h3>
+              <p class="tm__role" data-edit-field="role">{{ m.role }}</p>
+              <p class="tm__bio" data-edit-field="bio">{{ m.bio }}</p>
+              <div class="tm__code" aria-hidden="true"><i></i><span>KBI-{{ '%04d' % loop.index }}</span></div>
               {% if is_admin %}
-              <button type="button" class="img-del" data-edit-only hidden title="Delete image">&times;</button>
-              <button type="button" class="img-uploader"{% if m.image %} hidden{% endif %}><span class="img-uploader__icon">&#43;</span><span class="img-uploader__text">Upload photo</span></button>
+              <div class="card-edit-toolbar" data-edit-only hidden>
+                <button type="button" class="admin-btn admin-btn--del" data-action="delete">Delete</button>
+              </div>
               {% endif %}
             </div>
-            <h3 class="au-member__name" data-edit-field="name">{{ m.name }}</h3>
-            <p class="au-member__role" data-edit-field="role">{{ m.role }}</p>
-            <p class="au-member__bio" data-edit-field="bio">{{ m.bio }}</p>
-            {% if is_admin %}
-            <div class="card-edit-toolbar" data-edit-only hidden>
-              <button type="button" class="admin-btn admin-btn--del" data-action="delete">Delete</button>
-            </div>
-            {% endif %}
-          </div>
+          </li>
           {% endfor %}
-        </div>
+        </ul>
       </div>
     </section>
 
     <!-- ══════════════════════════════════════
-         CTA
+         CONTACT — quick enquiry
+         • left: big split headline + direct lines
+         • right: a navy enquiry card that posts to /submit-contact;
+           underlined fields with floating labels, a "what do you
+           need" choice, and an in-place thank-you state
     ══════════════════════════════════════ -->
-    <section class="cta-section" id="contact">
-        {{ e.text('home.cta.label', '🤝 Work With Us', tag='span', cls='section-label centered') }}
-        {{ e.text('home.cta.title', 'Ready to Partner with KBI?', tag='h2', cls='section-title centered') }}
-        <p style="color:var(--color-text-muted);max-width:480px;margin:.75rem auto 0;font-size:.98rem;line-height:1.7;text-align:center;" data-block="home.cta.desc" data-block-text>{{ block_value('home.cta.desc', 'Join the many OEMs across India who trust KBI for precision components, on-time delivery and consistent quality.') }}</p>
-        <div class="cta-btns">
-            <a href="/contact_us" class="cta-btn primary">Get In Touch</a>
-            <a href="https://storage.googleapis.com/kbi-catalogues/product_catalogue.pdf" target="_blank" rel="noopener noreferrer" class="cta-btn outline">Download Catalogue</a>
+    <section class="ct" id="contact" data-inview>
+        <div class="ct__inner">
+            <div class="ct__main">
+                {{ e.text('home.cta.label2', 'Start a project', tag='p', cls='kbi-kicker') }}
+                <h2 class="ct__title">
+                    <span class="kbi-rise"><span>{{ e.text('home.cta.t1', "Let's build", tag='span', cls='b') }}</span></span>
+                    <span class="kbi-rise" style="--d:1"><span>{{ e.text('home.cta.t2', 'something precise.', tag='span', cls='l') }}</span></span>
+                </h2>
+                <p class="ct__desc" data-block="home.cta.desc" data-block-text>{{ block_value('home.cta.desc', 'Join the many OEMs across India who trust KBI for precision components, on-time delivery and consistent quality.') }}</p>
+                <dl class="ct__lines">
+                    <div><dt>Call</dt><dd><a href="tel:+919811181125">+91 98111 81125</a></dd></div>
+                    <div><dt>Write</dt><dd><a href="mailto:info@khandelwalbusar.com">info@khandelwalbusar.com</a></dd></div>
+                    <div><dt>Plants</dt><dd>Faridabad, Haryana<br>Alwar, Rajasthan</dd></div>
+                </dl>
+                <a href="https://storage.googleapis.com/kbi-catalogues/product_catalogue.pdf" target="_blank" rel="noopener noreferrer" class="kbi-link">Download the catalogue (PDF) ↓</a>
+            </div>
+
+            <div class="ct__card" data-reveal>
+                <form class="ct__form" id="homeEnquiry" novalidate>
+                    <div class="ct__form-top">
+                        <span>Quick enquiry</span>
+                        <span>Fields marked * are required</span>
+                    </div>
+
+                    <fieldset class="ct__need">
+                        <legend>What do you need?</legend>
+                        <label><input type="radio" name="need" value="Sheet metal parts" checked><span>Sheet metal parts</span></label>
+                        <label><input type="radio" name="need" value="Fabrication &amp; assembly"><span>Fabrication &amp; assembly</span></label>
+                        <label><input type="radio" name="need" value="Galvanised tape &amp; wire"><span>Galvanised tape &amp; wire</span></label>
+                        <label><input type="radio" name="need" value="Something else"><span>Something else</span></label>
+                    </fieldset>
+
+                    <div class="ct__grid">
+                        <label class="ct__field"><input name="name" type="text" autocomplete="name" placeholder=" " required><span>Name *</span></label>
+                        <label class="ct__field"><input name="company" type="text" autocomplete="organization" placeholder=" "><span>Company</span></label>
+                        <label class="ct__field"><input name="email" type="email" autocomplete="email" placeholder=" " required><span>Email *</span></label>
+                        <label class="ct__field"><input name="phone" type="tel" autocomplete="tel" placeholder=" "><span>Phone</span></label>
+                        <label class="ct__field ct__field--wide"><textarea name="message" rows="3" placeholder=" " required></textarea><span>Part, quantity, timeline *</span></label>
+                    </div>
+
+                    <div class="ct__send">
+                        <button type="submit" class="kbi-btn kbi-btn--light">Send enquiry
+                            <span class="kbi-btn__dot"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>
+                        <p class="ct__status" role="status" aria-live="polite"></p>
+                    </div>
+                </form>
+
+                <div class="ct__done" hidden>
+                    <svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24"/><path d="M15 27l7 7 15-16"/></svg>
+                    <h3>Thank you.</h3>
+                    <p>Your enquiry is on its way to our team.</p>
+                    <button type="button" class="kbi-link" data-ct-again>Send another</button>
+                </div>
+            </div>
         </div>
     </section>
 
@@ -767,5 +767,6 @@
     {% include 'admin_bar.html' %}
     <script src="{{ url_for('static', filename='scripts.js') }}"></script>
     <script src="{{ url_for('static', filename='home_about.js') }}"></script>
+    <script src="{{ url_for('static', filename='home_v2.js') }}"></script>
 </body>
 </html>

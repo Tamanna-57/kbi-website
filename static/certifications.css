@@ -61,7 +61,7 @@
 }
 
 .ch-hero__title {
-  font-family: 'EB Garamond', Georgia, serif;
+  font-family: 'Inter', system-ui, sans-serif;
   font-size: clamp(3rem, 7vw, 5.5rem);
   font-weight: 500;
   line-height: 1.1;
@@ -172,7 +172,7 @@
 }
 
 .ch-cert__heading {
-  font-family: 'EB Garamond', Georgia, serif;
+  font-family: 'Inter', system-ui, sans-serif;
   font-size: clamp(2rem, 3.5vw, 3rem);
   font-weight: 500;
   color: var(--ch-text);
@@ -261,7 +261,7 @@
 }
 
 .ch-awards__title {
-  font-family: 'EB Garamond', Georgia, serif;
+  font-family: 'Inter', system-ui, sans-serif;
   font-size: clamp(2rem, 4vw, 3rem);
   font-weight: 500;
   color: #fff;
@@ -308,7 +308,7 @@
 }
 
 .ch-award-card__year {
-  font-family: 'EB Garamond', Georgia, serif;
+  font-family: 'Inter', system-ui, sans-serif;
   font-size: 2.2rem;
   font-weight: 500;
   color: var(--ch-amber2);
@@ -330,7 +330,7 @@
 .ch-award-card__icon svg { width: 20px; height: 20px; }
 
 .ch-award-card__title {
-  font-family: 'EB Garamond', Georgia, serif;
+  font-family: 'Inter', system-ui, sans-serif;
   font-size: 1.55rem;
   font-weight: 600;
   color: #fff;

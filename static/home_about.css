@@ -62,7 +62,7 @@
 }
 
 .au-story__heading {
-  font-family: 'EB Garamond', Georgia, serif;
+  font-family: 'Inter', system-ui, sans-serif;
   font-size: clamp(2rem, 3.8vw, 3rem);
   font-weight: 600;
   line-height: 1.15;
@@ -337,7 +337,7 @@ body.edit-mode .kd-card__value { margin-top: .4rem; }
 }
 
 .au-journey__heading {
-  font-family: 'EB Garamond', Georgia, serif;
+  font-family: 'Inter', system-ui, sans-serif;
   font-size: clamp(2rem, 4vw, 3rem);
   font-weight: 600;
   color: #fff;
@@ -541,7 +541,7 @@ body.edit-mode .kd-card__value { margin-top: .4rem; }
 }
 
 .au-team__heading {
-  font-family: 'EB Garamond', Georgia, serif;
+  font-family: 'Inter', system-ui, sans-serif;
   font-size: clamp(2rem, 4vw, 3rem);
   font-weight: 600;
   color: var(--au-text);

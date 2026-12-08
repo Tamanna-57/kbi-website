@@ -57,7 +57,7 @@
 }
 
 .mach-hero__title {
-  font-family: 'EB Garamond', Georgia, serif;
+  font-family: 'Inter', system-ui, sans-serif;
   font-size: clamp(2.8rem, 5.5vw, 5rem);
   font-weight: 500;
   line-height: 1.06;
@@ -389,7 +389,7 @@
 .machine-card:hover .quantity-label { color: rgba(255,255,255,.8); }
 
 .quantity-number {
-  font-family: 'EB Garamond', Georgia, serif;
+  font-family: 'Inter', system-ui, sans-serif;
   font-size: 1.2rem;
   font-weight: 600;
   color: var(--m-navy);

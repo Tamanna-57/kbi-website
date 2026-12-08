@@ -123,7 +123,8 @@ def index():
     return render_template('index_kbi.html', active_page='home',
                            news=store.list_items('news'),
                            certifications=store.list_items('certifications')[:3],
-                           team=store.list_items('team'))
+                           team=store.list_items('team'),
+                           products=store.list_items('products'))
 
 # The About page was merged into the home page; keep old links working.
 @app.route('/about_us')
