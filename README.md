@@ -146,8 +146,8 @@ Every section, the header bar, the menu and the footer share one content column 
 | Hero | `#hero` | Plant video in a rounded frame at the footage's own 3:2 ratio (never cropped), split headline, 4-sector strip and a pause button. On tablets and phones the copy sits below the video |
 | Our Story | `#story` | Founding story with a tall photo and two stacked photos |
 | Inside KBI | `#inside-kbi` | Values, mission and key numbers grid (see below) |
-| We Care | `#weCare` | Three commitments behind one segmented switch and one wide photo frame (see below) |
-| Our Technologies | `#technologies` | Photo mosaic of the six in-house capabilities (see below) |
+| We Care | `#weCare` | Approach-style list (see below) |
+| Our Technologies | `#technologies` | Editorial numbered list of six capabilities (see below) |
 | Products | `#our-products` | Catalogue cards from the `products` collection with sector filters. Two rows show (as many cards as the grid has columns); the rest are on `/products` |
 | Our Journey | `#journey` | Odometer timeline (see below) |
 | Customers ticker | `#customers-ticker` | Logo marquee |
@@ -176,21 +176,23 @@ Full-height portraits sit side by side. The hovered or focused panel widens, bri
 
 ### "We Care" section
 
-A centred heading, a segmented switch (**Sustainability**, **Innovation**, **Our Impact**) and one wide 21:9 photo frame. The photo crossfades per commitment, and a white caption card in its corner carries the line and a figure.
+The left side is a 4:3 image card. The right side is a list of three items: **Sustainability**, **Innovation** and **Our Impact**. Each title has an arrow in a circle on the right and a divider line below it.
 
-- **Autoplay:** a gold hairline fills along the active pill, then the next one opens. It pauses on hover or focus, while the section is off screen, in admin Edit mode and for reduced motion.
-- **Controls:** click a pill, or press ←/→/Home/End on the switch.
-- **Timing:** `--wc-dur` on `.wc` in `home_v2.css` (default `6s`).
-- **Editable keys:** `home.wecare.kicker`, `.h1`, `.h2`, `.intro`, and per commitment `home.wecare.pill{1,2,3}.label`, `.detail`, `.stat`, `.statlabel` and `.img` (defaults `static/pics/wecare_*.webp`).
-- **Phones:** the frame turns 4:3 and the caption card sits under the photo.
+- **Opening:** the active item opens to show about two lines of description, with a figure and a small caption on the right. Its arrow circle turns navy, and a navy progress line fills under it. When the line is full, the next item opens.
+- **Selecting:** mouse movement over an item, a click or tap, or keyboard focus with Enter/Space selects it. Items are **not links**, so selecting one never leaves the page. Hover switching is briefly locked while an item opens or closes, so rows don't flicker as the heights change.
+- **Pausing:** auto-advance pauses while the pointer is over the list, while the section is off screen, and in admin Edit mode.
+- **Timing:** change `DURATION` in `static/scripts.js` (milliseconds per item, default `5000`).
+- **Look:** colour tokens `--wc-bg`, `--wc-ink`, `--wc-muted`, `--wc-rule`, `--wc-accent` (navy, set in `home_v2.css`), `--wc-circle-bg` and `--wc-circle-rule` live on `.we-care-banner` in `style_kbi.css`.
+- **Editable keys:** `home.wecare.pill{1,2,3}.label`, `.detail` (description), `.stat` (figure), `.statlabel` (caption) and `.img`. The default images are `static/pics/wecare_*.webp`, cropped to 4:3.
+- **Layout:** below 1200px the figure sits under the description, and below 900px the image stacks above the list.
 
-### Our Technologies mosaic
+### Our Technologies list
 
-Six capability tiles on navy: Tooling as the large feature tile, Machining, Press Operations, Welding and Cutting as four smaller tiles, and Fabrication & Assembly as a wide panorama. Every tile links to `/processes`.
+A large "Technologies" title with a count on the right, a hairline, a short intro and six numbered rows (Tooling, Machining, Press Operations, Welding, Cutting, Fabrication & Assembly). Each row links to `/processes`.
 
-- **Hover / keyboard focus:** the photo brightens, the short description rises in (always shown on the two large tiles) and the corner arrow fills.
-- **Editable keys:** `home.tech.title` (kicker), `home.tech.h1`, `home.tech.h2`, `home.tech.intro`, and per tile `home.tech.item1`–`item6` (name), `.desc` and `.img`. In Edit mode the tile link is switched off, so text and photos can be edited.
-- **Phones:** two columns, with the feature and panorama tiles full width.
+- **Hover / keyboard focus:** a navy bar grows down from the top of the row and the text turns pale gold. It lifts back up when the pointer leaves.
+- **Editable keys:** `home.tech.title`, `home.tech.count`, `home.tech.intro` and `home.tech.item1`–`item6`. In Edit mode the rows don't navigate and the bar is switched off, so names can be edited.
+- **Look:** tokens `--tl-bg`, `--tl-ink`, `--tl-rule`, `--tl-bar` and `--tl-hi` on `.tl` in `style_kbi.css`, under `OUR TECHNOLOGIES`.
 
 ### "Inside KBI" grid
 

@@ -139,6 +139,89 @@ document.addEventListener("DOMContentLoaded", () => {
     io.observe(trackWrap);
   })();
 
+  /* ── 7b. WE CARE — "Our Approach" list ─────────────────
+     Active item turns dark and its progress line fills; when full
+     the next item takes over. Hover / focus selects an item.
+     Image card crossfades to match.                              */
+  (() => {
+    const section = document.getElementById("weCare");
+    if (!section) return;
+    const items  = [...section.querySelectorAll(".we-care-item")];
+    const slides = [...section.querySelectorAll(".we-care-slide")];
+    if (!items.length) return;
+
+    const DURATION = 5000;   // ms per item (matches CSS --wc-dur)
+    section.style.setProperty("--wc-dur", DURATION + "ms");
+    let current = 0, timer = null, hovering = false, visible = false;
+
+    const editing = () => document.body.classList.contains("edit-mode");
+
+    function activate(i) {
+      current = (i + items.length) % items.length;
+      items.forEach((el, k) => {
+        if (k === current) {
+          // snap the line back to 0, then let it fill again
+          const bar = el.querySelector(".we-care-progress");
+          el.classList.remove("is-active");
+          if (bar) { bar.style.transition = "none"; bar.style.transform = "scaleX(0)"; void bar.offsetWidth; bar.style.transition = ""; bar.style.transform = ""; }
+          el.classList.add("is-active");
+        } else {
+          el.classList.remove("is-active");
+        }
+      });
+      items.forEach((el, k) => el.setAttribute("aria-expanded", k === current ? "true" : "false"));
+      slides.forEach((el, k) => el.classList.toggle("is-active", k === current));
+      schedule();
+    }
+
+    function schedule() {
+      clearTimeout(timer);
+      if (!visible) return;
+      timer = setTimeout(() => {
+        if (hovering || editing()) { schedule(); return; }
+        activate(current + 1);
+      }, DURATION);
+    }
+
+    // Opening an item changes row heights, so the list moves under a still
+    // pointer. Only switch on real pointer movement, and hold briefly while
+    // the open/close animation runs, so items don't flicker back and forth.
+    let lockUntil = 0;
+    const select = (i) => {
+      if (i === current) return;
+      lockUntil = performance.now() + 650;
+      activate(i);
+    };
+    items.forEach((el, i) => {
+      el.addEventListener("pointermove", (ev) => {
+        if (ev.pointerType !== "mouse") return;
+        if (!ev.movementX && !ev.movementY) return;
+        if (performance.now() < lockUntil) return;
+        select(i);
+      });
+      el.addEventListener("click",   () => select(i));          // tap / click: select only, no navigation
+      el.addEventListener("focus",   () => select(i));
+      el.addEventListener("keydown", (ev) => {
+        if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); select(i); }
+      });
+    });
+    const list = section.querySelector(".we-care-list");
+    list.addEventListener("mouseenter", () => { hovering = true; });
+    list.addEventListener("mouseleave", () => { hovering = false; });
+
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          section.classList.add("is-in");
+          if (!visible) { visible = true; activate(current); }
+        } else if (visible) {
+          visible = false; clearTimeout(timer);
+        }
+      });
+    }, { threshold: 0.3 });
+    io.observe(section);
+  })();
+
   /* ── 7c. NEWSROOM — stagger the story cards in on scroll ── */
   (() => {
     const kn = document.querySelector(".kn");

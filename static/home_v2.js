@@ -1,4 +1,4 @@
-/* KBI — home page: hero video, we care tabs, product catalogue, journey odometer, team panels, enquiry form. */
+/* KBI — home page: hero video, product catalogue, journey odometer, team panels, enquiry form. */
 (() => {
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const editing = () => document.body.classList.contains("edit-mode");
@@ -35,54 +35,6 @@
     };
     addEventListener("scroll", () => { if (!t) { t = true; requestAnimationFrame(onScroll); } }, { passive: true });
     onScroll();
-  }
-
-  /* ── WE CARE: tabs switch the frame's photo and caption; autoplay
-        fills the active tab and moves on. Pauses on hover / focus,
-        off-screen, in admin edit mode and for reduced motion. ─────── */
-  const wc = document.getElementById("weCare");
-  if (wc) {
-    const tabs = [...wc.querySelectorAll(".wc__tab")];
-    const slides = [...wc.querySelectorAll(".wc__slide")];
-    const copies = [...wc.querySelectorAll(".wc__copy")];
-    let cur = 0, inView = false, hover = false;
-    function go(i, focus) {
-      cur = (i + tabs.length) % tabs.length;
-      tabs.forEach((t, k) => {
-        const on = k === cur;
-        t.classList.toggle("is-on", on);
-        t.setAttribute("aria-selected", on ? "true" : "false");
-        t.tabIndex = on ? 0 : -1;
-      });
-      slides.forEach((el, k) => el.classList.toggle("is-on", k === cur));
-      copies.forEach((el, k) => el.classList.toggle("is-on", k === cur));
-      const fill = tabs[cur].querySelector(".wc__fill");   // restart the timer line
-      if (fill) { fill.style.animation = "none"; void fill.offsetWidth; fill.style.animation = ""; }
-      if (focus) tabs[cur].focus();
-    }
-    tabs.forEach((t, i) => {
-      t.addEventListener("click", () => go(i));
-      t.querySelector(".wc__fill").addEventListener("animationend", () => go(cur + 1));
-      t.addEventListener("keydown", ev => {
-        const k = { ArrowRight: 1, ArrowLeft: -1 }[ev.key];
-        if (k) { ev.preventDefault(); go(cur + k, true); }
-        if (ev.key === "Home") { ev.preventDefault(); go(0, true); }
-        if (ev.key === "End") { ev.preventDefault(); go(tabs.length - 1, true); }
-      });
-    });
-    const sync = () => {
-      wc.classList.toggle("is-auto", !reduce && !editing());
-      wc.classList.toggle("is-paused", !inView || hover || wc.contains(document.activeElement));
-    };
-    const frame = wc.querySelector(".wc__frame"), bar = wc.querySelector(".wc__tabs");
-    [frame, bar].forEach(el => {
-      el.addEventListener("mouseenter", () => { hover = true; sync(); });
-      el.addEventListener("mouseleave", () => { hover = false; sync(); });
-    });
-    wc.addEventListener("focusin", sync); wc.addEventListener("focusout", () => setTimeout(sync));
-    new IntersectionObserver(([en]) => { inView = en.isIntersecting; sync(); }, { threshold: .35 }).observe(wc);
-    new MutationObserver(sync).observe(document.body, { attributes: true, attributeFilter: ["class"] });
-    sync();
   }
 
   /* ── PRODUCTS: sector chips filter the catalogue; two rows of cards
