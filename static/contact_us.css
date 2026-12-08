@@ -392,3 +392,76 @@
   .cu-hero { padding: 4rem 1.5rem 3rem; }
   .cu-container { padding: 0 1.2rem; }
 }
+
+/* ══════════════════════════════════════════════════════
+   DESIGN-SYSTEM ALIGNMENT
+   Same sections (hero, client logos, form + newsletter, contact
+   cards, maps); colour, type, fields and buttons follow brand.css.
+   ══════════════════════════════════════════════════════ */
+.cu-container { max-width: none; width: min(100% - 2 * var(--kbi-gutter), var(--kbi-content)); padding: 0; box-sizing: border-box; }
+
+.cu-hero {
+  display: block; min-height: 0; background: var(--kbi-navy);
+  padding: clamp(9rem, 16vh, 10.5rem) 0 clamp(4rem, 8vw, 6rem);
+}
+.cu-hero::before { background: radial-gradient(60% 70% at 85% 10%, rgba(36,56,110,.55), rgba(19,34,64,0) 70%); background-size: auto; }
+.cu-hero__content {
+  max-width: none; width: min(100% - 2 * var(--kbi-gutter), var(--kbi-content)); margin: 0 auto; text-align: left;
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 26rem); gap: 1.5rem clamp(2rem, 6vw, 6rem); align-items: end;
+}
+.cu-hero__kicker { color: var(--kbi-gold-2); margin-bottom: 1rem; }
+.cu-hero__title { margin: 0; font-size: clamp(2.8rem, 6vw, 5.4rem); font-weight: 700; line-height: .98; letter-spacing: -.055em; color: #fff; }
+.cu-hero__sub { margin: 0; max-width: none; text-align: left; font-size: 1.02rem; line-height: 1.65; color: rgba(255,255,255,.72); }
+
+.cu-logos { background: #fff; border: 0; }
+.cu-logos__inner img { filter: grayscale(1); opacity: .7; transition: filter .4s ease, opacity .4s ease; }
+.cu-logos__inner img:hover { filter: none; opacity: 1; transform: none; }
+
+.cu-main { background: var(--kbi-beige); padding: var(--kbi-sy) 0 clamp(2rem, 4vw, 3rem); }
+.cu-main__grid { gap: clamp(1.5rem, 4vw, 3.5rem); }
+.cu-form { gap: .75rem; }
+.cu-form input, .cu-form textarea {
+  box-sizing: border-box; padding: .95rem 1.1rem; border-radius: 14px;
+  border: 1px solid var(--kbi-rule); background: #fff; color: var(--kbi-navy);
+  font: 400 .95rem/1.4 var(--kbi-sans);
+  transition: border-color .3s ease, box-shadow .3s ease;
+}
+.cu-form input::placeholder, .cu-form textarea::placeholder { color: #8a91a3; }
+.cu-form input:focus, .cu-form textarea:focus { border-color: var(--kbi-navy); background: #fff; box-shadow: 0 0 0 3px rgba(19,34,64,.08); }
+.cu-btn {
+  height: 48px; padding: 0 1.6rem; border-radius: 999px; letter-spacing: -.01em;
+  font: 500 .92rem/1 var(--kbi-sans);
+}
+.cu-btn--form { margin-top: .5rem; background: var(--kbi-navy); color: var(--kbi-beige); }
+.cu-btn--form:hover { background: var(--kbi-navy-3); transform: none; }
+
+.cu-newsletter {
+  background: var(--kbi-navy); border: 0; border-radius: var(--kbi-radius); box-shadow: none;
+  padding: clamp(1.75rem, 3vw, 2.5rem);
+}
+.cu-newsletter__title { margin: 0; font-size: 1.6rem; font-weight: 700; letter-spacing: -.04em; }
+.cu-newsletter__body { margin: 0; font-size: .95rem; line-height: 1.6; color: rgba(255,255,255,.7); }
+.cu-newsletter__input { box-sizing: border-box; height: 48px; border-radius: 999px; padding: 0 1.2rem; border: 1px solid rgba(255,255,255,.25); background: transparent; }
+.cu-newsletter__btn {
+  height: 48px; border-radius: 999px; background: var(--kbi-beige); color: var(--kbi-navy);
+  font: 500 .92rem/1 var(--kbi-sans);
+}
+.cu-newsletter__btn:hover { background: #fff; }
+
+.cu-info { background: var(--kbi-beige); padding: clamp(1.5rem, 3vw, 2rem) 0; }
+.cu-info__grid { gap: clamp(1rem, 2vw, 1.5rem); }
+.cu-info-card { border-top: 0; border-radius: var(--kbi-radius); box-shadow: none; padding: clamp(1.5rem, 2.5vw, 2rem); }
+.cu-info-card:hover { transform: none; box-shadow: 0 30px 50px -34px rgba(19,34,64,.45); }
+.cu-info-card__icon { width: 44px; height: 44px; border-radius: 50%; background: none; border: 1px solid rgba(19,34,64,.2); color: var(--kbi-navy); }
+.cu-info-card__icon svg { width: 18px; height: 18px; }
+.cu-info-card__head { margin: 0 0 .6rem; font-size: 1.05rem; font-weight: 600; letter-spacing: -.02em; color: var(--kbi-navy); }
+.cu-info-card__head::after { display: none; }
+.cu-info-card__body { margin: 0; font-size: .9rem; line-height: 1.65; color: var(--kbi-soft); }
+
+.cu-maps { background: var(--kbi-beige); padding: clamp(2rem, 4vw, 3rem) 0 var(--kbi-sy); }
+.cu-maps__grid { gap: clamp(1rem, 2vw, 1.5rem); }
+.cu-map-item__label { margin: 0 0 .9rem; font: 400 .72rem/1.2 var(--kbi-mono); letter-spacing: .14em; color: var(--kbi-gold); }
+.cu-map-item iframe { border-radius: var(--kbi-radius); box-shadow: none; height: 380px; }
+@media (max-width: 860px) {
+  .cu-hero__content { grid-template-columns: 1fr; }
+}

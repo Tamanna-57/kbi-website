@@ -6,165 +6,150 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Processes - KBI</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Caveat:wght@500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
     <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='processes.css') }}">
 </head>
-<body>
+<body class="pl-page">
     <header>{% include 'navigation.html' %}</header>
 
-    <!-- ── HERO (video) ─────────────────────────────── -->
-    <section class="proc-hero" data-hero>
-        <video autoplay loop muted playsinline class="proc-hero__video">
-            <source src="{{ url_for('static', filename='pics/plant_floor_3x2.mp4') }}" type="video/mp4">
-        </video>
-        <div class="proc-hero__overlay"></div>
-        <div class="proc-hero__content">
-            <p class="proc-hero__eyebrow">⚙ Manufacturing Excellence</p>
-            <h1 class="proc-hero__title">Our Manufacturing<br>Processes</h1>
-            <p class="proc-hero__sub">State-of-the-art technology and precision engineering — five core processes that power India's industry.</p>
-            <a href="#proc-list" class="proc-hero__cta">Explore Capabilities <span>↓</span></a>
-        </div>
-    </section>
-
-    <!-- ── STATS BAR ─────────────────────────────────── -->
-    <section class="proc-stats">
-        <div class="proc-stats__inner">
-            <div class="proc-stat">
-                <span class="proc-stat__num">5</span>
-                <span class="proc-stat__lbl">Core Processes</span>
-            </div>
-            <div class="proc-stat-div"></div>
-            <div class="proc-stat">
-                <span class="proc-stat__num">50+</span>
-                <span class="proc-stat__lbl">Machines</span>
-            </div>
-            <div class="proc-stat-div"></div>
-            <div class="proc-stat">
-                <span class="proc-stat__num">150+</span>
-                <span class="proc-stat__lbl">Skilled Workers</span>
-            </div>
-            <div class="proc-stat-div"></div>
-            <div class="proc-stat">
-                <span class="proc-stat__num">40+</span>
-                <span class="proc-stat__lbl">Years Experience</span>
-            </div>
-            <div class="proc-stat-div"></div>
-            <div class="proc-stat">
-                <span class="proc-stat__num">99%</span>
-                <span class="proc-stat__lbl">Quality Rate</span>
-            </div>
-        </div>
-    </section>
-
-    <!-- ── EDITORIAL SECTIONS ────────────────────────── -->
-    {% if is_admin %}
-    <div class="admin-grid-actions" data-edit-only hidden style="max-width:1200px;margin:0 auto;padding:20px 5vw 0;">
-        <button type="button" class="admin-btn admin-btn--add" data-add-item
-          data-new-item='{"num":"00","name":"New Process","description":"Description goes here.","image":"/static/pics/process_Tooling.webp","features":[],"equipment":[]}'>+ Add process</button>
-    </div>
-    {% endif %}
-    <div class="proc-editorial-list" id="proc-list">
-
-        {% for p in processes %}
-        <article class="proc-ed{% if loop.index % 2 == 0 %} proc-ed--flip{% endif %}" data-edit-card data-id="{{ p.id }}" data-name="{{ p.name }}">
-            <div class="proc-ed__img-col img-slot" data-image-slot>
-                <img src="{{ p.image }}" alt="{{ p.name }} Process" data-edit-image{% if not p.image %} hidden{% endif %}>
-                {% if is_admin %}
-                <button type="button" class="img-del" data-edit-only hidden title="Delete image">&times;</button>
-                <button type="button" class="img-uploader"{% if p.image %} hidden{% endif %}>
-                  <span class="img-uploader__icon">&#43;</span>
-                  <span class="img-uploader__text">Upload image</span>
-                </button>
-                {% endif %}
-            </div>
-            <div class="proc-ed__text-col">
-                <span class="proc-ed__num" data-edit-field="num">{{ p.num }}</span>
-                <h2 class="proc-ed__title" data-edit-field="name">{{ p.name }}</h2>
-                <div class="proc-ed__rule"></div>
-                <p class="proc-ed__desc" data-edit-field="description">{{ p.description }}</p>
-                <div class="proc-ed__features" data-edit-list="features" data-edit-item="span" data-add-label="tag">
-                    {% for f in p.features %}<span>{{ f }}</span>{% endfor %}
+    {#- ── HERO: a light, typographic opener with the production line
+          drawn as five stations ─────────────────────────────────── -#}
+    <section class="pl-hero">
+        <div class="kbi-wrap">
+            <div class="pl-hero__head" data-inview>
+                <div>
+                    {{ e.text('processes.hero.eyebrow', 'How we make it', tag='p', cls='kbi-kicker') }}
+                    <h1 class="pl-hero__title">
+                        <span class="kbi-rise"><span>{{ e.text('processes.hero.title_b', 'From coil', tag='span', cls='b') }}</span></span>
+                        <span class="kbi-rise" style="--d:1"><span>{{ e.text('processes.hero.title_l', 'to component.', tag='span', cls='l') }}</span></span>
+                    </h1>
                 </div>
-                <div class="proc-ed__machines">
-                    <p class="proc-ed__machines-head">Equipment</p>
-                    <ul data-edit-list="equipment" data-edit-item="li" data-add-label="equipment">
-                        {% for e in p.equipment %}<li>{{ e }}</li>{% endfor %}
+                {{ e.rich('processes.hero.desc', 'Five processes under one roof. Tools are built in-house, so a part goes from drawing to dispatch without leaving our plants in Faridabad and Alwar.', tag='p', cls='kbi-lede pl-hero__lede') }}
+            </div>
+
+            <ol class="pl-line" data-inview style="--n: {{ processes|length or 1 }}">
+                {%- for p in processes %}
+                <li class="pl-line__stop" style="--d: {{ loop.index0 }}">
+                    <a href="#{{ p.id }}">
+                        <span class="pl-line__dot" aria-hidden="true"></span>
+                        <span class="pl-line__num">{{ p.num or '%02d' % loop.index }}</span>
+                        <b class="pl-line__name">{{ p.name }}</b>
+                        {% if p.features %}<span class="pl-line__sub">{{ p.features[:2]|join(' · ') }}</span>{% endif %}
+                    </a>
+                </li>
+                {%- endfor %}
+            </ol>
+        </div>
+    </section>
+
+    {#- ── CHAPTERS: a sticky photo on the left changes as each process
+          scrolls past on the right ───────────────────────────────── -#}
+    <section class="pl-chapters" id="proc-list" aria-label="Our processes">
+        {% if is_admin %}
+        <div class="kbi-wrap admin-grid-actions" data-edit-only hidden>
+            <button type="button" class="admin-btn admin-btn--add" data-add-item
+              data-new-item='{"num":"00","name":"New Process","description":"Description goes here.","image":"/static/pics/process_Tooling.webp","features":[],"equipment":[]}'>+ Add process</button>
+        </div>
+        {% endif %}
+        <div class="kbi-wrap pl-chapters__grid">
+            <div class="pl-frame" aria-hidden="true">
+                <div class="pl-frame__inner" id="plFrame">
+                    {%- for p in processes %}
+                    <img class="pl-frame__img{% if loop.first %} is-on{% endif %}" src="{{ p.image }}" alt="" data-i="{{ loop.index0 }}"{% if not loop.first %} loading="lazy"{% endif %} decoding="async">
+                    {%- endfor %}
+                    <div class="pl-frame__cap">
+                        <span class="pl-frame__num" id="plFrameNum">{{ (processes[0].num if processes else '01') }}</span>
+                        <span class="pl-frame__name" id="plFrameName">{{ processes[0].name if processes else '' }}</span>
+                        <span class="pl-frame__count">/ {{ '%02d' % processes|length }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="pl-list">
+                {% for p in processes %}
+                <article class="pl-ch" id="{{ p.id }}" data-i="{{ loop.index0 }}" data-edit-card data-id="{{ p.id }}" data-name="{{ p.name }}">
+                    <div class="pl-ch__media img-slot" data-image-slot>
+                        <img src="{{ p.image }}" alt="{{ p.name }}" loading="lazy" decoding="async" data-edit-image{% if not p.image %} hidden{% endif %}>
+                        {% if is_admin %}
+                        <button type="button" class="img-del" data-edit-only hidden title="Delete image">&times;</button>
+                        <button type="button" class="img-uploader"{% if p.image %} hidden{% endif %}>
+                          <span class="img-uploader__icon">&#43;</span>
+                          <span class="img-uploader__text">Upload image</span>
+                        </button>
+                        {% endif %}
+                    </div>
+                    <span class="pl-ch__num" data-edit-field="num">{{ p.num }}</span>
+                    <h2 class="pl-ch__title" data-edit-field="name">{{ p.name }}</h2>
+                    <p class="pl-ch__desc" data-edit-field="description">{{ p.description }}</p>
+
+                    <p class="pl-ch__label">Capabilities</p>
+                    <div class="pl-ch__tags" data-edit-list="features" data-edit-item="span" data-add-label="capability">
+                        {%- for f in p.features %}<span>{{ f }}</span>{% endfor -%}
+                    </div>
+
+                    <p class="pl-ch__label">Equipment</p>
+                    <ul class="pl-ch__kit" data-edit-list="equipment" data-edit-item="li" data-add-label="equipment">
+                        {%- for e in p.equipment %}<li>{{ e }}</li>{% endfor -%}
                     </ul>
-                </div>
-                {% if is_admin %}
-                <div class="card-edit-toolbar" data-edit-only hidden>
-                    <button type="button" class="admin-btn admin-btn--del" data-action="delete">Delete</button>
-                </div>
-                {% endif %}
-            </div>
-        </article>
-        {% endfor %}
-
-    </div><!-- /proc-editorial-list -->
-
-    <!-- ── QUALITY — folder cards ─────────────────────
-         Each card is a folder: hover / focus / tap opens it —
-         the front flap tips forward and a sheet with the
-         detail slides up. Glyphs at the bottom loop gently.
-    ──────────────────────────────────────────────────── -->
-    <section class="proc-quality" id="quality">
-        <div class="proc-quality__head">
-            {{ e.text('processes.quality.heading', 'Built-in quality protocols.', tag='h2', cls='proc-quality__title') }}
-            {{ e.text('processes.quality.sub', 'Every component we ship is backed by certified systems, rigorous testing and data-driven process control.', tag='p', cls='proc-quality__sub') }}
-        </div>
-        <div class="proc-quality__inner">
-            <div class="proc-quality-item qf" tabindex="0">
-                <div class="qf__back" aria-hidden="true"></div>
-                <div class="qf__paper">
-                    <span class="qf__kicker" aria-hidden="true">{{ block_value('processes.quality1.title', 'ISO Certified') }}</span>
-                    {{ e.text('processes.quality1.body', 'ISO 9001:2015, 14001:2015 & 45001:2018 certified for quality, environment and safety.', tag='p', cls='qf__body') }}
-                </div>
-                <div class="qf__front">
-                    {{ e.text('processes.quality1.title', 'ISO Certified', tag='h3', cls='qf__title') }}
-                    {{ e.text('processes.quality1.sub', 'ISO 9001 · 14001 · 45001', tag='span', cls='qf__sub') }}
-                    <span class="qf-glyph qf-glyph--ovals"><i></i><i></i><i></i><i></i></span>
-                </div>
-            </div>
-            <div class="proc-quality-item qf" tabindex="0">
-                <div class="qf__back" aria-hidden="true"></div>
-                <div class="qf__paper">
-                    <span class="qf__kicker" aria-hidden="true">{{ block_value('processes.quality2.title', 'Advanced Testing') }}</span>
-                    {{ e.text('processes.quality2.body', 'State-of-the-art testing for dimensional accuracy and material properties validation.', tag='p', cls='qf__body') }}
-                </div>
-                <div class="qf__front">
-                    {{ e.text('processes.quality2.title', 'Advanced Testing', tag='h3', cls='qf__title') }}
-                    {{ e.text('processes.quality2.sub', 'accuracy · materials', tag='span', cls='qf__sub') }}
-                    <span class="qf-glyph qf-glyph--star"><svg viewBox="0 0 40 40"><g stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><line x1="20" y1="3" x2="20" y2="37"/><line x1="3" y1="20" x2="37" y2="20"/><line x1="8" y1="8" x2="32" y2="32"/><line x1="32" y1="8" x2="8" y2="32"/></g></svg></span>
-                </div>
-            </div>
-            <div class="proc-quality-item qf" tabindex="0">
-                <div class="qf__back" aria-hidden="true"></div>
-                <div class="qf__paper">
-                    <span class="qf__kicker" aria-hidden="true">{{ block_value('processes.quality3.title', 'Statistical Process Control') }}</span>
-                    {{ e.text('processes.quality3.body', 'Real-time monitoring and data analysis for continuous process optimisation.', tag='p', cls='qf__body') }}
-                </div>
-                <div class="qf__front">
-                    {{ e.text('processes.quality3.title', 'Statistical Process Control', tag='h3', cls='qf__title') }}
-                    {{ e.text('processes.quality3.sub', 'monitor · measure · improve', tag='span', cls='qf__sub') }}
-                    <span class="qf-glyph qf-glyph--split"><i></i><i></i></span>
-                </div>
-            </div>
-            <div class="proc-quality-item qf" tabindex="0">
-                <div class="qf__back" aria-hidden="true"></div>
-                <div class="qf__paper">
-                    <span class="qf__kicker" aria-hidden="true">{{ block_value('processes.quality4.title', 'Quick Turnaround') }}</span>
-                    {{ e.text('processes.quality4.body', 'Efficient processes and skilled workforce ensure fast, on-time delivery every time.', tag='p', cls='qf__body') }}
-                </div>
-                <div class="qf__front">
-                    {{ e.text('processes.quality4.title', 'Quick Turnaround', tag='h3', cls='qf__title') }}
-                    {{ e.text('processes.quality4.sub', 'on time, every time', tag='span', cls='qf__sub') }}
-                    <span class="qf-glyph qf-glyph--blocks"><i></i><i></i><i></i><i></i></span>
-                </div>
+                    {% if is_admin %}
+                    <div class="card-edit-toolbar" data-edit-only hidden>
+                        <button type="button" class="admin-btn admin-btn--del" data-action="delete">Delete</button>
+                    </div>
+                    {% endif %}
+                </article>
+                {% endfor %}
             </div>
         </div>
-        <p class="proc-quality__hint"><span class="hint-hover">Hover</span><span class="hint-tap">Tap</span> a folder to open it</p>
+    </section>
+
+    {#- ── QUALITY + NUMBERS ───────────────────────────────────────── -#}
+    <section class="pl-quality kbi-section" id="quality">
+        <div class="kbi-wrap">
+            <div class="kbi-head" data-inview>
+                <div>
+                    <p class="kbi-kicker">Quality</p>
+                    <h2 class="kbi-h2">
+                        <span class="kbi-rise"><span class="b">{{ e.text('processes.quality.heading_b', 'Checked at', tag='span') }}</span></span>
+                        <span class="kbi-rise" style="--d:1"><span class="l">{{ e.text('processes.quality.heading_l', 'every station.', tag='span') }}</span></span>
+                    </h2>
+                </div>
+                {{ e.text('processes.quality.sub', 'Every component we ship is backed by certified systems, rigorous testing and data-driven process control.', tag='p', cls='kbi-lede') }}
+            </div>
+
+            {% set quality = [
+                ('ISO Certified', 'ISO 9001 · 14001 · 45001', 'ISO 9001:2015, 14001:2015 & 45001:2018 certified for quality, environment and safety.'),
+                ('Advanced Testing', 'accuracy · materials', 'State-of-the-art testing for dimensional accuracy and material properties validation.'),
+                ('Statistical Process Control', 'monitor · measure · improve', 'Real-time monitoring and data analysis for continuous process optimisation.'),
+                ('Quick Turnaround', 'on time, every time', 'Efficient processes and skilled workforce ensure fast, on-time delivery every time.'),
+            ] %}
+            <ol class="pl-q">
+                {%- for t, sub, body in quality %}
+                {% set k = 'processes.quality' ~ loop.index %}
+                <li class="pl-q__item" data-reveal style="--d: {{ loop.index0 }}">
+                    <span class="pl-q__num">{{ '%02d' % loop.index }}</span>
+                    {{ e.text(k ~ '.title', t, tag='h3', cls='pl-q__title') }}
+                    {{ e.text(k ~ '.sub', sub, tag='span', cls='pl-q__sub') }}
+                    {{ e.text(k ~ '.body', body, tag='p', cls='pl-q__body') }}
+                </li>
+                {%- endfor %}
+            </ol>
+
+            {% set stats = [('5', 'Core processes'), ('50+', 'Machines'), ('150+', 'Skilled workers'), ('40+', 'Years of experience'), ('99%', 'Quality rate')] %}
+            <dl class="pl-stats">
+                {%- for n, l in stats %}
+                <div class="pl-stats__item" data-reveal style="--d: {{ loop.index0 }}">
+                    <dt>{{ e.text('processes.stat' ~ loop.index ~ '.label', l, tag='span') }}</dt>
+                    <dd>{{ e.text('processes.stat' ~ loop.index ~ '.num', n, tag='span') }}</dd>
+                </div>
+                {%- endfor %}
+            </dl>
+
+            <nav class="pl-next" aria-label="Keep exploring">
+                <a class="pl-next__link" href="/machines"><span class="l">See the</span> <span class="b">machines</span>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg></a>
+                <a class="pl-next__link" href="/products"><span class="l">Browse the</span> <span class="b">products</span>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg></a>
+            </nav>
+        </div>
     </section>
 
     {% include 'footer.html' %}

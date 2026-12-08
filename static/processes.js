@@ -1,33 +1,33 @@
-/* ════════════════════════════════════════════════════
-   KBI — Processes Page JS
-   Scroll-reveal for editorial sections
-   ════════════════════════════════════════════════════ */
-
+/* ══════════════════════════════════════════════════════════
+   KBI — Processes page
+   The chapter nearest the middle of the screen becomes active: it
+   brightens and the sticky photo on the left switches to it.
+══════════════════════════════════════════════════════════ */
 document.addEventListener('DOMContentLoaded', () => {
+  const chapters = [...document.querySelectorAll('.pl-ch')];
+  const frames = [...document.querySelectorAll('.pl-frame__img')];
+  const num = document.getElementById('plFrameNum');
+  const name = document.getElementById('plFrameName');
+  if (!chapters.length) return;
 
-  /* Scroll-reveal would hide every section behind opacity:0 until you
-     scroll past it — which makes editing impossible. Skip it for admins
-     so every process card is immediately visible and editable. */
-  if (document.getElementById('adminBar')) return;
-
-  /* Scroll-reveal for editorial articles and quality items */
-  const revealEls = document.querySelectorAll('.proc-ed__text-col, .proc-ed__img-col, .proc-quality-item, .proc-stat');
-  if (!('IntersectionObserver' in window)) return;
-
-  const io = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (!entry.isIntersecting) return;
-      entry.target.style.opacity  = '1';
-      entry.target.style.transform = 'none';
-      io.unobserve(entry.target);
+  let current = -1;
+  function activate(i) {
+    if (i === current) return;
+    current = i;
+    chapters.forEach((c, j) => c.classList.toggle('is-on', j === i));
+    frames.forEach((f, j) => {
+      if (j === i || j === i + 1) f.loading = 'eager';   // fetch this and the next photo
+      f.classList.toggle('is-on', j === i);
     });
-  }, { threshold: 0.1 });
+    const ch = chapters[i];
+    if (num) num.textContent = (ch.querySelector('.pl-ch__num') || {}).textContent || '';
+    if (name) name.textContent = (ch.querySelector('.pl-ch__title') || {}).textContent || '';
+  }
 
-  revealEls.forEach((el, i) => {
-    el.style.opacity   = '0';
-    el.style.transform = 'translateY(22px)';
-    el.style.transition = `opacity .6s ease ${(i % 3) * 0.1}s, transform .6s ease ${(i % 3) * 0.1}s`;
-    io.observe(el);
-  });
-
+  // a thin band across the middle of the viewport decides which chapter is "on"
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(en => { if (en.isIntersecting) activate(chapters.indexOf(en.target)); });
+  }, { rootMargin: '-45% 0px -45% 0px' });
+  chapters.forEach(c => io.observe(c));
+  activate(0);
 });

@@ -17,43 +17,23 @@
 
     <!-- ── HERO ─────────────────────────────────────────── -->
     <section class="cu-hero" data-hero>
-        <!-- Left decorative chevrons -->
-        <div class="cu-hero__arrows cu-hero__arrows--left" aria-hidden="true">
-            <svg width="72" height="96" viewBox="0 0 72 96" fill="none">
-                <polyline points="48,8 16,48 48,88"  stroke="#ffffff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity="0.55"/>
-                <polyline points="64,8 32,48 64,88"  stroke="#ffffff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity="0.28"/>
-                <polyline points="80,8 48,48 80,88"  stroke="#ffffff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity="0.12"/>
-            </svg>
-        </div>
-
-        <div class="cu-hero__content">
-            {{ e.text('contact.hero.title', 'Contact Us', tag='h1', cls='cu-hero__title') }}
-            <div class="cu-hero__wave" aria-hidden="true">
-                <svg viewBox="0 0 140 18" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <path d="M4 9 C20 2, 36 16, 52 9 S84 2, 100 9 S132 16, 136 9" stroke="rgba(255,255,255,.45)" stroke-width="2" stroke-linecap="round" fill="none"/>
-                </svg>
+        <div class="cu-hero__content" data-inview>
+            <div>
+                {{ e.text('contact.hero.kicker', 'Contact', tag='p', cls='kbi-kicker cu-hero__kicker') }}
+                {{ e.text('contact.hero.title', 'Contact Us', tag='h1', cls='cu-hero__title') }}
             </div>
             {{ e.text('contact.hero.sub', "We'd love to hear from you. Get in touch and let's discuss how we can help your business grow.", tag='p', cls='cu-hero__sub') }}
-        </div>
-
-        <!-- Right decorative chevrons -->
-        <div class="cu-hero__arrows cu-hero__arrows--right" aria-hidden="true">
-            <svg width="72" height="96" viewBox="0 0 72 96" fill="none">
-                <polyline points="24,8 56,48 24,88"  stroke="#ffffff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity="0.55"/>
-                <polyline points="8,8  40,48  8,88"  stroke="#ffffff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity="0.28"/>
-                <polyline points="-8,8 24,48 -8,88"  stroke="#ffffff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity="0.12"/>
-            </svg>
         </div>
     </section>
 
     <!-- ── LOGO STRIP ─────────────────────────────────── -->
     <div class="cu-logos">
         <div class="cu-logos__inner">
-            <img src="/static/pics/maruti_suzuki_img.png"   alt="Maruti Suzuki">
-            <img src="/static/pics/eicher_img.png"          alt="Eicher">
-            <img src="/static/pics/havells_img.png"         alt="Havells">
-            <img src="/static/pics/caparo_img.png"          alt="Caparo">
-            <img src="/static/pics/New_Holland_img.png"     alt="New Holland">
+            <img src="/static/pics/maruti_suzuki_img.png" alt="Maruti Suzuki" loading="lazy" decoding="async">
+            <img src="/static/pics/eicher_img.png" alt="Eicher" loading="lazy" decoding="async">
+            <img src="/static/pics/havells_img.png" alt="Havells" loading="lazy" decoding="async">
+            <img src="/static/pics/caparo_img.png" alt="Caparo" loading="lazy" decoding="async">
+            <img src="/static/pics/New_Holland_img.png" alt="New Holland" loading="lazy" decoding="async">
         </div>
     </div>
 

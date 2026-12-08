@@ -178,7 +178,7 @@
     "category_label": "Finishing",
     "name": "Shot Blasting Machine",
     "description": "Propels abrasive media to clean, strengthen, and polish metal surfaces before coating or assembly",
-    "image": "/static/pics/shotblasting.png",
+    "image": "/static/pics/shotblasting.webp",
     "features": [
       "2 Blast Wheels",
       "PLC Control",
