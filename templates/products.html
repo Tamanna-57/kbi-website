@@ -6,96 +6,141 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Products - KBI</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Caveat:wght@500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
     <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='products.css') }}">
 </head>
-<body>
+<body class="pr-page">
     <header>
         {% include 'navigation.html' %}
     </header>
 
-    <!-- Hero Section — split layout, no full-bleed image -->
-    <section class="prod-hero" data-hero>
-        <div class="prod-hero__inner">
-            <div class="prod-hero__text">
-                {{ e.text('products.hero.eyebrow', 'What We Make', tag='p', cls='prod-hero__eyebrow') }}
-                {{ e.text('products.hero.title', 'Our Products', tag='h1', cls='prod-hero__title') }}
-                {{ e.rich('products.hero.desc', 'From precision-stamped axles to intricate cabin assemblies, KBI delivers made-to-order sheet metal and tubular components that power the automotive, agricultural, and construction industries across the globe.', tag='p', cls='prod-hero__desc') }}
+    {#- ── HERO: copy on the left, a product stage on the right that
+          cross-fades through the whole range ─────────────────────── -#}
+    <section class="pr-hero" data-hero>
+        <div class="kbi-wrap pr-hero__grid">
+            <div class="pr-hero__copy" data-inview>
+                {{ e.text('products.hero.eyebrow', 'What we make', tag='p', cls='kbi-kicker pr-hero__kicker') }}
+                <h1 class="pr-hero__title">
+                    <span class="kbi-rise"><span>{{ e.text('products.hero.title_b', 'Components for', tag='span', cls='b') }}</span></span>
+                    <span class="kbi-rise" style="--d:1"><span>{{ e.text('products.hero.title_l', 'four industries.', tag='span', cls='l') }}</span></span>
+                </h1>
+                {{ e.rich('products.hero.desc', 'Sheet metal, tubular and galvanised products, made to drawing in Faridabad and Alwar for the OEMs behind India\'s tractors, cars, earthmovers and power cables.', tag='p', cls='pr-hero__lede') }}
+                <div class="pr-hero__actions">
+                    <a class="kbi-btn kbi-btn--light" href="/contact_us">Send a drawing
+                        <span class="kbi-btn__dot"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+                    </a>
+                    <a class="kbi-btn kbi-btn--line" href="https://storage.googleapis.com/kbi-catalogues/product_catalogue.pdf" target="_blank" rel="noopener noreferrer">Catalogue PDF
+                        <span class="kbi-btn__dot"><svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg></span>
+                    </a>
+                </div>
+                <nav class="pr-jump" aria-label="Industries">
+                    {%- for g in groups %}
+                    <a href="#{{ g.key }}" class="pr-jump__item"><span>{{ g.title }}</span><b>{{ '%02d' % g['items']|length }}</b></a>
+                    {%- endfor %}
+                </nav>
             </div>
-            <div class="prod-hero__image-wrap">
-                {{ e.image('products.hero.image', url_for('static', filename='pics/range_of_products.png'), alt='KBI Products', cls='prod-hero__img') }}
+
+            {% if stage %}
+            <div class="pr-stage" id="prStage" aria-roledescription="carousel" aria-label="Product range">
+                <div class="pr-stage__plate">
+                    {%- for p in stage %}
+                    <a class="pr-stage__slide{% if loop.first %} is-on{% endif %}" href="#p-{{ p.id }}" data-i="{{ loop.index0 }}"
+                       data-name="{{ p.name }}" data-sector="{{ p.sector_title }}" tabindex="{{ 0 if loop.first else -1 }}">
+                        <img src="{{ p.image }}" alt="{{ p.name }}"{% if not loop.first %} loading="lazy"{% endif %} decoding="async">
+                    </a>
+                    {%- endfor %}
+                </div>
+                <div class="pr-stage__cap">
+                    <span class="pr-stage__count"><b id="prStageNum">01</b> / {{ '%02d' % stage|length }}</span>
+                    <span class="pr-stage__name" id="prStageName">{{ stage[0].name }}</span>
+                    <span class="pr-stage__bar"><i id="prStageBar"></i></span>
+                </div>
             </div>
+            {% endif %}
         </div>
     </section>
 
-    <!-- Filter Bar -->
-    <section class="prod-filter">
-        <div class="prod-filter__inner">
-            <div class="prod-filter__pills">
-                <button class="prod-pill active" data-category="all">All</button>
-                <button class="prod-pill" data-category="axles">Axles</button>
-                <button class="prod-pill" data-category="cabin_assembly">Cabin Assembly</button>
-                <button class="prod-pill" data-category="pedals">Pedals</button>
-                <button class="prod-pill" data-category="tubular">Tubular</button>
-                <button class="prod-pill" data-category="towing_hooks">Towing Hooks</button>
-                <button class="prod-pill" data-category="car">Car Parts</button>
-                <button class="prod-pill" data-category="excavator">Excavator</button>
-                <button class="prod-pill" data-category="tractor">Tractor</button>
-                <button class="prod-pill" data-category="wires">Cable Accessories</button>
-            </div>
-        </div>
-    </section>
-
-    <!-- Products Carousel -->
-    <section class="prod-section">
+    {#- ── RANGE: one block per industry, products in a bento grid ── -#}
+    <main class="pr-range" id="productsGrid">
         {% if is_admin %}
-        <div class="admin-grid-actions" data-edit-only hidden style="padding:0 5vw 20px;">
+        <div class="kbi-wrap admin-grid-actions" data-edit-only hidden>
             <button type="button" class="admin-btn admin-btn--add" data-add-item
-              data-new-item='{"category":"car","category_label":"New Category","name":"New product","description":"Description goes here.","image":"/static/pics/range_of_products.png"}'>+ Add product</button>
+              data-new-item='{"category":"car","category_label":"New Category","name":"New product","description":"Description goes here.","image":"/static/pics/range_of_products.webp"}'>+ Add product</button>
         </div>
         {% endif %}
-        <div class="prod-track-wrap">
-            <div class="prod-track" id="productsGrid">
-                {% for p in products %}
-                <div class="prod-card" data-edit-card data-category="{{ p.category }}" data-name="{{ p.id }}" data-id="{{ p.id }}">
-                    <div class="prod-card__img-wrap img-slot" data-image-slot>
-                        <img src="{{ p.image }}" alt="{{ p.name }}" data-edit-image{% if not p.image %} hidden{% endif %}>
-                        {% if is_admin %}
-                        <button type="button" class="img-del" data-edit-only hidden title="Delete image">&times;</button>
-                        <button type="button" class="img-uploader"{% if p.image %} hidden{% endif %}>
-                          <span class="img-uploader__icon">&#43;</span>
-                          <span class="img-uploader__text">Upload image</span>
-                        </button>
-                        {% endif %}
+
+        {% for g in groups %}
+        {% set gi = loop.index %}
+        <section class="pr-block{% if g.flip %} pr-block--flip{% endif %}" id="{{ g.key }}" aria-labelledby="h-{{ g.key }}">
+            <div class="kbi-wrap">
+                <header class="pr-block__head" data-reveal>
+                    <div>
+                    <span class="kbi-kicker pr-block__num">{{ '%02d' % gi }} / {{ '%02d' % groups|length }}</span>
+                    <h2 class="kbi-h2 pr-block__title" id="h-{{ g.key }}">
+                        <span class="b">{{ g.title }}</span>
+                        <span class="l">{{ g.sub }}</span>
+                    </h2>
                     </div>
-                    <div class="prod-card__body">
-                        <p class="prod-card__cat" data-edit-field="category_label">{{ p.category_label }}</p>
-                        <h3 class="prod-card__name" data-edit-field="name">{{ p.name }}</h3>
-                        <div class="prod-card__desc-wrap">
-                            <p class="prod-card__desc" data-edit-field="description">{{ p.description }}</p>
+                    {{ e.text('products.sector.' ~ g.key ~ '.desc', g.desc, tag='p', cls='kbi-lede pr-block__lede') }}
+                </header>
+
+                <div class="pr-bento">
+                    {% for p in g['items'] %}
+                    {% set lay = g.layout[loop.index0] %}
+                    <article class="pr-card pr-card--{{ lay }}" id="p-{{ p.id }}" data-edit-card data-category="{{ p.category }}" data-name="{{ p.id }}" data-id="{{ p.id }}" data-reveal style="--d: {{ loop.index0 % 3 }}">
+                        <div class="pr-card__plate img-slot" data-image-slot>
+                            <img src="{{ p.image }}" alt="{{ p.name }}" loading="lazy" decoding="async" data-edit-image{% if not p.image %} hidden{% endif %}>
+                            {% if is_admin %}
+                            <button type="button" class="img-del" data-edit-only hidden title="Delete image">&times;</button>
+                            <button type="button" class="img-uploader"{% if p.image %} hidden{% endif %}>
+                              <span class="img-uploader__icon">&#43;</span>
+                              <span class="img-uploader__text">Upload image</span>
+                            </button>
+                            {% endif %}
                         </div>
-                        {% if is_admin %}
-                        <div class="card-edit-toolbar" data-edit-only hidden>
-                            <label class="edit-cat-field">Filter tags
-                              <input type="text" data-edit-category value="{{ p.category }}" placeholder="e.g. car,tractor">
-                            </label>
-                            <div class="card-edit-toolbar__btns">
-                              <button type="button" class="admin-btn admin-btn--del" data-action="delete">Delete</button>
+                        <div class="pr-card__body">
+                            <p class="pr-card__tags" data-edit-field="category_label">{{ p.category_label }}</p>
+                            <h3 class="pr-card__name" data-edit-field="name">{{ p.name }}</h3>
+                            <p class="pr-card__desc" data-edit-field="description">{{ p.description }}</p>
+                            <a class="kbi-link pr-card__ask" href="/contact_us">Enquire about this part</a>
+                            {% if is_admin %}
+                            <div class="card-edit-toolbar" data-edit-only hidden>
+                                <label class="edit-cat-field">Filter tags
+                                  <input type="text" data-edit-category value="{{ p.category }}" placeholder="e.g. car,tractor">
+                                </label>
+                                <div class="card-edit-toolbar__btns">
+                                  <button type="button" class="admin-btn admin-btn--del" data-action="delete">Delete</button>
+                                </div>
                             </div>
+                            {% endif %}
                         </div>
-                        {% endif %}
-                    </div>
+                    </article>
+                    {% endfor %}
                 </div>
-                {% endfor %}
-            </div><!-- /prod-track -->
+            </div>
+        </section>
+        {% endfor %}
+    </main>
 
-            <button class="prod-arrow prod-arrow--left"  id="prodArrowLeft"  aria-label="Previous">&#8592;</button>
-            <button class="prod-arrow prod-arrow--right" id="prodArrowRight" aria-label="Next">&#8594;</button>
-        </div><!-- /prod-track-wrap -->
-
-        <div class="prod-carousel-dots" id="prodDots"></div>
+    {#- ── NEXT: where these parts come from ──────────────────────── -#}
+    <section class="pr-next" aria-label="More about how we work">
+        <div class="kbi-wrap pr-next__grid">
+            <a class="pr-next__tile" href="/processes" data-reveal>
+                <img src="{{ url_for('static', filename='pics/process_Pressing.webp') }}" alt="" loading="lazy" decoding="async">
+                <span class="pr-next__txt">
+                    <span class="kbi-kicker">How we make them</span>
+                    <b>Processes</b>
+                    <small>Tooling, pressing, welding, machining and cutting, all under one roof.</small>
+                </span>
+            </a>
+            <a class="pr-next__tile" href="/machines" data-reveal style="--d:1">
+                <img src="{{ url_for('static', filename='pics/pressline.webp') }}" alt="" loading="lazy" decoding="async">
+                <span class="pr-next__txt">
+                    <span class="kbi-kicker">What we make them on</span>
+                    <b>Machines</b>
+                    <small>Presses up to 600 tonnes, CNC centres and robotic welding cells.</small>
+                </span>
+            </a>
+        </div>
     </section>
 
     {% include 'footer.html' %}

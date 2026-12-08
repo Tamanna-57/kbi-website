@@ -462,3 +462,58 @@
   .mach-filter__row { flex-direction: column; align-items: flex-start; }
   .search-input { width: 100%; }
 }
+
+/* ══════════════════════════════════════════════════════════
+   DESIGN-SYSTEM ALIGNMENT
+   Same split hero, filter and card grid; type, colour, chips
+   and the content column now follow brand.css.
+══════════════════════════════════════════════════════════ */
+.mach-hero { background: var(--kbi-navy); min-height: 78vh; }
+.mach-hero__text {
+  padding-left: max(var(--kbi-gutter), calc((100vw - var(--kbi-content)) / 2));
+  padding-top: clamp(8rem, 14vh, 9.5rem);
+}
+.mach-hero__eyebrow { font: 400 .72rem/1.2 var(--kbi-mono); letter-spacing: .14em; color: var(--kbi-gold-2); }
+.mach-hero__title { font-size: clamp(2.8rem, 5.6vw, 5.2rem); font-weight: 700; line-height: .98; letter-spacing: -.055em; margin-bottom: 1.4rem; }
+.mach-hero__sub { max-width: 30rem; font-size: 1.02rem; line-height: 1.65; color: rgba(255,255,255,.72); }
+.mach-hero__bullets { gap: 0; width: 100%; max-width: 30rem; }
+.mach-hero__bullets li {
+  padding: .7rem 0; border-top: 1px solid rgba(255,255,255,.12);
+  font-size: .88rem; color: rgba(255,255,255,.62);
+}
+.mach-hero__bullets li::before { content: none; }
+.mach-hero__bullets strong { color: #fff; font-weight: 600; }
+
+.mach-filter { background: var(--kbi-beige); border: 0; padding: clamp(3rem, 6vw, 4.5rem) 0 0; }
+.mach-filter .container, .machines-section .container {
+  max-width: none; width: min(100% - 2 * var(--kbi-gutter), var(--kbi-content)); padding: 0;
+}
+.filter-btn {
+  height: 36px; padding: 0 1rem; border: 1px solid rgba(19,34,64,.18); background: transparent; color: var(--kbi-navy);
+  font: 500 .82rem/1 var(--kbi-sans); letter-spacing: 0; text-transform: none;
+  transition: background .3s ease, color .3s ease, border-color .3s ease;
+}
+.filter-btn:hover { background: transparent; color: var(--kbi-navy); border-color: var(--kbi-navy); transform: none; }
+.filter-btn.active { background: var(--kbi-navy); color: var(--kbi-beige); border-color: var(--kbi-navy); }
+.filter-btn:focus-visible { outline: 2px solid var(--kbi-gold); outline-offset: 2px; }
+
+.machines-section { background: var(--kbi-beige); padding: clamp(1.5rem, 3vw, 2rem) 0 var(--kbi-sy); }
+.machines-grid { gap: clamp(1rem, 1.8vw, 1.5rem); }
+.machine-card { border: 0; border-radius: var(--kbi-radius); box-shadow: none; }
+.machine-card::before { border-radius: var(--kbi-radius); background: var(--kbi-navy); }
+.machine-card:hover { transform: translateY(-4px); box-shadow: 0 30px 50px -30px rgba(19,34,64,.5); }
+.machine-image { margin: .75rem .75rem 0; height: 200px; border: 0; border-radius: 14px; }
+.machine-info { padding: 1.3rem 1.4rem 0; }
+.machine-category { font: 400 .66rem/1.4 var(--kbi-mono); letter-spacing: .14em; color: var(--kbi-gold); }
+.machine-card:hover .machine-category { color: var(--kbi-gold-2); }
+.machine-info h3 { font-weight: 600; letter-spacing: -.03em; font-size: 1.2rem; }
+.machine-description { font-size: .88rem; line-height: 1.6; color: var(--kbi-soft); }
+.feature-tag { background: transparent; border-color: rgba(19,34,64,.18); font-weight: 500; font-size: .72rem; }
+.machine-quantity { background: transparent; border: 0; border-top: 1px solid var(--kbi-rule); border-radius: 0; padding: .9rem 0; margin-bottom: 1rem; }
+.machine-card:hover .machine-quantity { background: transparent; border-color: rgba(255,255,255,.15); }
+.quantity-label { font: 400 .66rem/1 var(--kbi-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--kbi-soft); }
+.quantity-number { background: none; border: 0; padding: 0; font: 300 1.9rem/1 var(--kbi-sans); letter-spacing: -.05em; }
+.machine-card:hover .quantity-number { background: none; }
+@media (max-width: 900px) {
+  .mach-hero__text { padding-left: var(--kbi-gutter); padding-right: var(--kbi-gutter); }
+}

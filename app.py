@@ -27,6 +27,59 @@ app.config["PERMANENT_SESSION_LIFETIME"] = timedelta(days=7)
 app.config["MAX_CONTENT_LENGTH"] = 8 * 1024 * 1024
 
 
+# --- Speed: caching ------------------------------------------------------
+# Files linked through url_for('static', ...) get a ?v=<mtime> stamp, so the
+# browser may keep them for a year and still picks up a changed file at
+# once. Other /static paths (images saved in content JSON) are cached for a
+# day. Admins read content fresh, everyone else via the store's short cache.
+_STATIC_DIR = os.path.join(app.root_path, 'static')
+
+
+@app.url_defaults
+def _static_version(endpoint, values):
+    if endpoint == 'static' and 'filename' in values and 'v' not in values:
+        try:
+            values['v'] = int(os.stat(os.path.join(_STATIC_DIR, values['filename'])).st_mtime)
+        except OSError:
+            pass
+
+
+@app.before_request
+def _serve_webp():
+    """Old content (e.g. items saved in the cloud bucket) still links the
+    large original PNG/JPG photos. When a compressed .webp copy sits next to
+    the file and the browser supports WebP, send that instead."""
+    path = request.path
+    if not path.startswith('/static/pics/'):
+        return None
+    base, ext = os.path.splitext(path[len('/static/'):])
+    if ext.lower() not in ('.png', '.jpg', '.jpeg'):
+        return None
+    if 'image/webp' not in request.headers.get('Accept', ''):
+        return None
+    webp = base + '.webp'
+    if not os.path.isfile(os.path.join(_STATIC_DIR, webp)):
+        return None
+    resp = app.send_static_file(webp)
+    resp.headers['Vary'] = 'Accept'
+    return resp
+
+
+@app.before_request
+def _content_freshness():
+    get_store().set_fresh(auth.is_admin())
+
+
+@app.after_request
+def _cache_headers(resp):
+    if request.path.startswith('/static/') and resp.status_code in (200, 304):
+        if request.args.get('v'):
+            resp.headers['Cache-Control'] = 'public, max-age=31536000, immutable'
+        else:
+            resp.headers['Cache-Control'] = 'public, max-age=86400'
+    return resp
+
+
 @app.context_processor
 def inject_admin_flag():
     """Expose ``is_admin`` to every template so pages can show edit controls."""
@@ -178,10 +231,76 @@ def customers():
     return render_template('customers.html', active_page='customers', customers=items,
                            sectors=_build_categories(items, SECTOR_LABELS, 'sector'))
 
+# Products page: every product is shown under one industry. A product's
+# filter tags decide where it goes (first match in PRODUCT_SECTOR_ORDER);
+# anything that matches none lands in "More components".
+PRODUCT_SECTORS = [
+    {'key': 'agriculture', 'title': 'Agriculture', 'sub': 'Tractors & farm equipment',
+     'tags': ('tractor', 'axles', 'pedals', 'cabin_assembly'),
+     'desc': "Axles, chassis, pedals and cabin brackets for India\u2019s tractor makers."},
+    {'key': 'automotive', 'title': 'Automotive', 'sub': 'Passenger vehicles',
+     'tags': ('car',),
+     'desc': 'Pressed brackets and panels for passenger-car body and cabin assemblies.'},
+    {'key': 'construction', 'title': 'Construction', 'sub': 'Excavators & earthmovers',
+     'tags': ('excavator', 'tubular'),
+     'desc': 'Formed tubes and elbows for hydraulic and exhaust systems.'},
+    {'key': 'power', 'title': 'Power & telecom', 'sub': 'Cable armouring',
+     'tags': ('wires', 'towing_hooks'),
+     'desc': 'Galvanised steel tape, wire and strip for power and telecom cables.'},
+]
+PRODUCT_SECTOR_ORDER = ('power', 'construction', 'automotive', 'agriculture')
+
+
+def _layout_classes(n, flip):
+    """Bento classes for n products in one industry block."""
+    if n == 1:
+        return ['wide']
+    if n == 2:
+        return ['half-s', 'half-l'] if flip else ['half-l', 'half-s']
+    if n == 4 and not flip:
+        return ['half-l', 'half-s', 'half-s', 'half-l']
+    out = ['lead', 'side', 'side']
+    rest = n - 3
+    while rest >= 3 and rest != 4:
+        out += ['third'] * 3
+        rest -= 3
+    if rest == 4:
+        out += ['half-l', 'half-s', 'half-s', 'half-l']
+    elif rest == 2:
+        out += ['half-s', 'half-l'] if flip else ['half-l', 'half-s']
+    elif rest == 1:
+        out += ['wide']
+    return out
+
+
+def _group_products(items):
+    by_key = {s['key']: s for s in PRODUCT_SECTORS}
+    buckets = {s['key']: [] for s in PRODUCT_SECTORS}
+    extra = []
+    for it in items:
+        tags = [t.strip() for t in (it.get('category') or '').split(',') if t.strip()]
+        home = next((k for k in PRODUCT_SECTOR_ORDER
+                     if any(t in by_key[k]['tags'] for t in tags)), None)
+        (buckets[home] if home else extra).append(it)
+    groups = [dict(s, items=buckets[s['key']]) for s in PRODUCT_SECTORS if buckets[s['key']]]
+    if extra:
+        groups.append({'key': 'more', 'title': 'More components', 'sub': 'Made to drawing',
+                       'desc': 'Other pressed, welded and machined parts we build to order.',
+                       'items': extra})
+    for i, g in enumerate(groups):
+        for it in g['items']:
+            it['sector_title'] = g['title']
+        g['flip'] = bool(i % 2)
+        g['layout'] = _layout_classes(len(g['items']), g['flip'])
+    return groups
+
+
 @app.route('/products')
 def products():
     items = get_store().list_items('products')
-    return render_template('products.html', active_page='products', products=items)
+    groups = _group_products(items)
+    return render_template('products.html', active_page='products', products=items,
+                           groups=groups, stage=[p for g in groups for p in g['items']])
 
 @app.route('/machines')
 def machines():

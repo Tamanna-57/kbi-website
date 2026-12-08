@@ -24,10 +24,10 @@
 <{{ tag }}{% if cls %} class="{{ cls }}"{% endif %} data-block="{{ key }}" data-block-rich>{{ block_value(key, default)|safe }}</{{ tag }}>
 {%- endmacro -%}
 
-{%- macro image(key, default, alt='', cls='') -%}
+{%- macro image(key, default, alt='', cls='', lazy=True) -%}
 {%- set val = block_value(key, default) -%}
 <span class="img-slot block-img-slot" data-image-slot data-block-image="{{ key }}">
-  <img src="{{ val }}" alt="{{ alt }}"{% if cls %} class="{{ cls }}"{% endif %} data-edit-image{% if not val %} hidden{% endif %}>
+  <img src="{{ val }}" alt="{{ alt }}"{% if cls %} class="{{ cls }}"{% endif %}{% if lazy %} loading="lazy"{% endif %} decoding="async" data-edit-image{% if not val %} hidden{% endif %}>
   {%- if is_admin %}
   <button type="button" class="img-del" data-edit-only hidden title="Delete image">&times;</button>
   <button type="button" class="img-uploader"{% if val %} hidden{% endif %}>

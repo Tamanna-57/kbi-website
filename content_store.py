@@ -16,10 +16,12 @@ Every item is a plain ``dict`` carrying a string ``id`` key. The set of
 content types ("collections") is defined by :data:`COLLECTIONS`.
 """
 
+import copy
 import json
 import os
 import re
 import threading
+import time
 import uuid
 
 # Content types managed by the CMS. Phase 1 ships "machines"; the others are
@@ -39,6 +41,9 @@ def _slugify(value, fallback="item"):
 
 class ContentStore:
     """Interface implemented by every backend."""
+
+    def set_fresh(self, fresh):
+        """Backends with a read cache bypass it while ``fresh`` is set."""
 
     def list_items(self, collection):
         raise NotImplementedError
@@ -267,17 +272,44 @@ class GCSJsonStore(ContentStore):
         self._bucket = self._client.bucket(bucket_name)
         self._prefix = prefix
         self._lock = threading.Lock()
+        # Short in-process read cache. Without it every page view made
+        # several sequential Cloud Storage round trips (3 per collection),
+        # which was the main server-side cause of slow page loads. Writes
+        # from this instance clear the entry at once; admins always read
+        # fresh (see ``set_fresh``), so edits show immediately for them.
+        self._cache = {}
+        self._ttl = float(os.environ.get("CONTENT_CACHE_SECONDS", "30"))
+        self._local = threading.local()
+
+    def set_fresh(self, fresh):
+        """Read straight from the bucket for the rest of this request."""
+        self._local.fresh = bool(fresh)
+
+    def _cached(self, key, loader):
+        if not getattr(self._local, "fresh", False):
+            hit = self._cache.get(key)
+            if hit and time.monotonic() - hit[0] < self._ttl:
+                return copy.deepcopy(hit[1])
+        value = loader()
+        self._cache[key] = (time.monotonic(), value)
+        return copy.deepcopy(value)
+
+    def _forget(self, key):
+        self._cache.pop(key, None)
 
     def _blob(self, collection):
         return self._bucket.blob(f"{self._prefix}{collection}.json")
 
     def _read(self, collection):
         """Return ``(items, generation)``; generation is None if absent."""
+        from google.api_core import exceptions as gcx
+
         blob = self._blob(collection)
-        if not blob.exists():
+        try:
+            # One request: the download also fills in blob.generation.
+            data = blob.download_as_text()
+        except gcx.NotFound:
             return [], None
-        blob.reload()
-        data = blob.download_as_text()
         return (json.loads(data) if data.strip() else []), blob.generation
 
     def _write(self, collection, items, generation):
@@ -301,6 +333,7 @@ class GCSJsonStore(ContentStore):
             result, new_items = mutator(items)
             try:
                 self._write(collection, new_items, generation)
+                self._forget(collection)
                 return result
             except gcx.PreconditionFailed:
                 continue  # someone else wrote; retry with fresh data
@@ -308,8 +341,7 @@ class GCSJsonStore(ContentStore):
 
     def list_items(self, collection):
         self._check_collection(collection)
-        with self._lock:
-            return self._read(collection)[0]
+        return self._cached(collection, lambda: self._read(collection)[0])
 
     def get_item(self, collection, item_id):
         self._check_collection(collection)
@@ -364,12 +396,16 @@ class GCSJsonStore(ContentStore):
         return self._bucket.blob(f"{self._prefix}blocks.json")
 
     def get_blocks(self):
-        blob = self._blocks_blob()
-        if not blob.exists():
-            return {}
-        blob.reload()
-        data = blob.download_as_text()
-        return json.loads(data) if data.strip() else {}
+        from google.api_core import exceptions as gcx
+
+        def load():
+            try:
+                data = self._blocks_blob().download_as_text()
+            except gcx.NotFound:
+                return {}
+            return json.loads(data) if data.strip() else {}
+
+        return self._cached("__blocks__", load)
 
     def update_block(self, key, value):
         from google.api_core import exceptions as gcx
@@ -393,6 +429,7 @@ class GCSJsonStore(ContentStore):
                     else:
                         blob.upload_from_string(payload, content_type="application/json",
                                                 if_generation_match=generation)
+                    self._forget("__blocks__")
                     return {key: value}
                 except gcx.PreconditionFailed:
                     continue

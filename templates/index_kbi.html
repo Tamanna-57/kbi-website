@@ -85,14 +85,14 @@
         <!-- Wide rectangular images with curved edges -->
         <div class="au-story__images reveal-au reveal-au--delay">
           <div class="au-img-card au-img-card--tall">
-            {{ e.image('about.story.img1', '/static/pics/real_shop_floor.png', alt='Shop floor') }}
+            {{ e.image('about.story.img1', '/static/pics/real_shop_floor.webp', alt='Shop floor') }}
           </div>
           <div class="au-img-stack">
             <div class="au-img-card au-img-card--wide">
-              {{ e.image('about.story.img2', '/static/pics/real_front_2.png', alt='KBI building') }}
+              {{ e.image('about.story.img2', '/static/pics/real_front_2.webp', alt='KBI building') }}
             </div>
             <div class="au-img-card au-img-card--wide">
-              {{ e.image('about.story.img3', '/static/pics/real_quality.png', alt='Quality check') }}
+              {{ e.image('about.story.img3', '/static/pics/real_quality.webp', alt='Quality check') }}
             </div>
           </div>
         </div>
@@ -401,9 +401,8 @@
 
             <ul class="pc__grid" id="pcGrid">
                 {% for p in products %}
-                {% set first_cat = (p.category or '').split(',')[0] %}
                 <li class="pc__item" data-cats="{{ p.category }}">
-                    <a class="pc__card" href="/products{% if first_cat %}?cat={{ first_cat }}{% endif %}">
+                    <a class="pc__card" href="/products#p-{{ p.id }}">
                         <span class="pc__plate">{% if p.image %}<img src="{{ p.image }}" alt="" loading="lazy">{% endif %}</span>
                         <span class="pc__meta">
                             <span class="pc__cat">{{ p.category_label }}</span>
@@ -435,7 +434,7 @@
     {%- set milestones = [
       ('1981', 'm1981', '/static/pics/maruti_suzuki_img.png', 'Maruti Suzuki', 'Established', 'Partnered with Maruti Suzuki India Limited'),
       ('1995', 'm1995', '/static/pics/volvo_eicher.webp', 'VECV', 'Major Milestone', 'VECV &amp; Escorts Kubota association'),
-      ('2005', 'm2005', '/static/pics/real_front.png', 'KBI building', 'Family Takeover', 'Khandelwal family acquired KBI'),
+      ('2005', 'm2005', '/static/pics/real_front.webp', 'KBI building', 'Family Takeover', 'Khandelwal family acquired KBI'),
       ('2007', 'm2007', '/static/pics/New_Holland_img.png', 'CNH', 'CNH Industrial', 'Global agri &amp; construction equipment leader'),
       ('2008', 'm2008', '/static/pics/Galvanized_Steel_Tape.png', 'Galvanized steel', 'Alwar Expansion', 'New plant for galvanized steel tape &amp; wire'),
       ('2022', 'm2022', '/static/pics/kobelco_img.png', 'Kobelco', 'Bold Expansion', 'Kobelco India — leading excavator maker'),
@@ -567,7 +566,7 @@
            (admin: edit in place); a default plant photo stands in
          • certifications follow as a row of credentials
     ══════════════════════════════════════ -->
-    {%- set news_imgs = ['/static/pics/real_front.png', '/static/pics/pressline.webp', '/static/pics/process_Pressing.webp', '/static/pics/hydraulic_press.webp'] -%}
+    {%- set news_imgs = ['/static/pics/real_front.webp', '/static/pics/pressline.webp', '/static/pics/process_Pressing.webp', '/static/pics/hydraulic_press.webp'] -%}
     <section class="nw kbi-section" id="news" data-inview>
         <div class="kbi-wrap">
             <header class="kbi-head">
@@ -655,7 +654,7 @@
         {% if is_admin %}
         <div class="admin-grid-actions" data-edit-only hidden style="margin-bottom:16px;">
           <button type="button" class="admin-btn admin-btn--add" data-add-item data-collection="team"
-            data-new-item='{"name":"New Member","role":"Role / title","bio":"Short biography goes here.","image":"/static/pics/KBI_logo.png"}'>+ Add team member</button>
+            data-new-item='{"name":"New Member","role":"Role / title","bio":"Short biography goes here.","image":"/static/pics/KBI_logo.webp"}'>+ Add team member</button>
         </div>
         {% endif %}
 

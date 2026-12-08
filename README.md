@@ -15,6 +15,10 @@ It is a Flask app served with gunicorn on Google Cloud Run. Text, images and lis
 - [Admin editing](#admin-editing)
 - [Content storage](#content-storage)
 - [Home page sections](#home-page-sections)
+- [Products page](#products-page)
+- [Processes page](#processes-page)
+- [Customers, Machines, Certifications and Contact](#customers-machines-certifications-and-contact)
+- [Speed](#speed)
 - [Deploying](#deploying)
 - [Maintenance scripts](#maintenance-scripts)
 
@@ -92,6 +96,7 @@ Put these in a local `.env` file, which `.gitignore` already excludes, or in the
 | `ADMIN_PASSWORD` | Shared admin password. If unset, a development default is used, so **always set it in production**. |
 | `GCS_BUCKET` | When set, content and uploaded images are stored in this bucket instead of local files |
 | `USE_FIRESTORE` | Set to `1` to use Firestore for content instead (optional) |
+| `CONTENT_CACHE_SECONDS` | How long each instance keeps content from the bucket in memory (default `30`). Admins always read fresh content. |
 | `EMAIL_USERNAME` / `EMAIL_PASSWORD` | Gmail SMTP account (use an app password) for contact-form emails |
 
 ## Admin editing
@@ -127,7 +132,7 @@ The JSON files in `content/` are the seed data. After a bucket is seeded, the li
 
 ## Home page sections
 
-The home page uses `templates/index_kbi.html`. Styles: `static/brand.css` (tokens, type, layout primitives), `static/site-chrome.css` (header, menu, search, footer), `static/style_kbi.css` + `static/home_about.css` (older sections) and `static/home_v2.css` (home layout and the newer sections, loaded last). Scripts: `static/scripts.js`, `static/home_about.js` and `static/home_v2.js`. The sections that came from the old About page keep editable keys starting with `about.`, so content edited there carries over.
+The home page uses `templates/index_kbi.html`. Styles: `static/brand.css` (tokens, type, layout primitives), `static/site-chrome.css` (header, menu, footer, page transitions), `static/style_kbi.css` + `static/home_about.css` (older sections) and `static/home_v2.css` (home layout and the newer sections, loaded last). Scripts: `static/scripts.js`, `static/home_about.js` and `static/home_v2.js`. The sections that came from the old About page keep editable keys starting with `about.`, so content edited there carries over.
 
 Colours: beige `#f5f0e8`, white and navy `#132240`, with gold `#b8860b` as a small accent. Type: Inter (700/300 headline pairs, tight tracking) and IBM Plex Mono for kickers and labels.
 
@@ -215,15 +220,35 @@ This is the single place for company news. It replaced the home page's old "Upda
 - **Certifications strip:** taken from the `certifications` collection, with links to `/certifications`.
 - **Editing news:** admins edit news here in Edit mode. "+ Add news" adds a story, each card can be edited or deleted, and the raw date field appears while editing. Stories beyond the fourth are hidden from visitors but shown in Edit mode, so they can still be edited.
 
-### Processes page — quality folders
+## Products page
 
-The quality section at the bottom of `/processes` (`#quality`) is built from four folder cards: ISO Certified, Advanced Testing, Statistical Process Control and Quick Turnaround. Its markup is in `templates/processes.html` and its styles are in `static/processes.css`, under `QUALITY — folder cards`.
+`/products` uses `templates/products.html`, `static/products.css` and `static/products.js`.
 
-- **Opening a folder:** hovering, keyboard focus or a tap opens it. The front flap tips forward on a bottom hinge (`rotateX`) and a white sheet with the detail slides up.
-- **Moving shapes:** each folder has a looping black shape at the bottom: ovals, a spinning star, a splitting circle and shuffling blocks. All the motion is pure CSS, and it stops when the visitor has reduced motion turned on.
-- **Editable keys:** `processes.quality.heading`, `processes.quality.sub` and `processes.quality{1-4}.title`, `.sub` and `.body`. The small heading on each sheet repeats the card title.
-- **Look:** colour tokens `--qf-bg`, `--qf-folder` and `--qf-folder2` are on `.proc-quality`. The handwritten subtitles use the Caveat font and the small capitals use IBM Plex Mono.
-- **Layout:** four columns, two below 1100px and one below 600px.
+- **Hero:** the copy sits on the left. On the right a product stage fades through every product, with a counter and a progress line. It pauses on hover, off screen and when the visitor has reduced motion turned on. Clicking a slide jumps to that product. Editable keys: `products.hero.eyebrow`, `.title_b`, `.title_l` and `.desc`.
+- **Industries:** each product appears once, under one industry: Agriculture, Automotive, Construction or Power & telecom. Its filter tags decide which, using the first match in `PRODUCT_SECTOR_ORDER` in `app.py`. A product that matches no industry goes under "More components". Each industry's tags, title and default text are in `PRODUCT_SECTORS`, and its intro is editable as `products.sector.<key>.desc`.
+- **Layout:** each industry is a 12-column bento grid built by `_layout_classes()`. Three or more products get a tall lead photo beside two smaller cards. Two products get a 7/5 pair, one product gets a wide card, and every other block is mirrored.
+- **Links:** `/products#p-<id>` jumps to a product, which is what the home page cards use. Old `/products?cat=<tag>` links scroll to the first match and briefly outline every matching card.
+- **Editing:** cards keep the usual `data-edit-*` markup. The filter tags field changes a product's industry, which shows after the page reloads.
+
+## Processes page
+
+`/processes` uses `templates/processes.html`, `static/processes.css` and `static/processes.js`.
+
+- **Hero:** a light, typographic opener. The production line below it lists the processes in order as stops on one line, and each stop links to its chapter. Editable keys: `processes.hero.eyebrow`, `.title_b`, `.title_l` and `.desc`.
+- **Chapters:** a navy section with a sticky photo on the left that changes as each process scrolls through the middle of the screen on the right. Each chapter shows its number, name, description, capabilities (the `features` list) and equipment. Below 1000px, and in Edit mode, the sticky photo is hidden and each chapter shows its own photo, so that photo can be replaced.
+- **Quality and numbers:** four protocols (`processes.quality{1-4}.title`, `.sub`, `.body`, heading `processes.quality.heading_b` / `_l`, intro `processes.quality.sub`) and five figures (`processes.stat{1-5}.num` and `.label`), followed by links to Machines and Products.
+
+## Customers, Machines, Certifications and Contact
+
+These pages keep their layouts. Each stylesheet ends with a `DESIGN-SYSTEM ALIGNMENT` block that applies the site system: headings on the shared content column, Inter 700/300 headings with IBM Plex Mono kickers, the beige, white and navy palette, home-style filter chips and rounded tiles instead of ruled grids. The contact hero no longer has the chevron and wave decorations.
+
+## Speed
+
+- **Images:** every large photo has a compressed `.webp` copy in `static/pics`, and the templates link the WebP files. Older content saved in the bucket may still name the original `.png` or `.jpg` file. `app.py` then serves the WebP copy instead when the browser supports it (`_serve_webp`). To add a new large photo, save a WebP copy next to it, at most 2000px wide and around quality 80.
+- **Browser cache:** files linked with `url_for('static', ...)` get a `?v=<modified time>` stamp and are cached for a year. Other `/static` files are cached for a day.
+- **Content cache:** in production `GCSJsonStore` keeps each collection in memory for `CONTENT_CACHE_SECONDS` (default 30). Before this, every page view made several Cloud Storage requests in a row. Saves clear the cache on the instance that made them, and admins always read fresh content, so edits show at once.
+- **Images below the fold** load lazily (`e.image(...)` takes `lazy=False` for hero images).
+- **Page changes** fade between pages in browsers that support cross-document view transitions.
 
 ## Deploying
 
