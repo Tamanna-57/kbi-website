@@ -6,9 +6,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Our Customers - KBI</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Caveat:wght@500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
     <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='customers.css') }}">
 </head>
 <body>
@@ -20,10 +17,12 @@
         <div class="cust-card">
             <div class="cust-card__inner">
 
-                <div class="cust-heading">
-                    {{ e.text('customers.heading.title', 'Clients We Are Proud Of', tag='h1') }}
-                    <div class="cust-heading__underline"></div>
-                    {{ e.text('customers.heading.sub', "Trusted by India's leading OEMs across automotive, agriculture, defence, and infrastructure sectors.", tag='p') }}
+                <div class="cust-heading kbi-head" data-inview>
+                    <div>
+                        {{ e.text('customers.heading.kicker', 'Our customers', tag='p', cls='kbi-kicker') }}
+                        {{ e.text('customers.heading.title', 'Clients We Are Proud Of', tag='h1') }}
+                    </div>
+                    {{ e.text('customers.heading.sub', "Trusted by India's leading OEMs across automotive, agriculture, defence, and infrastructure sectors.", tag='p', cls='kbi-lede') }}
                 </div>
 
                 {% if is_admin %}
@@ -45,7 +44,7 @@
                     {% for c in customers %}
                     <div class="cust-cell" data-edit-card data-collection="customers" data-id="{{ c.id }}" data-name="{{ c.name }}" data-sector="{{ c.sector }}">
                         <span class="img-slot cust-cell__img-slot" data-image-slot>
-                            <img src="{{ c.image }}" alt="{{ c.name }}" data-edit-image{% if not c.image %} hidden{% endif %}>
+                            <img src="{{ c.image }}" alt="{{ c.name }}" loading="lazy" decoding="async" data-edit-image{% if not c.image %} hidden{% endif %}>
                             {% if is_admin %}
                             <button type="button" class="img-del" data-edit-only hidden title="Delete image">&times;</button>
                             <button type="button" class="img-uploader"{% if c.image %} hidden{% endif %}><span class="img-uploader__icon">&#43;</span><span class="img-uploader__text">Logo</span></button>

@@ -4,7 +4,7 @@
     "badge": "ISO 9001 : 2015",
     "heading": "Quality Management Systems",
     "body": "International standard for Quality Management Systems (QMS), ensuring we consistently provide products that meet customer and regulatory requirements. This certification demonstrates our commitment to continuous improvement and customer satisfaction.",
-    "image": "/static/pics/iso_9001.jpg",
+    "image": "/static/pics/iso_9001.webp",
     "tags": [
       "Customer Focus",
       "Process Improvement",
@@ -16,7 +16,7 @@
     "badge": "ISO 14001 : 2015",
     "heading": "Environmental Management Systems",
     "body": "International standard for Environmental Management Systems (EMS), providing a framework to manage our environmental responsibilities systematically and sustainably. We are committed to reducing our environmental footprint across both plants.",
-    "image": "/static/pics/iso_14001.jpg",
+    "image": "/static/pics/iso_14001.webp",
     "tags": [
       "Sustainability",
       "Waste Reduction",
@@ -28,7 +28,7 @@
     "badge": "ISO 45001 : 2018",
     "heading": "Occupational Health & Safety",
     "body": "International standard for Occupational Health and Safety Management Systems (OHSMS), helping KBI provide a safe and healthy workplace by preventing work-related injuries and illnesses while continuously improving our OH&S performance.",
-    "image": "/static/pics/iso_45001.jpg",
+    "image": "/static/pics/iso_45001.webp",
     "tags": [
       "Workplace Safety",
       "Risk Management",

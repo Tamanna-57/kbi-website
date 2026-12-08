@@ -34,7 +34,7 @@
       </div>
 
       <div class="mach-hero__img-wrap">
-        {{ e.image('machines.hero.image', url_for('static', filename='pics/process_Pressing.webp'), alt='KBI Pressing Machine') }}
+        {{ e.image('machines.hero.image', url_for('static', filename='pics/process_Pressing.webp'), alt='KBI Pressing Machine', lazy=False) }}
       </div>
 
     </div>
@@ -71,7 +71,7 @@
         {% for m in machines %}
         <div class="machine-card" data-edit-card data-category="{{ m.category }}" data-name="{{ m.name }}" data-id="{{ m.id }}">
           <div class="machine-image img-slot" data-image-slot>
-            <img src="{{ m.image }}" alt="{{ m.name }}" data-edit-image{% if not m.image %} hidden{% endif %}>
+            <img src="{{ m.image }}" alt="{{ m.name }}" loading="lazy" decoding="async" data-edit-image{% if not m.image %} hidden{% endif %}>
             {% if is_admin %}
             <button type="button" class="img-del" data-edit-only hidden title="Delete image">&times;</button>
             <button type="button" class="img-uploader"{% if m.image %} hidden{% endif %}>
