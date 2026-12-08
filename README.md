@@ -1,58 +1,229 @@
-# Cloud Run Hello World with Cloud Code
+# KBI — Khandelwal Busar Industries website
 
-"Hello World" is a [Cloud Run](https://cloud.google.com/run/docs) application that renders a simple webpage.
-
-For details on how to use this sample as a template in Cloud Code, read the documentation for Cloud Code for [VS Code](https://cloud.google.com/code/docs/vscode/quickstart-cloud-run?utm_source=ext&utm_medium=partner&utm_campaign=CDR_kri_gcp_cloudcodereadmes_012521&utm_content=-) or [IntelliJ](https://cloud.google.com/code/docs/intellij/quickstart-cloud-run?utm_source=ext&utm_medium=partner&utm_campaign=CDR_kri_gcp_cloudcodereadmes_012521&utm_content=-).
-
-### Table of Contents
-* [Getting Started with VS Code](#getting-started-with-vs-code)
-* [Getting Started with IntelliJ](#getting-started-with-intellij)
-* [Sign up for User Research](#sign-up-for-user-research)
+Company website for **Khandelwal Busar Industries** (precision sheet-metal, fabrication and cable-input components, est. 1981).
+It is a Flask app served with gunicorn on Google Cloud Run. Text, images and listings can be edited in place by a logged-in admin. No database is needed: content lives in JSON files, locally or in a Cloud Storage bucket.
 
 ---
-## Getting Started with VS Code
 
-### Run the app locally with the Cloud Run Emulator
-1. In the Cloud Code status bar, click on the active project name and select 'Run on Cloud Run Emulator'.  
-![image](./img/status-bar.png)
+## Contents
 
-2. Use the Cloud Run Emulator dialog to specify your [builder option](https://cloud.google.com/code/docs/vscode/deploying-a-cloud-run-app#deploying_a_cloud_run_service). Cloud Code supports Docker, Jib, and Buildpacks. See the skaffold documentation on [builders](https://skaffold.dev/docs/builders/) for more information about build artifact types.  
-![image](./img/build-config.png)
-
-3. Click ‘Run’. Cloud Code begins building your image.
-
-4. View the build progress in the OUTPUT window. Once the build has finished, click on the URL in the OUTPUT window to view your live application.  
-![image](./img/cloud-run-url.png)
-
-5. To stop the application, click the stop icon on the Debug Toolbar.
+- [Pages](#pages)
+- [Tech stack](#tech-stack)
+- [Project layout](#project-layout)
+- [Run locally](#run-locally)
+- [Environment variables](#environment-variables)
+- [Admin editing](#admin-editing)
+- [Content storage](#content-storage)
+- [Home page sections](#home-page-sections)
+- [Deploying](#deploying)
+- [Maintenance scripts](#maintenance-scripts)
 
 ---
-## Getting Started with IntelliJ
 
-### Run the app locally with the Cloud Run Emulator
+## Pages
 
-#### Define run configuration
+| Route | Template | Page |
+|---|---|---|
+| `/` | `index_kbi.html` | Home |
+| `/about_us` | — | Redirects (301) to `/#story`; the About page was merged into Home |
+| `/products` | `products.html` | Products |
+| `/processes` | `processes.html` | Processes |
+| `/customers` | `customers.html` | Customers |
+| `/machines` | `machines.html` | Machines |
+| `/certifications` | `certifications.html` | Certifications |
+| `/contact_us` | `contact_us.html` | Contact (form posts to `/submit-contact`) |
+| `/admin/login`, `/admin/logout` | `admin_login.html` | Shared admin login |
 
-1. Click the Run/Debug configurations dropdown on the top taskbar and select 'Edit Configurations'.  
-![image](./img/edit-config.png)
+Shared partials: `navigation.html`, `footer.html`, `logo.html`, `admin_bar.html`, `editable.html` (edit-in-place macros).
 
-2. Select 'Cloud Run: Run Locally' and specify your [builder option](https://cloud.google.com/code/docs/intellij/developing-a-cloud-run-app#defining_your_run_configuration). Cloud Code supports Docker, Jib, and Buildpacks. See the skaffold documentation on [builders](https://skaffold.dev/docs/builders/) for more information about build artifact types.  
-![image](./img/local-build-config.png)
+## Tech stack
 
-#### Run the application
-1. Click the Run/Debug configurations dropdown and select 'Cloud Run: Run Locally'. Click the run icon.  
-![image](./img/config-run-locally.png)
+- **Backend:** Python 3.12, Flask 3, Flask-Mail (contact form), Flask-CORS
+- **Frontend:** Jinja templates with plain CSS and vanilla JavaScript (no build step). Fonts are Inter and EB Garamond from Google Fonts.
+- **Storage:** local JSON files in development, Google Cloud Storage in production (Firestore is optional)
+- **Hosting:** Docker image on Cloud Run, served by gunicorn
 
-2. View the build process in the output window. Once the build has finished, you will receive a notification from the Event Log. Click 'View' to access the local URLs for your deployed services.  
-![image](./img/local-success.png)
+## Project layout
 
----
-## Sign up for User Research
+```
+app.py              Flask app: page routes, contact form, admin + content API
+auth.py             Shared-password admin session (login_required decorator)
+content_store.py    Content backends: local JSON / GCS JSON / Firestore
+image_store.py      Image upload backends: static/uploads/ locally, GCS in prod
+seed_gcs.py         One-time upload of content/*.json into a bucket
+migrate_*.py        One-off data migrations against a running service
+content/            Seed content per collection (machines, products, …)
+templates/          Jinja page templates and partials
+static/             Per-page CSS/JS, style_kbi.css + scripts.js (home), pics/
+Dockerfile          Production image (gunicorn on $PORT)
+DEPLOY_TEST.md      Step-by-step Cloud Run deployment of a test service
+```
 
-We want to hear your feedback!
+## Run locally
 
-The Cloud Code team is inviting our user community to sign-up to participate in Google User Experience Research. 
+```bash
+python3 -m venv .venv && source .venv/bin/activate
+```
 
-If you’re invited to join a study, you may try out a new product or tell us what you think about the products you use every day. At this time, Google is only sending invitations for upcoming remote studies. Once a study is complete, you’ll receive a token of thanks for your participation such as a gift card or some Google swag. 
+```bash
+pip install -r requirements.txt
+```
 
-[Sign up using this link](https://google.qualtrics.com/jfe/form/SV_4Me7SiMewdvVYhL?reserved=1&utm_source=In-product&Q_Language=en&utm_medium=own_prd&utm_campaign=Q1&productTag=clou&campaignDate=January2021&referral_code=UXbT481079) and answer a few questions about yourself, as this will help our research team match you to studies that are a great fit.
+```bash
+PORT=8080 python3 app.py
+```
+
+Open <http://localhost:8080>. Without `GCS_BUCKET` set, the app reads and writes `content/*.json` and saves uploads under `static/uploads/`, so no cloud credentials are needed.
+
+To run it the same way as production:
+
+```bash
+docker build -t kbi-web . && docker run -p 8080:8080 kbi-web
+```
+
+## Environment variables
+
+Put these in a local `.env` file, which `.gitignore` already excludes, or in the Cloud Run service settings.
+
+| Variable | Purpose |
+|---|---|
+| `PORT` | Port to listen on (default `8080`; Cloud Run sets it) |
+| `SECRET_KEY` | Signs the admin session. Keep it stable in production, or admins are logged out on every deploy. A random key is generated if unset. |
+| `ADMIN_PASSWORD` | Shared admin password. If unset, a development default is used, so **always set it in production**. |
+| `GCS_BUCKET` | When set, content and uploaded images are stored in this bucket instead of local files |
+| `USE_FIRESTORE` | Set to `1` to use Firestore for content instead (optional) |
+| `EMAIL_USERNAME` / `EMAIL_PASSWORD` | Gmail SMTP account (use an app password) for contact-form emails |
+
+## Admin editing
+
+1. Open the footer and click **Admin**, then log in with `ADMIN_PASSWORD`.
+2. Turn on **Edit mode** in the bottom admin bar.
+3. Click any editable text to change it. Hover an image to delete it or upload a replacement. On Machines, Products and Processes, use **+ Add**, **Save** and **Delete** on the cards.
+
+Changes are saved immediately through the JSON API (`/api/<collection>`, `/api/block`, `/api/upload`). All write endpoints require the admin session.
+
+### Making new text or images editable
+
+Import the macros in a template, then wrap content with a unique, stable key in the form `page.section.field`:
+
+```jinja
+{% import 'editable.html' as e with context %}
+
+{{ e.text('home.hero.title', 'Default title', tag='h1', cls='hero-title') }}
+{{ e.rich('home.wecare.title', 'Line one<br>line two', tag='h2') }}
+{{ e.image('home.wecare.pill1.img', url_for('static', filename='pics/x.webp'), alt='…') }}
+```
+
+The default is shown until an admin edits it. Saved overrides go into `content/blocks.json`, which is git-ignored, or into the bucket in production.
+
+## Content storage
+
+Collections: `machines`, `products`, `processes`, `certifications`, `awards`, `customers`, `team`, `news`.
+
+- **Local:** `content/<collection>.json`
+- **Production:** `gs://$GCS_BUCKET/content/<collection>.json`, with uploads under `gs://$GCS_BUCKET/uploads/`
+
+The JSON files in `content/` are the seed data. After a bucket is seeded, the live site is edited through the admin UI and the bucket becomes the source of truth.
+
+## Home page sections
+
+The home page uses `templates/index_kbi.html`, `static/style_kbi.css` and `static/scripts.js`. The sections that came from the old About page (Our Story, Inside KBI, Our Journey, Our Team) are styled by `static/home_about.css` and scripted by `static/home_about.js`. Their editable keys still start with `about.`, so content edited on the old About page carries over.
+
+The page uses a light base (`body.home-light`): beige `#f5f0e8` and white sections with navy text and navy pill buttons. Hero, Our Journey, the Newsroom, the scrolled header and the footer are the navy blocks.
+
+| Section | id | Notes |
+|---|---|---|
+| Hero | `#hero` | Full-screen image, title and buttons ("About Us" scrolls to `#story`) |
+| Our Story | `#story` | Founding story with a tall photo and two stacked photos |
+| Inside KBI | `#inside-kbi` | Values, mission and key numbers grid (see below) |
+| We Care | `#weCare` | Approach-style list (see below) |
+| Our Technologies | `#technologies` | Editorial numbered list of six capabilities; a navy bar drops into a row on hover (see below) |
+| Products showcase | `#our-products` | Horizontal product cards |
+| Our Journey | `#journey` | Horizontal milestone timeline, 1981–2024 |
+| Customers ticker | `#customers-ticker` | Logo marquee |
+| Newsroom (Updates & Notices) | `#news` | Notice-board ticker, featured latest story, dated story cards and a certifications strip (see below) |
+| Our Team | `#leadership` | Team cards from the `team` collection; admins can add, edit and delete members here |
+| Call to action | `#contact` | |
+
+### "We Care" section
+
+The left side is a 4:3 image card. The right side is a list of three items: **Sustainability**, **Innovation** and **Our Impact**. Each title has an arrow in a circle on the right and a divider line below it.
+
+- **Opening:** the active item opens to show about two lines of description, with a figure and a small caption on the right. Its arrow circle turns blue, and a blue progress line fills under it. When the line is full, the next item opens.
+- **Selecting:** mouse movement over an item, a click or tap, or keyboard focus with Enter/Space selects it. Items are **not links**, so selecting one never leaves the page. Hover switching is briefly locked while an item opens or closes, so rows don't flicker as the heights change.
+- **Pausing:** auto-advance pauses while the pointer is over the list, while the section is off screen, and in admin Edit mode.
+- **Timing:** change `DURATION` in `static/scripts.js` (milliseconds per item, default `5000`).
+- **Look:** colour tokens `--wc-bg`, `--wc-ink`, `--wc-muted`, `--wc-rule`, `--wc-accent` (blue), `--wc-circle-bg` and `--wc-circle-rule` live on `.we-care-banner` in `style_kbi.css`.
+- **Editable keys:** `home.wecare.pill{1,2,3}.label`, `.detail` (description), `.stat` (figure), `.statlabel` (caption) and `.img`. The default images are `static/pics/wecare_*.webp`, cropped to 4:3.
+- **Layout:** below 1200px the figure sits under the description, and below 900px the image stacks above the list.
+
+### Our Technologies list
+
+A large "Technologies" title with a count on the right, a hairline, a short intro and six numbered rows (Tooling, Machining, Press Operations, Welding, Cutting, Fabrication & Assembly). Each row links to `/processes`.
+
+- **Hover / keyboard focus:** a navy bar grows down from the top of the row and the text turns pale gold. It lifts back up when the pointer leaves.
+- **Editable keys:** `home.tech.title`, `home.tech.count`, `home.tech.intro` and `home.tech.item1`–`item6`. In Edit mode the rows don't navigate and the bar is switched off, so names can be edited.
+- **Look:** tokens `--tl-bg`, `--tl-ink`, `--tl-rule`, `--tl-bar` and `--tl-hi` on `.tl` in `style_kbi.css`, under `OUR TECHNOLOGIES`.
+
+### "Inside KBI" grid
+
+This section (`#inside-kbi` on the home page) replaces the old "Our Identity, Vision and Values" cards and the Mission & Vision cards. It sits on a beige background with navy text and gold accents, inside an 8 × 3 grid of square cells with faint lines.
+
+- **Left half:** six white value cards in a zig-zag, joined by hand-drawn arrows with handwritten notes. They cover quality, safety, precision, environment, trust, delivery, workforce, innovation, heritage, sectors and vision. Four of the cards fade between two facts every few seconds.
+- **Right half:** four key numbers that count up when the section scrolls into view: 45+ years, 30+ OEM clients, 2 plants and 3 ISO certifications.
+- **Arrows:** they draw themselves in on scroll. The SVG paths sit in the overlay `.kd-arrows`, which uses `viewBox="0 0 800 300"` with one cell = 100 units.
+- **Editable keys:** `about.kd.*`, covering every card title, subtitle and value, each note, and each number with its suffix and label. In admin Edit mode the cards stop switching and show both facts, so both can be edited.
+- **Look and behaviour:** styles are in `static/home_about.css` under `INSIDE KBI`. The colour tokens `--kd-bg`, `--kd-rule`, `--kd-ink`, `--kd-arrow` and `--kd-gold` are on `.kd`. The JS is in `static/home_about.js`.
+- **Phones:** below 900px the cards form two columns, the numbers form a 2 × 2 block, and the arrows and notes are hidden.
+
+### Newsroom — Updates & Notices
+
+This is the single place for company news. It replaced the home page's old "Updates & Notices" block and the old About page's "Latest News" section, which repeated the same items. Its markup is the `#news` section in `templates/index_kbi.html`, and its styles are in `style_kbi.css` under `NEWSROOM`.
+
+- **Ticker:** a "Notice board" strip across the top scrolls the latest headlines. Hovering pauses it.
+- **Lead story:** the first item in the `news` collection is a large beige card with a "Latest" label.
+- **Other stories:** the next three appear as dated cards beside it, each with a month and year block.
+- **Certifications strip:** taken from the `certifications` collection, with links to `/certifications`.
+- **Editing news:** admins edit news here in Edit mode. "+ Add news" adds a story, each card can be edited or deleted, and the raw date field appears while editing. Stories beyond the fourth are hidden from visitors but shown in Edit mode, so they can still be edited.
+
+### Processes page — quality folders
+
+The quality section at the bottom of `/processes` (`#quality`) is built from four folder cards: ISO Certified, Advanced Testing, Statistical Process Control and Quick Turnaround. Its markup is in `templates/processes.html` and its styles are in `static/processes.css`, under `QUALITY — folder cards`.
+
+- **Opening a folder:** hovering, keyboard focus or a tap opens it. The front flap tips forward on a bottom hinge (`rotateX`) and a white sheet with the detail slides up.
+- **Moving shapes:** each folder has a looping black shape at the bottom: ovals, a spinning star, a splitting circle and shuffling blocks. All the motion is pure CSS, and it stops when the visitor has reduced motion turned on.
+- **Editable keys:** `processes.quality.heading`, `processes.quality.sub` and `processes.quality{1-4}.title`, `.sub` and `.body`. The small heading on each sheet repeats the card title.
+- **Look:** colour tokens `--qf-bg`, `--qf-folder` and `--qf-folder2` are on `.proc-quality`. The handwritten subtitles use the Caveat font and the small capitals use IBM Plex Mono.
+- **Layout:** four columns, two below 1100px and one below 600px.
+
+## Deploying
+
+The production service is **`kbi-web-global`** on Cloud Run, built from the `Dockerfile`. Follow [`DEPLOY_TEST.md`](DEPLOY_TEST.md) for the complete steps: create a bucket, seed it with `seed_gcs.py`, grant access and run `gcloud run deploy --source .`. That guide deploys a separate *test* service, so you can try changes without touching the live site.
+
+Summary:
+
+```bash
+GCS_BUCKET=<bucket> python3 seed_gcs.py <bucket>
+```
+
+```bash
+gcloud run deploy <service> --source . --region <region> --allow-unauthenticated \
+  --set-env-vars "GCS_BUCKET=<bucket>,ADMIN_PASSWORD=<password>,SECRET_KEY=<key>"
+```
+
+`seed_gcs.py` skips collections that already exist in the bucket. Pass `--force` only if you mean to overwrite live edits.
+
+## Maintenance scripts
+
+Run these against a deployed service. Each logs in as admin and calls the content API.
+
+```bash
+python3 migrate_machines.py https://<service-url> <admin-password>
+```
+
+```bash
+python3 migrate_sectors.py https://<service-url> <admin-password>
+```
+
+- `migrate_machines.py` pushes `content/machines.json` to the live store.
+- `migrate_sectors.py` sets the `sector` field on customer records.

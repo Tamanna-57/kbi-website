@@ -13,7 +13,7 @@ document.addEventListener("DOMContentLoaded", () => {
   (function () {
     const slides = Array.from(document.querySelectorAll(".hero-slide"));
     const dots   = Array.from(document.querySelectorAll(".slide-dot"));
-    if (slides.length < 2) return;
+    if (slides.length < 2) return;   // single hero image — nothing to rotate
 
     let cur = 0, timer;
     const INTERVAL = 7000;
@@ -46,91 +46,16 @@ document.addEventListener("DOMContentLoaded", () => {
     go(0); reset();
   })();
 
-  /* ── 2. OUR TECHNOLOGIES — hover-driven section ─────── */
+  /* ── 2. OUR TECHNOLOGIES — list reveal; rows don't navigate while editing ── */
   (function () {
-    const bgSlides  = Array.from(document.querySelectorAll(".tech-bg-slide"));
-    const navItems  = Array.from(document.querySelectorAll(".tech-nav-item"));
-    const titleEl   = document.getElementById("techTitle");
-    const descEl    = document.getElementById("techDesc");
-    const linkEl    = document.getElementById("techLink");
-    const panel     = document.getElementById("techContentPanel");
-    if (!bgSlides.length || !navItems.length) return;
-
-    const techs = [
-      {
-        title: "Tooling",
-        desc:  "Our tooling department creates precision dies, jigs, and fixtures using advanced CNC machines and skilled craftsmen. We manufacture custom tooling solutions for in-house component manufacturing across automotive and industrial sectors.",
-        href:  "/processes"
-      },
-      {
-        title: "Machining",
-        desc:  "Our machining division specialises in precision turning, milling, and drilling operations. We produce high-quality components for automotive, agricultural, and industrial machinery with tight dimensional tolerances.",
-        href:  "/processes"
-      },
-      {
-        title: "Press Operations",
-        desc:  "Our press shop is equipped with presses from 20T to 600T for stamping, forming, and deep drawing operations. We handle both high-volume production runs and prototype development with equal precision.",
-        href:  "/processes"
-      },
-      {
-        title: "Welding",
-        desc:  "State-of-the-art MIG, TIG, and spot welding capabilities backed by skilled welders and weld fixture tooling. Every joint is visually and dimensionally verified before dispatch.",
-        href:  "/processes"
-      },
-      {
-        title: "Cutting",
-        desc:  "Precision shearing, blanking, and flame-cutting operations delivering accurate profiles and blanks. Tight tolerances are maintained across high-volume production runs for automotive and infrastructure sectors.",
-        href:  "/processes"
-      },
-      {
-        title: "Fabrication & Assembly",
-        desc:  "Complete fabrication and sub-assembly capabilities including galvanizing, surface treatment, and packaging — delivering ready-to-fit components directly to OEM assembly lines.",
-        href:  "/processes"
-      }
-    ];
-
-    let activeTech = 0;
-    let transitioning = false;
-
-    function activate(i) {
-      if (i === activeTech || transitioning) return;
-      transitioning = true;
-
-      // Crossfade background
-      bgSlides[activeTech].classList.remove("active");
-      bgSlides[i]?.classList.add("active");
-
-      // Highlight nav
-      navItems.forEach((el, j) => el.classList.toggle("active", j === i));
-
-      // Fade content out
-      if (panel) panel.classList.remove("content-ready");
-
-      setTimeout(() => {
-        if (titleEl) titleEl.textContent = techs[i].title;
-        if (descEl)  descEl.textContent  = techs[i].desc;
-        if (linkEl)  linkEl.href         = techs[i].href;
-        activeTech = i;
-        // Fade content in
-        requestAnimationFrame(() => requestAnimationFrame(() => {
-          if (panel) panel.classList.add("content-ready");
-          transitioning = false;
-        }));
-      }, 240);
-    }
-
-    navItems.forEach((item, i) => {
-      item.addEventListener("mouseenter", () => activate(i));
-      item.addEventListener("click",      () => activate(i));
-      item.addEventListener("keydown", e => {
-        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); activate(i); }
-      });
+    const tl = document.getElementById("technologies");
+    if (!tl) return;
+    new IntersectionObserver((entries, io) => {
+      entries.forEach(e => { if (e.isIntersecting) { tl.classList.add("is-in"); io.disconnect(); } });
+    }, { threshold: 0.15 }).observe(tl);
+    tl.addEventListener("click", e => {
+      if (document.body.classList.contains("edit-mode") && e.target.closest(".tl-row")) e.preventDefault();
     });
-
-    // Init first item
-    navItems[0]?.classList.add("active");
-    bgSlides[0]?.classList.add("active");
-    if (panel) panel.classList.add("content-ready");
   })();
 
   /* ── 3. KBI ABOUT CAROUSEL ──────────────────────────── */
@@ -161,20 +86,6 @@ document.addEventListener("DOMContentLoaded", () => {
         ioGeneric.unobserve(t);
       });
     }, { threshold: 0.12 });
-
-    // Tech section gets its own observer with a higher threshold so the
-    // left/right slide animation fires when the section is well into view
-    // (≈ 32 % of 90 vh = ~29 vh visible), not at the very first pixel.
-    const ioTech = new IntersectionObserver((entries) => {
-      entries.forEach(e => {
-        if (!e.isIntersecting) return;
-        e.target.classList.add("in-view");
-        ioTech.unobserve(e.target);
-      });
-    }, { threshold: 0.32 });
-
-    const techSection = document.querySelector(".tech-section");
-    if (techSection) ioTech.observe(techSection);
 
     [
       ...document.querySelectorAll(".reveal-section"),
@@ -228,9 +139,106 @@ document.addEventListener("DOMContentLoaded", () => {
     io.observe(trackWrap);
   })();
 
+  /* ── 7b. WE CARE — "Our Approach" list ─────────────────
+     Active item turns dark and its progress line fills; when full
+     the next item takes over. Hover / focus selects an item.
+     Image card crossfades to match.                              */
+  (() => {
+    const section = document.getElementById("weCare");
+    if (!section) return;
+    const items  = [...section.querySelectorAll(".we-care-item")];
+    const slides = [...section.querySelectorAll(".we-care-slide")];
+    if (!items.length) return;
+
+    const DURATION = 5000;   // ms per item (matches CSS --wc-dur)
+    section.style.setProperty("--wc-dur", DURATION + "ms");
+    let current = 0, timer = null, hovering = false, visible = false;
+
+    const editing = () => document.body.classList.contains("edit-mode");
+
+    function activate(i) {
+      current = (i + items.length) % items.length;
+      items.forEach((el, k) => {
+        if (k === current) {
+          // snap the line back to 0, then let it fill again
+          const bar = el.querySelector(".we-care-progress");
+          el.classList.remove("is-active");
+          if (bar) { bar.style.transition = "none"; bar.style.transform = "scaleX(0)"; void bar.offsetWidth; bar.style.transition = ""; bar.style.transform = ""; }
+          el.classList.add("is-active");
+        } else {
+          el.classList.remove("is-active");
+        }
+      });
+      items.forEach((el, k) => el.setAttribute("aria-expanded", k === current ? "true" : "false"));
+      slides.forEach((el, k) => el.classList.toggle("is-active", k === current));
+      schedule();
+    }
+
+    function schedule() {
+      clearTimeout(timer);
+      if (!visible) return;
+      timer = setTimeout(() => {
+        if (hovering || editing()) { schedule(); return; }
+        activate(current + 1);
+      }, DURATION);
+    }
+
+    // Opening an item changes row heights, so the list moves under a still
+    // pointer. Only switch on real pointer movement, and hold briefly while
+    // the open/close animation runs, so items don't flicker back and forth.
+    let lockUntil = 0;
+    const select = (i) => {
+      if (i === current) return;
+      lockUntil = performance.now() + 650;
+      activate(i);
+    };
+    items.forEach((el, i) => {
+      el.addEventListener("pointermove", (ev) => {
+        if (ev.pointerType !== "mouse") return;
+        if (!ev.movementX && !ev.movementY) return;
+        if (performance.now() < lockUntil) return;
+        select(i);
+      });
+      el.addEventListener("click",   () => select(i));          // tap / click: select only, no navigation
+      el.addEventListener("focus",   () => select(i));
+      el.addEventListener("keydown", (ev) => {
+        if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); select(i); }
+      });
+    });
+    const list = section.querySelector(".we-care-list");
+    list.addEventListener("mouseenter", () => { hovering = true; });
+    list.addEventListener("mouseleave", () => { hovering = false; });
+
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          section.classList.add("is-in");
+          if (!visible) { visible = true; activate(current); }
+        } else if (visible) {
+          visible = false; clearTimeout(timer);
+        }
+      });
+    }, { threshold: 0.3 });
+    io.observe(section);
+  })();
+
+  /* ── 7c. NEWSROOM — stagger the story cards in on scroll ── */
+  (() => {
+    const kn = document.querySelector(".kn");
+    if (!kn) return;
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (!e.isIntersecting) return;
+        kn.classList.add("is-in");
+        io.disconnect();
+      });
+    }, { threshold: 0.15 });
+    io.observe(kn.querySelector(".kn-grid") || kn);
+  })();
+
   /* ── 8. BUTTON RIPPLE ───────────────────────────────── */
   document.addEventListener("click", e => {
-    const btn = e.target.closest(".cta-btn, .hero-btn, .kbi-intro-link, .tech-read-more");
+    const btn = e.target.closest(".cta-btn, .hero-btn, .kbi-intro-link");
     if (!btn) return;
     const r = document.createElement("span");
     const rect = btn.getBoundingClientRect();
