@@ -127,33 +127,62 @@ The JSON files in `content/` are the seed data. After a bucket is seeded, the li
 
 ## Home page sections
 
-The home page uses `templates/index_kbi.html`, `static/style_kbi.css` and `static/scripts.js`. The sections that came from the old About page (Our Story, Inside KBI, Our Journey, Our Team) are styled by `static/home_about.css` and scripted by `static/home_about.js`. Their editable keys still start with `about.`, so content edited on the old About page carries over.
+The home page uses `templates/index_kbi.html`. Styles: `static/brand.css` (tokens, type, layout primitives), `static/site-chrome.css` (header, menu, search, footer), `static/style_kbi.css` + `static/home_about.css` (older sections) and `static/home_v2.css` (home layout and the newer sections, loaded last). Scripts: `static/scripts.js`, `static/home_about.js` and `static/home_v2.js`. The sections that came from the old About page keep editable keys starting with `about.`, so content edited there carries over.
 
-The page uses a light base (`body.home-light`): beige `#f5f0e8` and white sections with navy text and navy pill buttons. Hero, Our Journey, the Newsroom, the scrolled header and the footer are the navy blocks.
+Colours: beige `#f5f0e8`, white and navy `#132240`, with gold `#b8860b` as a small accent. Type: Inter (700/300 headline pairs, tight tracking) and IBM Plex Mono for kickers and labels.
+
+### Layout protocol
+
+Every section, the header bar, the menu and the footer share one content column and one rhythm. The tokens live in `brand.css`:
+
+- `.kbi-wrap`: the content column, `min(100% − 2 × --kbi-gutter, --kbi-content)`, so 1200px max with a gutter of 20–56px. Its width is computed rather than padded, so nested grids line up edge to edge.
+- `.kbi-section`: `padding-block: --kbi-sy` (72–112px).
+- `.kbi-head`: the heading block, with the title on the left and the lede or controls on the right, bottoms aligned. It is followed by `--kbi-head-gap`.
+- `--kbi-h2-size`: the one section-title size.
+- Layout is flex or grid with `gap`. Content has no fixed heights. Stacked states (captions, journey panels, logos) share one grid cell, so the box is as tall as the longest item.
 
 | Section | id | Notes |
 |---|---|---|
-| Hero | `#hero` | Full-screen image, title and buttons ("About Us" scrolls to `#story`) |
+| Hero | `#hero` | Plant video, split headline and a 4-sector strip. The frame insets as you scroll, and there is a pause button |
 | Our Story | `#story` | Founding story with a tall photo and two stacked photos |
 | Inside KBI | `#inside-kbi` | Values, mission and key numbers grid (see below) |
 | We Care | `#weCare` | Approach-style list (see below) |
-| Our Technologies | `#technologies` | Editorial numbered list of six capabilities; a navy bar drops into a row on hover (see below) |
-| Products showcase | `#our-products` | Horizontal product cards |
-| Our Journey | `#journey` | Horizontal milestone timeline, 1981–2024 |
+| Our Technologies | `#technologies` | Editorial numbered list of six capabilities (see below) |
+| Products | `#our-products` | Numbered index of the `products` collection with sector filters. Hovering a row shows its part on a sticky spotlit plate |
+| Our Journey | `#journey` | Odometer timeline (see below) |
 | Customers ticker | `#customers-ticker` | Logo marquee |
-| Newsroom (Updates & Notices) | `#news` | Notice-board ticker, featured latest story, dated story cards and a certifications strip (see below) |
-| Our Team | `#leadership` | Team cards from the `team` collection; admins can add, edit and delete members here |
-| Call to action | `#contact` | |
+| Newsroom (Updates & Notices) | `#news` | Notices pinned to a board, with the latest one large, and certification stamps underneath |
+| Our Team | `#leadership` | Portrait panels from the `team` collection (see below) |
+| Contact | `#contact` | Quick-enquiry form that posts to `/submit-contact` |
+
+### Our Journey
+
+There is one milestone at a time:
+- A large year whose digits roll like an odometer to the next date.
+- The milestone title and text.
+- A white plate with the partner logo or photo.
+
+Below it is a ruler of all years. The active segment fills as a progress line, then moves to the next milestone.
+
+- **Controls:** click a year, use the arrow buttons, or press ←/→/Home/End on the ruler.
+- **Pausing:** autoplay pauses on hover or focus, while the section is off screen, in admin Edit mode and for reduced motion.
+- **Timing:** `--jr-dur` on `.jr` in `home_v2.css` (default `6s`).
+- **Editing:** the milestones are listed in `index_kbi.html`. Editable keys are `about.journey.m<year>.title`, `.desc` and `.img`, and the ruler labels follow the titles.
+- **Phones:** the ruler scrolls sideways and keeps the active year in view.
+
+### Our Team
+
+Full-height portraits sit side by side. The hovered or focused panel widens, brightens and shows the bio. Portraits share one monochrome treatment, so photos of different quality still match. On phones, and in admin Edit mode, the panels become stacked cards with every bio visible. Admins add, edit and delete members here.
 
 ### "We Care" section
 
 The left side is a 4:3 image card. The right side is a list of three items: **Sustainability**, **Innovation** and **Our Impact**. Each title has an arrow in a circle on the right and a divider line below it.
 
-- **Opening:** the active item opens to show about two lines of description, with a figure and a small caption on the right. Its arrow circle turns blue, and a blue progress line fills under it. When the line is full, the next item opens.
+- **Opening:** the active item opens to show about two lines of description, with a figure and a small caption on the right. Its arrow circle turns navy, and a navy progress line fills under it. When the line is full, the next item opens.
 - **Selecting:** mouse movement over an item, a click or tap, or keyboard focus with Enter/Space selects it. Items are **not links**, so selecting one never leaves the page. Hover switching is briefly locked while an item opens or closes, so rows don't flicker as the heights change.
 - **Pausing:** auto-advance pauses while the pointer is over the list, while the section is off screen, and in admin Edit mode.
 - **Timing:** change `DURATION` in `static/scripts.js` (milliseconds per item, default `5000`).
-- **Look:** colour tokens `--wc-bg`, `--wc-ink`, `--wc-muted`, `--wc-rule`, `--wc-accent` (blue), `--wc-circle-bg` and `--wc-circle-rule` live on `.we-care-banner` in `style_kbi.css`.
+- **Look:** colour tokens `--wc-bg`, `--wc-ink`, `--wc-muted`, `--wc-rule`, `--wc-accent` (navy, set in `home_v2.css`), `--wc-circle-bg` and `--wc-circle-rule` live on `.we-care-banner` in `style_kbi.css`.
 - **Editable keys:** `home.wecare.pill{1,2,3}.label`, `.detail` (description), `.stat` (figure), `.statlabel` (caption) and `.img`. The default images are `static/pics/wecare_*.webp`, cropped to 4:3.
 - **Layout:** below 1200px the figure sits under the description, and below 900px the image stacks above the list.
 
