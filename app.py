@@ -231,76 +231,43 @@ def customers():
     return render_template('customers.html', active_page='customers', customers=items,
                            sectors=_build_categories(items, SECTOR_LABELS, 'sector'))
 
-# Products page: every product is shown under one industry. A product's
-# filter tags decide where it goes (first match in PRODUCT_SECTOR_ORDER);
-# anything that matches none lands in "More components".
-PRODUCT_SECTORS = [
-    {'key': 'agriculture', 'title': 'Agriculture', 'sub': 'Tractors & farm equipment',
-     'tags': ('tractor', 'axles', 'pedals', 'cabin_assembly'),
-     'desc': "Axles, chassis, pedals and cabin brackets for India\u2019s tractor makers."},
-    {'key': 'automotive', 'title': 'Automotive', 'sub': 'Passenger vehicles',
-     'tags': ('car',),
-     'desc': 'Pressed brackets and panels for passenger-car body and cabin assemblies.'},
-    {'key': 'construction', 'title': 'Construction', 'sub': 'Excavators & earthmovers',
-     'tags': ('excavator', 'tubular'),
-     'desc': 'Formed tubes and elbows for hydraulic and exhaust systems.'},
-    {'key': 'power', 'title': 'Power & telecom', 'sub': 'Cable armouring',
-     'tags': ('wires', 'towing_hooks'),
-     'desc': 'Galvanised steel tape, wire and strip for power and telecom cables.'},
-]
-PRODUCT_SECTOR_ORDER = ('power', 'construction', 'automotive', 'agriculture')
+# Products page: one tab per category. A product carries one or more
+# comma-separated tags in its "category" field and shows under each of them.
+# The base categories keep this order; any other tag found in the data is
+# added after them. Categories with no products are left out.
+PRODUCT_CATEGORIES = {
+    'axles':          ('Axles', 'Front and rear axle assemblies for tractors.'),
+    'cabin_assembly': ('Cabin Assembly', 'Chassis, brackets and panels for vehicle cabins.'),
+    'pedals':         ('Pedals', 'Brake, clutch and accelerator pedals for tractors and cars.'),
+    'tubular':        ('Tubular', 'Formed tubes and elbows for hydraulic and exhaust lines.'),
+    'towing_hooks':   ('Towing Hooks', 'Towing hooks and drawbar parts.'),
+    'car':            ('Car Parts', 'Pressed brackets and panels for passenger cars.'),
+    'excavator':      ('Excavator', 'Parts for excavators and earthmoving equipment.'),
+    'tractor':        ('Tractor', 'Components for India\u2019s tractor makers.'),
+    'wires':          ('Cable Accessories', 'Galvanised steel tape, wire and strip for power and telecom cables.'),
+}
 
 
-def _layout_classes(n, flip):
-    """Bento classes for n products in one industry block."""
-    if n == 1:
-        return ['wide']
-    if n == 2:
-        return ['half-s', 'half-l'] if flip else ['half-l', 'half-s']
-    if n == 4 and not flip:
-        return ['half-l', 'half-s', 'half-s', 'half-l']
-    out = ['lead', 'side', 'side']
-    rest = n - 3
-    while rest >= 3 and rest != 4:
-        out += ['third'] * 3
-        rest -= 3
-    if rest == 4:
-        out += ['half-l', 'half-s', 'half-s', 'half-l']
-    elif rest == 2:
-        out += ['half-s', 'half-l'] if flip else ['half-l', 'half-s']
-    elif rest == 1:
-        out += ['wide']
-    return out
-
-
-def _group_products(items):
-    by_key = {s['key']: s for s in PRODUCT_SECTORS}
-    buckets = {s['key']: [] for s in PRODUCT_SECTORS}
-    extra = []
+def _product_categories(items):
+    counts = {}
     for it in items:
-        tags = [t.strip() for t in (it.get('category') or '').split(',') if t.strip()]
-        home = next((k for k in PRODUCT_SECTOR_ORDER
-                     if any(t in by_key[k]['tags'] for t in tags)), None)
-        (buckets[home] if home else extra).append(it)
-    groups = [dict(s, items=buckets[s['key']]) for s in PRODUCT_SECTORS if buckets[s['key']]]
-    if extra:
-        groups.append({'key': 'more', 'title': 'More components', 'sub': 'Made to drawing',
-                       'desc': 'Other pressed, welded and machined parts we build to order.',
-                       'items': extra})
-    for i, g in enumerate(groups):
-        for it in g['items']:
-            it['sector_title'] = g['title']
-        g['flip'] = bool(i % 2)
-        g['layout'] = _layout_classes(len(g['items']), g['flip'])
-    return groups
+        for t in {t.strip() for t in (it.get('category') or '').split(',') if t.strip()}:
+            counts[t] = counts.get(t, 0) + 1
+    out = []
+    for value, (label, desc) in PRODUCT_CATEGORIES.items():
+        if counts.get(value):
+            out.append({'value': value, 'label': label, 'desc': desc, 'count': counts[value]})
+    for value in sorted(counts):
+        if value not in PRODUCT_CATEGORIES:
+            out.append({'value': value, 'label': _prettify(value), 'desc': '', 'count': counts[value]})
+    return out
 
 
 @app.route('/products')
 def products():
     items = get_store().list_items('products')
-    groups = _group_products(items)
     return render_template('products.html', active_page='products', products=items,
-                           groups=groups, stage=[p for g in groups for p in g['items']])
+                           categories=_product_categories(items))
 
 @app.route('/machines')
 def machines():

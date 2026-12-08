@@ -225,10 +225,11 @@ This is the single place for company news. It replaced the home page's old "Upda
 `/products` uses `templates/products.html`, `static/products.css` and `static/products.js`.
 
 - **Hero:** the copy sits on the left. On the right a product stage fades through every product, with a counter and a progress line. It pauses on hover, off screen and when the visitor has reduced motion turned on. Clicking a slide jumps to that product. Editable keys: `products.hero.eyebrow`, `.title_b`, `.title_l` and `.desc`.
-- **Industries:** each product appears once, under one industry: Agriculture, Automotive, Construction or Power & telecom. Its filter tags decide which, using the first match in `PRODUCT_SECTOR_ORDER` in `app.py`. A product that matches no industry goes under "More components". Each industry's tags, title and default text are in `PRODUCT_SECTORS`, and its intro is editable as `products.sector.<key>.desc`.
-- **Layout:** each industry is a 12-column bento grid built by `_layout_classes()`. Three or more products get a tall lead photo beside two smaller cards. Two products get a 7/5 pair, one product gets a wide card, and every other block is mirrored.
-- **Links:** `/products#p-<id>` jumps to a product, which is what the home page cards use. Old `/products?cat=<tag>` links scroll to the first match and briefly outline every matching card.
-- **Editing:** cards keep the usual `data-edit-*` markup. The filter tags field changes a product's industry, which shows after the page reloads.
+- **Categories:** the range section has a heading ("Browse by category.") and, under it, a tab bar with one tab per product category plus "All". Each tab shows how many products it holds. Picking a tab filters the grid, and a status line names the category, gives its one-line description and shows the count. The arrow keys move between tabs.
+- **Category list:** the order, names and descriptions are in `PRODUCT_CATEGORIES` in `app.py` (Axles, Cabin Assembly, Pedals, Tubular, Towing Hooks, Car Parts, Excavator, Tractor, Cable Accessories). A category with no products is hidden until a product is tagged with it. A tag that is not in the list gets its own tab at the end, named from the tag.
+- **Editable text:** `products.range.kicker`, `.title_b`, `.title_l` and `.desc`.
+- **Links:** `/products?cat=<tag>` opens that category and scrolls to the range. `/products#p-<id>` jumps to a product, switching to "All" if needed, which is what the home page cards use.
+- **Editing:** cards keep the usual `data-edit-*` markup. Each card's "Categories" field sets its tags, and the tabs update after the page reloads. In edit mode every card is shown, whatever tab is picked.
 
 ## Processes page
 
