@@ -7,6 +7,7 @@ It is a Flask app served with gunicorn on Google Cloud Run. Text, images and lis
 
 ## Contents
 
+- [Repositories and the test site](#repositories-and-the-test-site)
 - [Pages](#pages)
 - [Tech stack](#tech-stack)
 - [Project layout](#project-layout)
@@ -14,6 +15,7 @@ It is a Flask app served with gunicorn on Google Cloud Run. Text, images and lis
 - [Environment variables](#environment-variables)
 - [Admin editing](#admin-editing)
 - [Content storage](#content-storage)
+- [Header and menu](#header-and-menu)
 - [Home page sections](#home-page-sections)
 - [Products page](#products-page)
 - [Processes page](#processes-page)
@@ -23,6 +25,67 @@ It is a Flask app served with gunicorn on Google Cloud Run. Text, images and lis
 - [Maintenance scripts](#maintenance-scripts)
 
 ---
+
+## Repositories and the test site
+
+| | Repository | Cloud Run service |
+|---|---|---|
+| **Live site** | `dnayashoffice-debug/kbi-website` | `kbi-web-global` (us-central1) |
+| **Test site** | `Tamanna-57/kbi-website` (this repo) | `kbi-web-tamanna-test` (us-central1) |
+
+Both services are in the Google Cloud project `arched-elixir-464218-j8`. This repo is for testing: changes are tried here before they go into the live repo. Merging a pull request does **not** redeploy anything, because the services are deployed by hand from source.
+
+### Bring changes over from the live repo
+
+New work usually lands on a branch of the live repo first (for example `claude/nice-curie-m66fia`). To test it here, merge that branch into a branch of this repo and open a pull request:
+
+```bash
+git remote add live https://github.com/dnayashoffice-debug/kbi-website.git
+```
+
+```bash
+git fetch live && git checkout -b sync-from-live origin/main && git merge live/<branch>
+```
+
+```bash
+git push -u origin sync-from-live
+```
+
+The two repos share history, so the merge only carries the new commits. After the pull request is merged, redeploy the test service.
+
+### Redeploy the test service
+
+In Cloud Shell, run the deploy from **inside the repo folder**. `--source .` uploads the current folder, so running it from the home folder (`~`) fails with "Build failed".
+
+```bash
+cd ~/kbi-website && git checkout main && git pull
+```
+
+```bash
+gcloud run deploy kbi-web-tamanna-test --source . --region us-central1 --project arched-elixir-464218-j8
+```
+
+A redeploy without `--set-env-vars` keeps the service's existing settings. The live service `kbi-web-global` is not touched.
+
+### Content is per service, not in git
+
+Team members, news, products and every text or image edited in Admin mode are stored in each service's own bucket (its `GCS_BUCKET` setting), not in this repo. So admin edits made on the live site don't appear on the test site. To copy them over, find both buckets:
+
+```bash
+gcloud run services describe kbi-web-global --region us-central1 --project arched-elixir-464218-j8 --format='yaml(spec.template.spec.containers[0].env)'
+```
+
+Then copy the collection you need, for example the team list and the edited text and images (`blocks.json`):
+
+```bash
+gcloud storage cp gs://<live-bucket>/content/team.json gs://<test-bucket>/content/team.json
+```
+
+```bash
+gcloud storage cp gs://<live-bucket>/content/blocks.json gs://<test-bucket>/content/blocks.json
+```
+
+Copying replaces what the test bucket had for that file. Reload the page to see it; no redeploy is needed.
 
 ## Pages
 
@@ -43,7 +106,7 @@ Shared partials: `navigation.html`, `footer.html`, `logo.html`, `admin_bar.html`
 ## Tech stack
 
 - **Backend:** Python 3.12, Flask 3, Flask-Mail (contact form), Flask-CORS
-- **Frontend:** Jinja templates with plain CSS and vanilla JavaScript (no build step). Fonts are Inter and EB Garamond from Google Fonts.
+- **Frontend:** Jinja templates with plain CSS and vanilla JavaScript (no build step). Fonts are Inter and IBM Plex Mono from Google Fonts (Caveat for the handwritten notes in Inside KBI).
 - **Storage:** local JSON files in development, Google Cloud Storage in production (Firestore is optional)
 - **Hosting:** Docker image on Cloud Run, served by gunicorn
 
@@ -130,6 +193,14 @@ Collections: `machines`, `products`, `processes`, `certifications`, `awards`, `c
 
 The JSON files in `content/` are the seed data. After a bucket is seeded, the live site is edited through the admin UI and the bucket becomes the source of truth.
 
+## Header and menu
+
+`templates/navigation.html` holds the header and menu for every page, styled by `static/brand.css` and `static/site-chrome.css`.
+
+- **Header:** a floating bar with the logo, links to About (`/#story`), Products, Processes, Customers, Machines and Certifications, a **Contact** button and a **Menu** button. It sits over the hero on the home page and on pages with a dark hero.
+- **Menu:** a full-screen menu that opens from the Menu button, with a photo preview for each page.
+- There is no site search.
+
 ## Home page sections
 
 The home page uses `templates/index_kbi.html`. Styles: `static/brand.css` (tokens, type, layout primitives), `static/site-chrome.css` (header, menu, footer, page transitions), `static/style_kbi.css` + `static/home_about.css` (older sections) and `static/home_v2.css` (home layout and the newer sections, loaded last). Scripts: `static/scripts.js`, `static/home_about.js` and `static/home_v2.js`. The sections that came from the old About page keep editable keys starting with `about.`, so content edited there carries over.
@@ -156,7 +227,7 @@ Every section, the header bar, the menu and the footer share one content column 
 | Products | `#our-products` | Catalogue cards from the `products` collection with sector filters. Two rows show (as many cards as the grid has columns); the rest are on `/products` |
 | Our Journey | `#journey` | Odometer timeline (see below) |
 | Customers ticker | `#customers-ticker` | Logo marquee |
-| Newsroom (Updates & Notices) | `#news` | The latest `news` item leads as a large photo story; the next three sit beside it with a thumbnail. Each item can have a photo (`image`) and a one-line `summary`, edited in place; items without a photo get a default plant photo. Certifications follow as a row of credentials |
+| Newsroom | `#news` | The latest `news` item leads as a large photo story; the next three sit beside it with a thumbnail. Each item can have a photo (`image`) and a one-line `summary`, edited in place; items without a photo get a default plant photo. Certifications follow as a row of credentials |
 | Our Team | `#leadership` | Portrait panels from the `team` collection (see below) |
 | Contact | `#contact` | Quick-enquiry form that posts to `/submit-contact` |
 
@@ -210,15 +281,15 @@ This section (`#inside-kbi` on the home page) replaces the old "Our Identity, Vi
 - **Look and behaviour:** styles are in `static/home_about.css` under `INSIDE KBI`. The colour tokens `--kd-bg`, `--kd-rule`, `--kd-ink`, `--kd-arrow` and `--kd-gold` are on `.kd`. The JS is in `static/home_about.js`.
 - **Phones:** below 900px the cards form two columns, the numbers form a 2 × 2 block, and the arrows and notes are hidden.
 
-### Newsroom — Updates & Notices
+### Newsroom
 
-This is the single place for company news. It replaced the home page's old "Updates & Notices" block and the old About page's "Latest News" section, which repeated the same items. Its markup is the `#news` section in `templates/index_kbi.html`, and its styles are in `style_kbi.css` under `NEWSROOM`.
+This is the single place for company news. It replaced the home page's old "Updates & Notices" block and the old About page's "Latest News" section. Its markup is the `#news` section in `templates/index_kbi.html`, and its styles are in `home_v2.css` under `NEWSROOM`. The older `NEWSROOM` block in `style_kbi.css` is from the previous design.
 
-- **Ticker:** a "Notice board" strip across the top scrolls the latest headlines. Hovering pauses it.
-- **Lead story:** the first item in the `news` collection is a large beige card with a "Latest" label.
-- **Other stories:** the next three appear as dated cards beside it, each with a month and year block.
-- **Certifications strip:** taken from the `certifications` collection, with links to `/certifications`.
-- **Editing news:** admins edit news here in Edit mode. "+ Add news" adds a story, each card can be edited or deleted, and the raw date field appears while editing. Stories beyond the fourth are hidden from visitors but shown in Edit mode, so they can still be edited.
+- **Lead story:** the newest item in the `news` collection is a large photo story with its headline and summary.
+- **Latest updates:** the next three sit beside it, each with a thumbnail, date and headline.
+- **Photos and summaries:** each item can have a photo (`image`) and a one-line `summary`, both edited in place. Items without a photo use a default plant photo.
+- **Certifications:** a row of credentials from the `certifications` collection, linking to `/certifications`.
+- **Editing news:** in Edit mode, "+ Add news" adds a story and each item can be edited or deleted. Stories beyond the fourth are hidden from visitors but shown in Edit mode.
 
 ## Products page
 
@@ -253,7 +324,7 @@ These pages keep their layouts. Each stylesheet ends with a `DESIGN-SYSTEM ALIGN
 
 ## Deploying
 
-The production service is **`kbi-web-global`** on Cloud Run, built from the `Dockerfile`. Follow [`DEPLOY_TEST.md`](DEPLOY_TEST.md) for the complete steps: create a bucket, seed it with `seed_gcs.py`, grant access and run `gcloud run deploy --source .`. That guide deploys a separate *test* service, so you can try changes without touching the live site.
+The production service is **`kbi-web-global`** on Cloud Run, built from the `Dockerfile`, and the test service is `kbi-web-tamanna-test` (see [Repositories and the test site](#repositories-and-the-test-site)). Always run deploys from the repo folder. Follow [`DEPLOY_TEST.md`](DEPLOY_TEST.md) for the complete steps: create a bucket, seed it with `seed_gcs.py`, grant access and run `gcloud run deploy --source .`. That guide deploys a separate *test* service, so you can try changes without touching the live site.
 
 Summary:
 
