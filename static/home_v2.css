@@ -235,7 +235,7 @@ body.home-light { background: var(--kbi-beige); }
 /* the ruler: one equal column per milestone */
 .jr__ruler {
   list-style: none; margin: clamp(2.25rem, 4.5vw, 3.25rem) 0 0; padding: 0;
-  display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 0 clamp(.75rem, 1.5vw, 1.25rem);
+  display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0 clamp(.75rem, 1.5vw, 1.25rem);
 }
 .jr__tab {
   width: 100%; display: grid; gap: .5rem; padding: 0 0 .25rem; text-align: left; cursor: pointer;
