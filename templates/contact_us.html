@@ -92,7 +92,7 @@
                         </svg>
                     </div>
                     {{ e.text('contact.email.head', 'info@khandelwalbusar.com', tag='h4', cls='cu-info-card__head') }}
-                    {{ e.rich('contact.email.body', 'General: info@khandelwalbusar.com<br>\n                        Autocomp: business@khandelwalbusar.com<br>\n                        GST/GWS: alwar@khandelwalbusar.com', tag='p', cls='cu-info-card__body') }}
+                    {{ e.rich('contact.email.body', 'General: info@khandelwalbusar.com<br>\n                        Autocomp: business@khandelwalbusar.com', tag='p', cls='cu-info-card__body') }}
                 </div>
 
                 <!-- Address -->
@@ -103,8 +103,8 @@
                             <circle cx="12" cy="10" r="3"/>
                         </svg>
                     </div>
-                    {{ e.text('contact.address.head', 'Faridabad & Alwar', tag='h4', cls='cu-info-card__head') }}
-                    {{ e.rich('contact.address.body', 'Plot 112, Sec-59, HSIIDC<br>\n                        Faridabad – 121004, Haryana<br><br>\n                        Plot A22, MIA<br>\n                        Alwar – 301001, Rajasthan', tag='p', cls='cu-info-card__body') }}
+                    {{ e.text('contact.address.head', 'Faridabad', tag='h4', cls='cu-info-card__head') }}
+                    {{ e.rich('contact.address.body', 'Plot 112, Sec-59, HSIIDC<br>\n                        Faridabad – 121004, Haryana', tag='p', cls='cu-info-card__body') }}
                 </div>
 
             </div>
@@ -114,21 +114,13 @@
     <!-- ── MAPS ───────────────────────────────────────── -->
     <section class="cu-maps">
         <div class="cu-container">
-            <div class="cu-maps__grid">
+            <div class="cu-maps__grid cu-maps__grid--single">
                 <div class="cu-map-item">
                     {{ e.text('contact.map.faridabad', 'Faridabad Unit', tag='p', cls='cu-map-item__label') }}
                     <iframe
                         src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3512.6087452930224!2d77.30365768120048!3d28.310173913553385!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x390cdb05a9c6f243%3A0x5c92c46ec3ec3dd3!2sKhandelwal%20Busar%20Industries%20Pvt%20Ltd!5e0!3m2!1sen!2sin!4v1752573598148!5m2!1sen!2sin"
                         allowfullscreen loading="lazy" referrerpolicy="no-referrer-when-downgrade"
                         title="Faridabad Unit Map">
-                    </iframe>
-                </div>
-                <div class="cu-map-item">
-                    {{ e.text('contact.map.alwar', 'Alwar Unit', tag='p', cls='cu-map-item__label') }}
-                    <iframe
-                        src="https://www.google.com/maps/embed?pb=!1m25!1m12!1m3!1d21343.24931775208!2d76.6198681627595!3d27.55765908500915!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!4m10!3e6!4m4!1s0x39729a0232bd9ed5%3A0x4908eef38d108033!3m2!1d27.5528901!2d76.63467729999999!4m3!3m2!1d27.5529907!2d76.6345735!5e0!3m2!1sen!2sin!4v1753381110940!5m2!1sen!2sin"
-                        allowfullscreen loading="lazy" referrerpolicy="no-referrer-when-downgrade"
-                        title="Alwar Unit Map">
                     </iframe>
                 </div>
             </div>

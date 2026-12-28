@@ -275,7 +275,7 @@ A large "Technologies" title with a count on the right, a hairline, a short intr
 This section (`#inside-kbi` on the home page) replaces the old "Our Identity, Vision and Values" cards and the Mission & Vision cards. It sits on a beige background with navy text and gold accents, inside an 8 × 3 grid of square cells with faint lines.
 
 - **Left half:** six white value cards in a zig-zag, joined by hand-drawn arrows with handwritten notes. They cover quality, safety, precision, environment, trust, delivery, workforce, innovation, heritage, sectors and vision. Four of the cards fade between two facts every few seconds.
-- **Right half:** four key numbers that count up when the section scrolls into view: 45+ years, 30+ OEM clients, 2 plants and 3 ISO certifications.
+- **Right half:** four key numbers that count up when the section scrolls into view: 45+ years, 30+ OEM clients, 1 plant and 3 ISO certifications.
 - **Arrows:** they draw themselves in on scroll. The SVG paths sit in the overlay `.kd-arrows`, which uses `viewBox="0 0 800 300"` with one cell = 100 units.
 - **Editable keys:** `about.kd.*`, covering every card title, subtitle and value, each note, and each number with its suffix and label. In admin Edit mode the cards stop switching and show both facts, so both can be edited.
 - **Look and behaviour:** styles are in `static/home_about.css` under `INSIDE KBI`. The colour tokens `--kd-bg`, `--kd-rule`, `--kd-ink`, `--kd-arrow` and `--kd-gold` are on `.kd`. The JS is in `static/home_about.js`.
